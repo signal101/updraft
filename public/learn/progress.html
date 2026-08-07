@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A local-only dashboard of chapters visited and quiz-card results across the fifteen chapters.">
+<meta property="og:title" content="Your progress — Inside a Tornado">
+<meta property="og:description" content="A local-only dashboard of chapters visited and quiz-card results across the fifteen chapters.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Your progress — Inside a Tornado">
+<meta name="twitter:description" content="A local-only dashboard of chapters visited and quiz-card results across the fifteen chapters.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Your progress — Inside a Tornado</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Progress">Progress</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch active"><a href="progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<div class="ref-page" id="progress-app">
+<h1>Your progress</h1>
+<p class="lead">A dashboard of your reading on this device: which chapters you have opened and how the end-of-section quiz cards are going, chapter by chapter. Everything is read from this browser&rsquo;s localStorage &mdash; nothing is ever sent anywhere.</p>
+<div id="progress-summary" aria-live="polite"></div>
+<h2>Chapter by chapter</h2>
+<p class="small prog-legend"><span class="prog-dot" aria-hidden="true">&#9679;</span> current chapter &mdash; the one you opened most recently</p>
+<div id="progress-table"></div>
+<p class="small">Quiz answers and display preferences live under the <code>sc1:v1</code> key; chapter visits under <code>sc1:visits:v1</code>. The <strong>Reset progress</strong> button in the sidebar clears both.</p>
+<noscript><p class="noscript-note">The progress dashboard needs JavaScript. All chapters and the glossary remain fully readable without it.</p></noscript>
+</div>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch active"><a href="progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Inside the most violent small-scale vortex in nature: core, corner flow, boundary layer, suction vortices, and the wind beyond the funnel.">
+<meta property="og:title" content="Chapter 9: Anatomy of a Tornado — Inside a Tornado">
+<meta property="og:description" content="Inside the most violent small-scale vortex in nature: core, corner flow, boundary layer, suction vortices, and the wind beyond the funnel.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 9: Anatomy of a Tornado — Inside a Tornado">
+<meta name="twitter:description" content="Inside the most violent small-scale vortex in nature: core, corner flow, boundary layer, suction vortices, and the wind beyond the funnel.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 9: Anatomy of a Tornado — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 9/15">Ch 9 · Anatomy of a Tornado</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;9 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch active" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track2">Track II &mdash; The Tornado</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;9</span></nav><div class="chapter-band has-img" id="ch9" style="--band-img:url(../assets/img/ch09-multivortex.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">09</span>
+    <span class="kicker">Chapter&nbsp;9 / 15 <span class="read-time">&middot; ~17 min read</span></span>
+    <h2>Anatomy of a Tornado</h2>
+    <p class="intro">A tornado is not a funnel — it&rsquo;s a wind field with a floor plan. Core, corner, boundary layer; one vortex or a swarm; a five-minute life or a three-hour siege. What physics and the mobile radars have measured inside the most violent small-scale vortex in nature. <em>Builds on <a href="ch07.html#final-mile">&sect;7.1</a>&rsquo;s Stage 4 — no other prerequisites.</em></p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>A tornado is a wind field, not a funnel: a spinning core, a thin friction layer at the ground, and a corner region where air turns sharply upward &mdash; the fastest winds often live just meters above the surface. Some tornadoes also host suction vortices (mini-whirls orbiting inside the main vortex), which cause the most extreme damage.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-52">suction vortex</a>, <a href="../glossary.html#gterm-43">corner flow</a>, <a href="../glossary.html#gterm-54">swirl ratio</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#vortex-anatomy">9.1 Inside the vortex</a><a href="#swirl-ratio">9.2 Swirl &amp; pressure</a><a href="#subvortices">9.3 Subvortices &amp; satellites</a><a href="#life-cycle">9.4 Life &amp; death</a><a href="#seeing-tornado">9.5 Funnel vs wind field</a>
+    </div></nav>
+<!-- 9.1 Inside the vortex (P3: N22 interactive) -->
+<section class="topic" id="vortex-anatomy" aria-labelledby="h-vortex">
+  <h3 id="h-vortex" class="rv"><span class="sec-no">9.1</span>Inside the vortex: core, corner, and boundary layer</h3>
+  <aside class="plain-english pe-section" aria-label="In plain English">
+    <span class="pe-label">In plain English</span>
+    <p>A tornado&rsquo;s size is its radius of maximum wind (center to fastest winds). Inside, ground friction breaks the core&rsquo;s balance, drives air inward, and bends it sharply upward at the corner &mdash; where the peak winds live.</p>
+  </aside>
+  <div class="prose rv">
+    <p>How big is a tornado, structurally? The metric is the <strong>radius of maximum wind (RMW)</strong> — core diameter = 2&times;RMW (<a href="../sources.html#src-lee-wurman-2005">Lee &amp; Wurman 2005</a>) <span class="tag tag-res">Peer-reviewed</span>. The first close-range mobile-radar (DOW) measurements found cores of order <strong>100 m&ndash;1 km</strong> (Wurman, Straka &amp; Rasmussen 1996, <em>Science</em>). Mulhall, Oklahoma, 3 May 1999 was a giant: peak axisymmetric tangential velocity <strong>84 m/s</strong> at an RMW of <strong>500&ndash;1000 m</strong>, with a radar-diagnosed two-cell structure. The climatology of 120 DOW-sampled supercell tornadoes: <strong>median diameter 250&ndash;500 m; 10&ndash;15% exceed 1 km</strong> — and damage-survey widths run systematically narrower than the measured wind fields (<a href="../sources.html#src-wurman-1996-dow">Wurman et al. 2021</a>, <em>PNAS</em>).</p>
+    <p>Vertically, the mature vortex has <strong>three parts</strong> (<a href="../sources.html#src-lewellen-1993">Lewellen 1993</a>; Lewellen et al. 1997; Rotunno 2013 review): (1) the outer <strong>core flow</strong>, in approximate cyclostrophic balance — pressure gradient versus centrifugal force; (2) the surface <strong>friction (boundary) layer</strong>, where drag kills tangential velocity, unbalances that pressure gradient, and drives strong <strong>near-surface inflow</strong>; (3) the <strong>corner region</strong>, where the inflow layer terminates against the core and turns sharply upward — the &ldquo;in-and-up&rdquo; corner flow of &sect;7.1 Stage 4, generalized to the whole vortex. Inflow air overshoots its balance radius while parcels just outside the corner are flung outward; the concentrated inflow erupts as the <strong>corner jet</strong> (Lewellen et al. 1997; Rotunno 2024). Finescale mobile-radar analyses document the real-storm counterpart: intense, shallow low-level <strong>inflow jets</strong> feeding tornadoes (Wurman &amp; Kosiba 2013).</p>
+    <p>Where does the peak wind live? The most detailed 3D observational dissection of this layer (Rapid-Scan DOW, Russell KS, 25 May 2012, sampling 4&ndash;17 m AGL): <strong>peak tangential wind at ~5 m AGL — ~15% stronger than at 10 m, ~25% stronger than at 40 m</strong>; weak radial inflow (&minus;1 to &minus;7 m/s) at and below 10&ndash;14 m; near-surface <em>outflow</em> developed just before dissipation (Kosiba &amp; Wurman 2013). The physics: the no-slip condition forces zero wind at the surface; the corner jet concentrates angular momentum just above it; the core broadens aloft (Lewellen &amp; Lewellen 2007a).</p>
+  </div>
+  <!-- N22: tornado vortex structure cross-section -->
+  <div class="diagram rv" id="vortex-diagram">
+    <header><h4>The vortex, dissected</h4>
+    <p class="instr">Tap the teal hotspots to isolate each structural feature, or toggle &ldquo;Show measured values&rdquo; to overlay the documented numbers. Not to scale — the boundary layer is exaggerated (it is meters deep against a kilometer-tall vortex).</p></header>
+    <div class="stage vx-stage">
+      <svg viewBox="0 0 720 560" role="img" aria-label="Vertical cross-section of a tornado: outer core flow with rotation arrows narrowing to the ground, a shaded near-surface boundary layer with radial inflow arrows, the corner region where inflow turns upward, a dashed condensation funnel inside the wind envelope, and a marker for the peak-wind zone near 5 m AGL.">
+        <rect width="720" height="560" fill="#0A101D"/>
+        <!-- wind-field envelope -->
+        <path id="vx-envelope" d="M250 24 C 300 100, 240 200, 232 300 C 226 390, 252 450, 268 480 L 452 480 C 468 450, 494 390, 488 300 C 480 200, 420 100, 470 24 Z" fill="#F2A93B14" stroke="#F2A93B" stroke-width="1.5" opacity=".9"/>
+        <!-- condensation funnel (separate, thinner; opens into cloud base like the envelope) -->
+        <path id="vx-funnel" d="M384 92 C 430 175, 448 290, 402 478 L 318 478 C 272 290, 290 175, 336 92 Z" fill="none" stroke="#9AAAC2" stroke-width="1.5" stroke-dasharray="7 6"/>
+        <!-- axis -->
+        <line x1="360" y1="40" x2="360" y2="486" stroke="#64748E" stroke-width="1" stroke-dasharray="3 5"/>
+        <!-- rotation arrows (cyclostrophic core) -->
+        <g class="vx-rot" id="vx-rot" fill="none" stroke="#F2A93B" stroke-width="2">
+          <path d="M300 130 a60 18 0 1 1 120 0" marker-end="url(#vx-arr)"/>
+          <path d="M288 250 a72 20 0 1 1 144 0" marker-end="url(#vx-arr)"/>
+          <path d="M278 370 a82 22 0 1 1 164 0" marker-end="url(#vx-arr)"/>
+        </g>
+        <!-- boundary layer band -->
+        <rect id="vx-tbl" x="180" y="452" width="360" height="32" fill="#60A5FA22" stroke="#60A5FA" stroke-width="1"/>
+        <!-- inflow arrows in the TBL -->
+        <g class="vx-inflow" id="vx-inflow" stroke="#60A5FA" stroke-width="2.4" fill="none">
+          <path d="M235 468 h88" marker-end="url(#vx-arrb)"/>
+          <path d="M485 468 h-88" marker-end="url(#vx-arrb)"/>
+        </g>
+        <!-- corner flow: in-and-up turn -->
+        <g class="vx-corner" id="vx-corner" stroke="#2DD4BF" stroke-width="2.6" fill="none">
+          <path d="M325 470 q 20 -2 24 -26 q 3 -18 6 -34" marker-end="url(#vx-arrt)"/>
+          <path d="M395 470 q -20 -2 -24 -26 q -3 -18 -6 -34" marker-end="url(#vx-arrt)"/>
+        </g>
+        <!-- ground -->
+        <line x1="140" y1="486" x2="580" y2="486" stroke="#33455F" stroke-width="2"/>
+        <!-- peak-wind marker -->
+        <circle id="vx-peak" cx="336" cy="446" r="6" fill="#F87171"/>
+        <circle cx="336" cy="446" r="11" fill="none" stroke="#F87171" stroke-width="1.4" opacity=".6"/>
+        <!-- RMW bracket -->
+        <g class="vx-rmw" id="vx-rmw" stroke="#E8EEF6" stroke-width="1.2">
+          <line x1="360" y1="418" x2="422" y2="418"/>
+          <line x1="360" y1="412" x2="360" y2="424"/><line x1="422" y1="412" x2="422" y2="424"/>
+        </g>
+        <text x="392" y="410" font-size="11" fill="#E8EEF6" text-anchor="middle">RMW</text>
+        <!-- corner inset -->
+        <g class="vx-inset" id="vx-inset">
+          <circle cx="600" cy="440" r="62" fill="#101828" stroke="#33455F" stroke-width="1.4"/>
+          <path d="M566 478 q 26 -4 32 -34 q 4 -20 8 -34" fill="none" stroke="#2DD4BF" stroke-width="3" marker-end="url(#vx-arrt)"/>
+          <text x="600" y="512" font-size="11" fill="#9AAAC2" text-anchor="middle">drag slows spin &rarr; pressure</text>
+          <text x="600" y="524" font-size="11" fill="#9AAAC2" text-anchor="middle">gradient wins &rarr; erupts up</text>
+        </g>
+        <text x="150" y="506" font-size="11" fill="#7C8DB0">schematic — boundary layer depth exaggerated</text>
+        <defs>
+          <marker id="vx-arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#F2A93B"/></marker>
+          <marker id="vx-arrb" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#60A5FA"/></marker>
+          <marker id="vx-arrt" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#2DD4BF"/></marker>
+        </defs>
+        <!-- data overlay (hidden until toggled) -->
+        <g id="vx-data" hidden font-size="11" fill="#E8EEF6">
+          <text x="16" y="56">median core 250&ndash;500 m;</text>
+          <text x="16" y="69">10&ndash;15% &gt; 1 km (Wurman et al. 2021)</text>
+          <line x1="208" y1="64" x2="270" y2="112" stroke="#E8EEF6" stroke-width=".8" opacity=".55"/>
+          <text x="16" y="404">peak ~5 m AGL: ~15% &gt; 10 m, ~25% &gt; 40 m</text>
+          <text x="16" y="417">(Kosiba &amp; Wurman 2013)</text>
+          <line x1="246" y1="408" x2="330" y2="442" stroke="#E8EEF6" stroke-width=".8" opacity=".55"/>
+          <text x="16" y="470">inflow &minus;1 to &minus;7 m/s</text>
+          <line x1="126" y1="468" x2="224" y2="468" stroke="#E8EEF6" stroke-width=".8" opacity=".55"/>
+          <text x="496" y="330">Mulhall 1999: 84 m/s,</text>
+          <text x="496" y="343">RMW 500&ndash;1000 m</text>
+          <line x1="494" y1="340" x2="424" y2="414" stroke="#E8EEF6" stroke-width=".8" opacity=".55"/>
+        </g>
+        <!-- hotspots -->
+        <g class="hotspot" data-key="rmw" tabindex="0" role="button" aria-expanded="false" aria-controls="vx-annot" aria-label="Hotspot: core radius (RMW)" transform="translate(470 380)"><circle class="hs-ping" r="14"/><circle class="hs-ring" r="12"/><circle class="hs-core" r="10"/><text class="hs-q" y="4.5">?</text></g>
+        <g class="hotspot" data-key="tbl" tabindex="0" role="button" aria-expanded="false" aria-controls="vx-annot" aria-label="Hotspot: tornado boundary layer" transform="translate(212 468)"><circle class="hs-ping" r="14"/><circle class="hs-ring" r="12"/><circle class="hs-core" r="10"/><text class="hs-q" y="4.5">?</text></g>
+        <g class="hotspot" data-key="corner" tabindex="0" role="button" aria-expanded="false" aria-controls="vx-annot" aria-label="Hotspot: corner flow" transform="translate(330 414)"><circle class="hs-ping" r="14"/><circle class="hs-ring" r="12"/><circle class="hs-core" r="10"/><text class="hs-q" y="4.5">?</text></g>
+        <g class="hotspot" data-key="inflow" tabindex="0" role="button" aria-expanded="false" aria-controls="vx-annot" aria-label="Hotspot: inflow jet" transform="translate(252 438)"><circle class="hs-ping" r="14"/><circle class="hs-ring" r="12"/><circle class="hs-core" r="10"/><text class="hs-q" y="4.5">?</text></g>
+        <g class="hotspot" data-key="peak" tabindex="0" role="button" aria-expanded="false" aria-controls="vx-annot" aria-label="Hotspot: peak-wind zone" transform="translate(336 446)"><circle class="hs-ping" r="14"/><circle class="hs-ring" r="12"/><circle class="hs-core" r="10"/><text class="hs-q" y="4.5">?</text></g>
+        <g class="hotspot" data-key="funnel" tabindex="0" role="button" aria-expanded="false" aria-controls="vx-annot" aria-label="Hotspot: funnel versus wind field" transform="translate(408 250)"><circle class="hs-ping" r="14"/><circle class="hs-ring" r="12"/><circle class="hs-core" r="10"/><text class="hs-q" y="4.5">?</text></g>
+      </svg>
+      <div class="vx-annot" id="vx-annot" hidden></div>
+    </div>
+    <div class="controls vx-controls"></div>
+    <div class="readout vx-readout" aria-live="polite">Six structural hotspots. The wind-field envelope is the tornado; the dashed funnel inside it is only the part that condenses.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A vertical slice through a tornado. A wide translucent amber envelope — the wind field — narrows toward the ground; circular arrows show rotation at several heights. A thinner dashed outline inside is the condensation funnel. A blue band along the ground is the friction layer, with arrows rushing inward and turning sharply up at the core&rsquo;s edge (the corner). A red dot near the ground marks where the strongest winds were measured — about 5 meters up.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Structure after Lewellen (1993) and Rotunno (2013); measurements: Wurman et al. (2021), Kosiba &amp; Wurman (2013).</span>
+      <span class="fig-no">Fig. 19</span>
+    </div>
+  </div>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed — are the strongest winds right at the ground?</span>
+    <p><strong>Why it matters operationally:</strong> damage surveys sample the wind at ~10 m; radars sample tens to hundreds of meters higher. If the wind peaks between those two floors, both the rating and the radar can miss the maximum. <strong>Evidence for a near-ground maximum:</strong></p>
+    <ul>
+      <li>Kosiba &amp; Wurman (2023), 73 tornadoes — the strongest winds sit very near the ground; sampling at &ge;100 m AGL substantially underestimates them.</li>
+      <li>The Russell KS 2012 dissection above — measured, not modeled: peak at ~5 m AGL.</li>
+    </ul>
+    <p><strong>Evidence against / tension:</strong></p>
+    <ul>
+      <li>Nolan (2025) published a formal comment challenging the radar-height extrapolations behind the underestimate claims.</li>
+      <li>Large-eddy simulations caution that instantaneous gusts behave differently from azimuthal-mean profiles (Nolan et al. 2017).</li>
+    </ul>
+    <p class="mixed-verdict">Safest statement: peak winds sit within meters-to-tens-of-meters AGL; exactly how much stronger at 5 m than at radar heights is actively debated. The rating consequences are <a href="ch11.html#radar-vs-rating">&sect;11.5</a>.</p>
+  </div>
+</section>
+<!-- 9.2 Swirl ratio & pressure (P4 table + P2) -->
+<section class="topic" id="swirl-ratio" aria-labelledby="h-swirl">
+  <h3 id="h-swirl" class="rv"><span class="sec-no">9.2</span>Swirl ratio and the pressure inside</h3>
+  <aside class="plain-english pe-section" aria-label="In plain English">
+    <span class="pe-label">In plain English</span>
+    <p>One dial governs a vortex&rsquo;s shape: the swirl ratio (spin versus throughflow). Turn it up and the vortex passes from a calm single updraft through breakdown into a two-cell state &mdash; downdraft at the center, updraft in a ring &mdash; and finally into multiple vortices.</p>
+  </aside>
+  <div class="prose rv">
+    <p>The <strong>swirl ratio S</strong> — tangential momentum versus throughflow — is the vortex&rsquo;s master control knob. Walk S upward and the laboratory vortex (and the simulated one) passes through a recognizable sequence: <strong>laminar single-cell</strong> (updraft through the center) &rarr; <strong>vortex breakdown</strong> (a drowned vortex jump) &rarr; <strong>two-cell</strong> (a central downdraft reaching the surface, ringed by an annular updraft) &rarr; <strong>multiple vortices</strong> at high S (Ward 1972; Davies-Jones 1973 — core radius shrinks as S grows; Church et al. 1979; reviews: <a href="../sources.html#src-rotunno-2013">Rotunno 2013, 2024</a>). In a real tornado the relevant quantity is the <strong>local swirl ratio in the corner region</strong> (Lewellen, Lewellen &amp; Xia 2000) — which is exactly where subvortices are born (&sect;9.3).</p>
+    <p>That rotation hollows out the core pressure. Above the friction layer the bookkeeping is cyclostrophic: <strong>&Delta;P &asymp; &rho;V&sup2;</strong> — a rule-of-thumb <strong>100 hPa &asymp; 90 m/s</strong> at &rho; &asymp; 1.1 kg/m&sup3; (Karstens et al. 2010; Wurman &amp; Samaras 2004). Measuring it is brutal: probes must survive debris impacts, hold position against a small translating core, sit inside the friction layer, reject dynamic-pressure contamination, and respond fast enough not to smear the minimum (Karstens et al. 2010; <a href="../sources.html#src-winn-1999">Winn et al. 1999</a>). The verified record:</p>
+  </div>
+  <!-- T-new: measured pressure deficits -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 15 — Measured tornado pressure deficits (in-situ unless noted)</caption>
+      <thead><tr><th scope="col">Case</th><th scope="col">Rating</th><th scope="col">Deficit</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Case">Allison TX 1995</td><td data-label="Rating">F4</td><td data-label="Deficit">~50 hPa</td><td data-label="Source">Winn et al. 1999</td></tr>
+        <tr><td data-label="Case">Manchester SD 2003</td><td data-label="Rating">F4</td><td data-label="Deficit">~100 hPa</td><td data-label="Source">Lee et al. 2004</td></tr>
+        <tr><td data-label="Case">Nine intercepts, 2002&ndash;2009</td><td data-label="Rating">various</td><td data-label="Deficit">tens of hPa; V-shaped (single-cell) to W-shaped (two-cell) traces</td><td data-label="Source">Karstens et al. 2010</td></tr>
+        <tr><td data-label="Case">Three EF2s, video-documented</td><td data-label="Rating">EF2</td><td data-label="Deficit">tens of hPa</td><td data-label="Source">Dean et al. 2024</td></tr>
+        <tr><td data-label="Case">Mulhall OK 1999 (radar-diagnosed, 50 m AGL)</td><td data-label="Rating">F4&ndash;F5 damage</td><td data-label="Deficit">~80 hPa</td><td data-label="Source">Lee &amp; Wurman 2005</td></tr>
+        <tr><td data-label="Case"><strong>Tulia TX 2007</strong></td><td data-label="Rating">EF2</td><td data-label="Deficit"><strong>194 hPa — largest ever <em>claimed</em>, disputed</strong></td><td data-label="Source">Blair et al. 2008</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed — the Tulia 194 hPa claim</span>
+    <p><strong>The claim:</strong> a vehicle-mounted mesonet at 2.6 m AGL recorded a 194 hPa deficit inside the Tulia, Texas EF2 (Blair et al. 2008) — a deficit that, by cyclostrophic bookkeeping, would imply winds far beyond what an EF2 produces. <strong>The tension:</strong> the same instrument package measured a peak gust of only 50.4 m/s; the journal&rsquo;s published review record shows reviewer skepticism, and Karstens et al. (2010) treat the value as possibly erroneous.</p>
+    <p class="mixed-verdict">Safest statement: Tulia is the <em>largest claimed</em> tornado pressure deficit — reported but disputed, not an established value.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-cfc" id="accb-cfc">
+        <span class="acc-tag">Go deeper</span>Corner-flow collapse — a hypothesis, not a mechanism
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-cfc" role="region" aria-labelledby="accb-cfc" hidden>
+        <p>A sudden drop in radial inflow can, in axisymmetric simulations, <strong>collapse the corner</strong>: the core contracts and near-surface winds intensify abruptly (Lewellen &amp; Lewellen 2007b). The proposed real-storm trigger is full RFD occlusion cutting the inflow. Rotunno&rsquo;s 2024 review is blunt about the status: the effect has <strong>never been tested observationally</strong>, the solutions are axisymmetric only, and they neglect buoyancy. Treat it as a live hypothesis for how tornadoes can spike in intensity — not an established mechanism. <span class="tag tag-teal">Active research</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 9.3 Subvortices & satellites (P1+P4) -->
+<section class="topic" id="subvortices" aria-labelledby="h-subv">
+  <h3 id="h-subv" class="rv"><span class="sec-no">9.3</span>Many vortices in one: suction vortices and satellite tornadoes</h3>
+  <div class="prose rv">
+    <p>Many — perhaps most — strong-to-violent tornadoes are not single vortices. They host <strong>suction vortices</strong>: intense subvortices orbiting within the parent circulation, painting cycloidal &ldquo;suction mark&rdquo; swaths into the damage. They have been documented since the 1965 Palm Sunday outbreak (Fujita, Bradbury &amp; Van Thullenar 1970; Fujita 1981; Agee et al. 1976 on tornado families inside the broader &ldquo;tornado cyclone&rdquo;). The mechanism: at high swirl, the annular vorticity sheet of the two-cell state is unstable to azimuthal disturbances and rolls up into subvortices (Rotunno 1978/1984; Gall 1983); the corner flow — where local swirl is highest — is the birthplace, and breakdown of that flow can be spiral (Fiedler 2009; Lewellen et al. 2000; Bluestein et al. 2018).</p>
+    <p>Why they matter: subvortex winds <strong>add vectorially</strong> to the parent circulation and its translation, so the wind maxima are local and extreme. Dimmitt TX, 2 June 1995 (F3) — the first full DOW mapping: subvortex peaks of <strong>109 m/s, ~1.2&ndash;1.5&times; the axisymmetric peak</strong>, with differences over 100 m/s across 100&ndash;300 m (<a href="../sources.html#src-wurman-gill-2000">Wurman &amp; Gill 2000</a>; Wurman 2002). Spencer SD 1998 (F4): the narrow F4 swath through town was carved by subvortices, not the parent flow (Alexander &amp; Wurman 2005; Wurman &amp; Alexander 2005). El Reno 2013: subvortices over 110 m/s at &le;114 m AGL, implied peak <strong>130&ndash;150 m/s</strong>; mean duration <strong>18 s</strong> (8 s short-lived / 34 s long-lived), mean translation 55 m/s, fastest ground-relative <strong>79 m/s — the fastest ever documented</strong> (Wurman et al. 2014; Bluestein et al. 2018; Wakimoto et al. 2016). Dynamically, suction vortices can locally <strong>exceed the &ldquo;thermodynamic speed limit&rdquo;</strong> because their intensification is not thermodynamic (Fiedler &amp; Rotunno 1986).</p>
+    <p>Their damage fingerprint is cusps and loops in an otherwise smooth path (Moore, 20 May 2013 EF5 — Atkins et al. 2014). And they break the rating machinery&rsquo;s time base: a stationary structure feels a fast subvortex&rsquo;s peak for <strong>~0.5 s</strong> — far less than the 3-second gust the EF scale is built on (&sect;11.4).</p>
+  </div>
+  <!-- T-new: suction-vortex casebook -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 16 — Subvortices in the record (DOW = Doppler on Wheels)</caption>
+      <thead><tr><th scope="col">Event</th><th scope="col">What the radars/surveys saw</th><th scope="col">Sources</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Event">Dimmitt TX 1995 (F3)</td><td data-label="What was seen">First full DOW mapping; subvortex peaks 109 m/s — 1.2&ndash;1.5&times; the axisymmetric peak; &gt;100 m/s contrasts across 100&ndash;300 m</td><td data-label="Sources">Wurman &amp; Gill 2000; Wurman 2002</td></tr>
+        <tr><td data-label="Event">Spencer SD 1998 (F4)</td><td data-label="What was seen">The narrow F4 swath through town was produced by subvortices, not the parent axisymmetric flow</td><td data-label="Sources">Alexander &amp; Wurman 2005; Wurman &amp; Alexander 2005</td></tr>
+        <tr><td data-label="Event">Mulhall OK 1999</td><td data-label="What was seen">Multiple vortices inside the largest core then measured (84 m/s axisymmetric)</td><td data-label="Sources">Lee &amp; Wurman 2005</td></tr>
+        <tr><td data-label="Event">El Reno OK 2013</td><td data-label="What was seen">Subvortices &gt;110 m/s aloft, implied 130&ndash;150 m/s; 18 s mean life; up to 79 m/s ground-relative — fastest documented</td><td data-label="Sources">Wurman et al. 2014; Bluestein et al. 2018; Wakimoto et al. 2016</td></tr>
+        <tr><td data-label="Event">Moore OK 2013 (EF5)</td><td data-label="What was seen">Cusps and loops in the damage path matched to orbiting subvortices</td><td data-label="Sources">Atkins et al. 2014; Fujita et al. 1970</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose rv">
+    <p><strong>Satellite tornadoes are a different animal — do not conflate them.</strong> A satellite is a <em>separate, discrete tornado</em> orbiting the parent tornado or mesocyclone, outside the primary damage swath, with its own funnel and debris cloud (<a href="../sources.html#src-fujita-1970">Agee et al. 1976</a>; <a href="../sources.html#src-davies-2006-coldcore">Edwards 2014</a> <span class="tag tag-pre">Preprint</span>; <a href="../sources.html#src-fujita-1970">Agee 2014</a> revised taxonomy). Documentation goes back to the 1974 Super Outbreak analyses and the Hesston KS 1990 family (Fujita 1963; Brown &amp; Knupp 1980; Davies et al. 1994). <strong>The El Reno ambiguity:</strong> Wurman et al. (2014) deliberately call the parent a &ldquo;tornado/multiple-vortex mesocyclone&rdquo; and note it was &ldquo;challenging at times to differentiate the tornado from suction/subvortices&rdquo;; the strong <strong>anticyclonic tornado</strong> to the southeast (peak Doppler ~65 m/s; the first polarimetric debris signature documented in an anticyclonic tornado) was genuinely separate (Wurman et al. 2014; Bluestein et al. 2015, 2018). The teaching caution: the satellite/suction-vortex boundary can be observationally ambiguous. The full El Reno story: &sect;1.3 case file, &sect;11.5, &sect;15.7.</p>
+  </div>
+  <!-- Quiz Q24 -->
+  <div class="quiz rv" data-quiz="q24">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">A damage survey shows a narrow strip of EF4-level destruction inside a wider EF2 swath, with looping, cycloidal marks. Most likely cause?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Two separate tornadoes crossed the same ground hours apart<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Orbiting suction vortices — subvortex winds add to the parent circulation and can far exceed it<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Survey error — damage ratings are never that localized<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A downburst embedded in the tornado path<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Cycloidal loops are the suction-vortex fingerprint (Fujita et al. 1970). Subvortex winds add vectorially to the parent circulation plus translation: Dimmitt 1995 measured 1.2&ndash;1.5&times; the axisymmetric peak; Spencer&rsquo;s F4 swath was a subvortex track; El Reno&rsquo;s implied 130&ndash;150 m/s lived in vortices lasting ~18 s on average. A stationary building feels such a peak for ~0.5 s — shorter than the 3-s gust the EF scale assumes (&sect;11.4).</p>
+      <p><a href="#subvortices">Revisit &sect;9.3 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <figure class="diagram photo-panel rv" id="photo-ch09">
+    <header><h4>&ldquo;Occasional tornadoes all around&rdquo;</h4>
+    <p class="instr">The multiple-vortex problem of &sect;9.3, caught from the front seat of a research vehicle.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/ch09-multivortex.jpg" alt="A slender rope tornado reflected in the driver's side-view mirror of an NSSL chase vehicle — the mirror fills the frame, showing the tornado behind the truck over a wet road, western Nebraska, 12 June 2017." width="1200" height="800" loading="lazy">
+        <figcaption><strong>Tornado in the mirror</strong> — a rope tornado reflected in the driver&rsquo;s side-view mirror of the NSSL chase vehicle, behind the truck on a wet road (western Nebraska, 12 June 2017, during the RiVorS project — a day of cyclic, twin-tornado supercells). Cyclic supercells and multiple-vortex circulations can put several vortices on the ground simultaneously — one reason damage swaths inside large tornado tracks are so irregular (&sect;9.3). Image: Photo by Sean Waugh / NOAA NSSL.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>The frame is filled by the driver&rsquo;s side-view mirror of a research vehicle: reflected in it, a slender white rope tornado curves down from a gray cloud base behind the vehicle, over a wet two-lane road. The mirror&rsquo;s left edge reflects the truck&rsquo;s own caged instrument rack; green fields blur past at the mirror&rsquo;s outer edge.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Public-domain federal imagery; credit with the photo.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+</section>
+<!-- 9.4 Life cycle (P5: N23 stepper) -->
+<section class="topic" id="life-cycle" aria-labelledby="h-life">
+  <h3 id="h-life" class="rv"><span class="sec-no">9.4</span>A tornado&rsquo;s life: dust-whirl to rope-out</h3>
+  <div class="prose rv">
+    <p>The classic morphology comes from photogrammetry of the 24 May 1973 Union City, Oklahoma tornado (<a href="../sources.html#src-moller-1974">Moller et al. 1974</a>; Golden &amp; Purcell 1978): <strong>dust-whirl onset &rarr; organizing &rarr; mature &rarr; shrinking &rarr; rope-out decay</strong>. NWS spotter training compresses it to three (developing &rarr; mature &rarr; dissipating) with the standing warning that rope-outs remain dangerous <span class="tag tag-ops">Ops guideline</span>. How long is a life? &ldquo;Most tornadoes are on the ground only briefly; the average time on the ground is about <strong>five minutes</strong>&rdquo; (NSSL FAQ) <span class="tag tag-ops">Ops guideline</span> — with long-track exceptions up to hours (Tri-State&rsquo;s ~3.5 h, continuity debated — &sect;15.7).</p>
+    <p><strong>The essential caveat:</strong> the stage scheme is a <em>morphology template, not a universal sequence</em>. Some tornadoes reach <strong>peak intensity while visibly roping out</strong> — a shrinking condensation funnel is not a weakening wind field (&sect;9.5). Watch the shape, but rate the wind.</p>
+  </div>
+  <!-- N23: life-cycle stepper -->
+  <div class="diagram rv" id="lifecycle-diagram">
+    <header><h4>Five stages of a visible life</h4>
+    <p class="instr">Step through the Union-City-derived stages. Toggle &ldquo;Why it died&rdquo; to overlay the three documented decay causes on the final panels.</p></header>
+    <div class="stage lc-stage">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Five-panel strip showing a tornado silhouette evolving: dust whirl with funnel aloft; funnel thickening downward; a full column at maximum width; a narrower tilted funnel; a thin tilted rope dissipating.">
+        <rect width="1000" height="300" fill="#0A101D"/>
+        <g class="lc-panel" data-p="0">
+          <rect x="8" y="10" width="188" height="252" rx="10" fill="#101828" stroke="#243349"/>
+          <path d="M102 60 C 88 90, 116 110, 102 140" fill="none" stroke="#9AAAC2" stroke-width="4" stroke-dasharray="5 5"/>
+          <ellipse cx="102" cy="212" rx="42" ry="14" fill="#F2A93B33" stroke="#F2A93B"/>
+          <path d="M76 210 q 26 -22 52 0" fill="none" stroke="#F2A93B" stroke-width="2"/>
+          <text x="102" y="252" font-size="11" fill="#9AAAC2" text-anchor="middle">1 · Dust-whirl onset</text>
+        </g>
+        <g class="lc-panel" data-p="1">
+          <rect x="204" y="10" width="188" height="252" rx="10" fill="#101828" stroke="#243349"/>
+          <path d="M298 50 C 280 100, 316 140, 296 190" fill="none" stroke="#9AAAC2" stroke-width="8"/>
+          <ellipse cx="298" cy="208" rx="46" ry="18" fill="#F2A93B44" stroke="#F2A93B"/>
+          <text x="298" y="252" font-size="11" fill="#9AAAC2" text-anchor="middle">2 · Organizing</text>
+        </g>
+        <g class="lc-panel" data-p="2">
+          <rect x="400" y="10" width="188" height="252" rx="10" fill="#101828" stroke="#243349"/>
+          <path d="M494 44 C 462 110, 526 150, 494 208" fill="none" stroke="#E8EEF6" stroke-width="26" opacity=".85"/>
+          <ellipse cx="494" cy="212" rx="58" ry="20" fill="#F2A93B55" stroke="#F2A93B"/>
+          <text x="494" y="252" font-size="11" fill="#9AAAC2" text-anchor="middle">3 · Mature — max width</text>
+        </g>
+        <g class="lc-panel" data-p="3">
+          <rect x="596" y="10" width="188" height="252" rx="10" fill="#101828" stroke="#243349"/>
+          <path d="M682 50 C 668 110, 700 150, 688 206" fill="none" stroke="#E8EEF6" stroke-width="12" opacity=".8" transform="rotate(6 690 130)"/>
+          <ellipse cx="690" cy="210" rx="36" ry="13" fill="#F2A93B44" stroke="#F2A93B"/>
+          <text x="690" y="252" font-size="11" fill="#9AAAC2" text-anchor="middle">4 · Shrinking</text>
+          <text x="690" y="268" font-size="11" fill="#F2A93B" text-anchor="middle">&ne; weakening</text>
+        </g>
+        <g class="lc-panel" data-p="4">
+          <rect x="792" y="10" width="188" height="252" rx="10" fill="#101828" stroke="#243349"/>
+          <path d="M872 46 C 858 110, 896 160, 880 208" fill="none" stroke="#9AAAC2" stroke-width="4" transform="rotate(10 886 130)"/>
+          <ellipse cx="886" cy="212" rx="24" ry="9" fill="#F2A93B22" stroke="#64748E" stroke-dasharray="4 4"/>
+          <text x="886" y="252" font-size="11" fill="#9AAAC2" text-anchor="middle">5 · Rope-out</text>
+          <text x="886" y="268" font-size="11" fill="#F87171" text-anchor="middle">still dangerous</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls lc-controls"></div>
+    <div class="readout lc-readout" aria-live="polite"></div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>Five panels left to right. First, a dust swirl at the ground under a ragged funnel aloft. Second, the funnel thickens downward as the debris cloud grows. Third, a full column from cloud to ground at maximum width. Fourth, the column narrows and tilts — labeled with the warning that shrinking does not mean weakening. Fifth, a thin tilted rope with a fading debris swirl — labeled still dangerous.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Morphology: Moller et al. 1974; Golden &amp; Purcell 1978. Durations: NSSL. Decay causes: Marquis et al. 2012; Rotunno 2024.</span>
+      <span class="fig-no">Fig. 20</span>
+    </div>
+  </div>
+  <div class="prose rv">
+    <p><strong>What actually kills a tornado?</strong> Maintenance requires collocation with the parent updraft and its convergence. In a four-tornado mobile-radar analysis, the longest-lived tornado persisted beneath the midlevel updraft along the rear-flank gust front and died when horizontally displaced; the shortest-lived died when surging outflow shoved the convergence zone kilometers away; two others survived along <em>secondary</em> gust fronts inside outflow air (Marquis et al. 2012). The same story from other angles: cold outflow undercutting (Orleans NE — Wurman et al. 2010); near-surface outflow appearing just before dissipation (Russell KS — Kosiba &amp; Wurman 2013); the TVS weakening first in the 1&ndash;2 km AGL layer and then both upward and downward, with long- and short-track tornadoes dying differently (French &amp; Kingfield 2019; rapid-scan case: Sulphur OK 2016 — McKeown et al. 2020).</p>
+    <p><strong>Synthesis:</strong> death usually means (a) occlusion or cold outflow cutting the inflow, (b) displacement from the updraft/convergence, or (c) corner-flow disruption — and the precise chain is case-dependent and actively researched (Rotunno 2024). The <em>parent storm&rsquo;s</em> side of this story — occlusion, cycling, tornado families — stays in <a href="ch07.html#tornado-life">&sect;7.6</a>; this section was the vortex&rsquo;s own life. Cordova&rsquo;s cycling plays both sides at once: <a href="ch15.html#cordova-setup">&sect;15.1</a>.</p>
+  </div>
+</section>
+<!-- 9.5 Funnel vs wind field (P2 + misconception callout) -->
+<section class="topic" id="seeing-tornado" aria-labelledby="h-seeing">
+  <h3 id="h-seeing" class="rv"><span class="sec-no">9.5</span>Funnel, debris, and the wind you can&rsquo;t see</h3>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>Common misconception — the funnel is not the tornado</span>
+    <p>The funnel is a <em>condensation</em> feature: it forms where the vortex&rsquo;s pressure deficit cools air below its dew point, which depends on ambient humidity and cloud-base height. In dry, high-LCL air a violent tornado can show a short, ragged, or absent surface funnel; in moist air a weak tornado can show a long, photogenic one. <strong>Photographs are a misleading measure of the damaging wind field.</strong></p>
+  </div>
+  <div class="prose rv">
+    <p>The wind routinely outruns the funnel. DOW mapping finds damaging winds well outside the condensation radius — at El Reno 2013, DOW winds over <strong>50 m/s extended more than 5 km from the radius of maximum wind</strong> (over 30 m/s beyond 7 km), and the maximum-wind region was ~2 km wide (Wurman et al. 2014). The <strong>debris cloud</strong> is a better visual proxy for the near-surface damaging field — but an imperfect one: it depends on there being debris to loft, vanishes at night or in rain, and never forms over clean terrain. Combined photogrammetry-plus-radar analyses have quantified the funnel-versus-velocity mismatch directly (<a href="../sources.html#src-wakimoto-martner-1992">Wakimoto &amp; Martner 1992</a>; Atkins et al. 2012, LaGrange WY; the in-situ + radar + video interior study: Wurman, Kosiba &amp; Robinson 2013).</p>
+    <p><strong>Four ways a tornado hides:</strong> (1) <strong>high LCL / dry low levels</strong> — the funnel never condenses to the ground; (2) <strong>rain-wrapping</strong> — precipitation wraps the circulation (El Reno 2013 was heavily rain-wrapped, a contributor to the chaser deaths — &sect;14.7); (3) <strong>night</strong> — nocturnal tornadoes are disproportionately deadly in part because they are unseen (Ashley et al. 2008 — &sect;12.3); (4) <strong>blowing dust</strong> hiding subvortices even in daylight — at Geary OK 2004, an invisible interior subvortex with <strong>87 m/s winds at 12 m AGL</strong> nearly struck a DOW (Wurman et al. 2014).</p>
+    <p>The ratings system can&rsquo;t see this either — &sect;11.4. What your eyes <em>can</em> legitimately read on the parent storm is &sect;1.4; doing it from a safe position is &sect;14.7.</p>
+  </div>
+  <!-- Quiz Q23 -->
+  <div class="quiz rv" data-quiz="q23">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Storm video shows a thin, ragged funnel that never visibly reaches the ground, while debris explodes along a half-mile swath. Best read?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A weak tornado — a funnel that short can&rsquo;t be dangerous<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A gustnado, since there&rsquo;s no visible cloud connection<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>The wind field, not the funnel, is the tornado — damaging winds routinely extend far beyond what condenses<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The video must be mislabeled — real tornadoes always show a full condensation funnel<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Condensation depends on the pressure deficit <em>versus ambient humidity</em>: in dry, high-LCL air a violent vortex may barely condense at all, while the debris cloud betrays the surface wind field. DOW mapping at El Reno 2013 found &gt;50 m/s winds more than 5 km from the radius of maximum wind — far outside anything a camera would call &ldquo;the tornado.&rdquo; Trust the debris and the damage, not the silhouette (&sect;9.5).</p>
+      <p><a href="#seeing-tornado">Revisit &sect;9.5 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#vortex-anatomy">9.1 Inside the vortex: core, corner, and boundary layer</a></li>
+    <li><a href="#swirl-ratio">9.2 Swirl ratio and the pressure inside</a></li>
+    <li><a href="#subvortices">9.3 Many vortices in one: suction vortices and satellite tornadoes</a></li>
+    <li><a href="#life-cycle">9.4 A tornado’s life: dust-whirl to rope-out</a></li>
+    <li><a href="#seeing-tornado">9.5 Funnel, debris, and the wind you can’t see</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>A tornado is a wind field, not a funnel: core, friction boundary layer, and corner region.</li>
+  <li>Peak winds live meters above the surface — ~15% stronger at 5 m than at 10 m, per the most detailed dissection to date (a single 2012 Rapid-Scan DOW field campaign).</li>
+  <li>Swirl ratio is the master control: single cell, breakdown, two-cell, then multiple vortices.</li>
+  <li>Suction vortices orbit inside many strong tornadoes, adding vectorially to produce the most extreme local damage.</li>
+  <li>The condensation funnel underrepresents the wind field; damaging winds can extend kilometers beyond it.</li>
+  <li>The dust-whirl-to-rope-out stage scheme is a morphology template; shrinking is not weakening.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q24 — B. Orbiting suction vortices — subvortex winds add to the parent circulation and can far exceed it &middot; q23 — C. The wind field, not the funnel, is the tornado — damaging winds routinely extend far beyond what condenses</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch08.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;8 &middot; Putting It All Together</span></a><a class="next" href="ch10.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;10 &middot; Every Kind of Tornado</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch active" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

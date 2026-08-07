@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="What tornadoes do to buildings, bodies, and behavior — the epidemiology of who dies, and the simple moves that actually keep people alive.">
+<meta property="og:title" content="Chapter 14: When It Hits — Inside a Tornado">
+<meta property="og:description" content="What tornadoes do to buildings, bodies, and behavior — the epidemiology of who dies, and the simple moves that actually keep people alive.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 14: When It Hits — Inside a Tornado">
+<meta name="twitter:description" content="What tornadoes do to buildings, bodies, and behavior — the epidemiology of who dies, and the simple moves that actually keep people alive.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 14: When It Hits — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 14/15">Ch 14 · When It Hits</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;14 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch active" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track2">Track II &mdash; The Tornado</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;14</span></nav><div class="chapter-band has-img" id="ch14" style="--band-img:url(../assets/img/ch14-shelter.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">14</span>
+    <span class="kicker">Chapter&nbsp;14 / 15 <span class="read-time">&middot; ~15 min read</span></span>
+    <h2>When It Hits</h2>
+    <p class="intro">What tornadoes do to buildings, bodies, and behavior — and what actually keeps people alive. The numbers here come from epidemiology, federal investigations, and forty years of vulnerability research, and they overturn a shelf of folklore. <em>No prerequisites; Chapter 12 adds geographic context.</em></p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>What kills is wind-driven debris and head injury, and who dies depends more on housing and behavior than on wind speed &mdash; mobile-home residents and people asleep at night face the worst risk. The proven moves are simple: leave a mobile home early for sturdy shelter, then get to a small interior room on the lowest floor. Engineered safe rooms have no documented deaths; most of the folklore you know is wrong.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-76">safe room</a>, <a href="../glossary.html#gterm-48">normalcy bias</a>, <a href="../glossary.html#gterm-77">PADM</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#damage-kills">14.1 What kills</a><a href="#vulnerability">14.2 Who is at risk</a><a href="#fatality-trends">14.3 The long decline</a><a href="#safety-works">14.4 What works</a><a href="#myths">14.5 Myths</a><a href="#warning-response">14.6 How people respond</a><a href="#safe-observation">14.7 Watching safely</a>
+    </div></nav>
+<!-- 14.1 Damage & epidemiology (P2) -->
+<section class="topic" id="damage-kills" aria-labelledby="h-dk">
+  <h3 id="h-dk" class="rv"><span class="sec-no">14.1</span>What destroys, and what kills</h3>
+  <div class="prose rv">
+    <p><strong>Damage mechanics:</strong> wind pressure plus <strong>windborne debris</strong>. Once the building envelope is breached — windows, garage door, roof — <strong>internal pressurization</strong> adds uplift and outward loads and accelerates failure (<a href="../sources.html#src-mcdonald-mehta-2006">McDonald &amp; Mehta 2006</a>). Debris missiles are the dominant injury mechanism: &ldquo;typically harmless everyday items&hellip; become dangerous missiles and are responsible for most tornado casualties&rdquo; (<a href="../sources.html#src-fema-p320">Miller et al., NWS Norman overpass study</a>) <span class="tag tag-ops">Ops guideline</span>. And rating is only weakly coupled to toll: <strong>half of US tornado deaths occur in (E)F3-or-lower tornadoes</strong> (<a href="../sources.html#src-anderson-frey-2019">Anderson-Frey et al. 2019</a>); <strong>82% of mobile-home fatalities occurred in &le;F3 tornadoes</strong> (<a href="../sources.html#src-hammer-schmidlin-2002">Sutter &amp; Simmons 2010</a>). &ldquo;Weak&rdquo; tornadoes kill vulnerable-housing residents routinely.</p>
+    <p><strong>The epidemiology.</strong> After the 3 May 1999 Oklahoma outbreak: 40 direct deaths, 133 hospital admissions, 265 emergency-department visits. Case-control death risk versus anchored houses: <strong>mobile homes OR 35.3; outdoors OR 141.2</strong>; vehicles were <em>not</em> significantly riskier than houses — and people who fled in vehicles had <em>lower</em> death (OR 0.6) and severe-injury (OR 0.2) risk than those who stayed (Daley et al. 2005, <em>Am. J. Epidemiol.</em>). Causes of death (Brown et al. 2002): <strong>multiple injuries 50%, head injuries 23%, chest trauma 18%, traumatic asphyxia 10%</strong>; roughly 15 hospital-admission injuries per death — the planning ratio. April 2011 in the Southeast (CDC MMWR 2012): <strong>338 deaths</strong> directly attributed; <strong>head injuries 21.9%</strong>; <strong>EF4&ndash;EF5 tornadoes caused 89.5%</strong> of deaths; <strong>26.6% in mobile homes</strong>; nearly 1 in 3 decedents aged &ge;65. Joplin (NIST NCSTAR 3): of 161 deaths, <strong>155 (96%) were impact-related</strong> — &ldquo;structural damage and associated windborne debris were responsible for the majority.&rdquo;</p>
+    <p><strong>Synthesis:</strong> head/brain injury is consistently the <strong>single largest <em>specific</em> cause-of-death category</strong> (23% in 1999; 21.9% in April 2011), behind aggregate &ldquo;multiple blunt trauma&rdquo;; debris impact is the dominant injury <em>mechanism</em>. This is why interior rooms and head protection work (<a href="#safety-works">&sect;14.4</a>).</p>
+  </div>
+  <!-- Quiz Q32 -->
+  <div class="quiz rv" data-quiz="q32">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Where is the single largest verified share of US tornado deaths occurring, and why?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>In vehicles — cars are death traps in tornadoes<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Outdoors — people caught in the open<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>In site-built homes — most people shelter at home<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Mobile/manufactured homes — ~39% of all fatalities 1985&ndash;2017 (~54% of housing-related deaths) at ~6% of housing stock (Strader &amp; Ashley 2018); they fail at much lower wind loads than site-built homes<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Mobile homes housed 44% of US tornado fatalities 1985&ndash;2005 (vs 25.3% in permanent homes, 9.9% in vehicles) while being 7.2&ndash;7.6% of housing stock (Ashley 2007); extended through 2017, the share is ~<strong>39% of all US tornado fatalities</strong> — and ~54% of all housing-related tornado deaths — in homes that are ~6% of the US housing stock (Strader &amp; Ashley 2018). Most mobile-home deaths occur in &le;F3 tornadoes (Sutter &amp; Simmons 2010). Vehicles are dangerous <em>inside</em> a violent tornado but were not significantly riskier than houses in the 1999 case-control — the mobile-home gap dwarfs everything else (&sect;14.1, <a href="#vulnerability">&sect;14.2</a>).</p>
+      <p><a href="#damage-kills">Revisit &sect;14.1 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 14.2 Vulnerability (P4 + table) -->
+<section class="topic" id="vulnerability" aria-labelledby="h-vuln">
+  <h3 id="h-vuln" class="rv"><span class="sec-no">14.2</span>Who is most at risk</h3>
+  <div class="prose rv">
+    <p><strong>Manufactured/mobile homes — the core verified statistics:</strong> <strong>44% of US tornado fatalities 1985&ndash;2005 occurred in mobile homes</strong> (versus 25.3% permanent homes, 9.9% vehicles) while mobile homes were <strong>7.2&ndash;7.6% of the housing stock in the Ashley (2007) sample</strong> — the 1985&ndash;2017 update uses ~6% (Strader &amp; Ashley 2018); across AR/AL/GA/MS/TN the share was <strong>52.1%</strong>. Extended through 2017, the share is ~<strong>39% of all US tornado fatalities</strong> — and ~<strong>54% of all housing-related tornado deaths</strong> — in homes that are ~6% of the US housing stock (Strader &amp; Ashley 2018) — a fatality likelihood <strong>15&ndash;20&times;</strong> that of a permanent home. The trend is worsening: the manufactured-home share of at-home deaths rose <strong>43.6% (1975&ndash;84) &rarr; 63.2% (recent decade)</strong> (Brooks, via press — attributed). Structural context: HUD Wind Zone I (most of tornado country) requirements remain minimal; <strong>Beauregard&ndash;Smith Station AL 2019 (EF4): 19 of 23 deaths in manufactured homes — all built after 1983</strong>, a housing fatality rate 7&times; Joplin&rsquo;s (Strader, Roueche &amp; Davis). Manufactured-home destruction requires only <strong>~45%</strong> of the wind load that destroys a permanent home (Strader et al. 2019).</p>
+    <p><strong>Vehicles, night, and age.</strong> Vehicles are dangerous inside a tornado but survivable in weak ones: within 10 m of F1/F2-damaged homes, <strong>70% of vehicles were unmoved and 96% not tipped</strong>; at F3/F4 sites, 50% unmoved (Schmidlin et al. 2002); the vehicle share of deaths is 9.9% and trending down (Ashley 2007). Night: nocturnal tornadoes are ~2.5&times; as likely to kill, and the night share of fatalities climbed <strong>32.4% (1960s) &rarr; 63.0% (2000&ndash;07)</strong> even as the nocturnal share of tornadoes fell (Ashley et al. 2008). Age: decedents skew significantly older (Brown et al. 2002); ~1/3 of April 2011 deaths were &ge;65 (CDC 2012); Southeast rural poverty, manufactured housing, and growing Spanish-speaking manufactured-home populations compound the risk (VORTEX-SE Science Assessment 2020).</p>
+    <p><strong>The shelter-access gap:</strong> only ~2% of surveyed manufactured-home residents had a basement or underground shelter; 15% had one within 200 m but only 43% would use it; community shelters in some Alabama counties can house <strong>2&ndash;17%</strong> of manufactured-home residents (Schmidlin et al. 2009; LaDue 2019).</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 27 — Location of US tornado deaths, 1985&ndash;2005 (Ashley 2007), with the 1985&ndash;2017 update (Strader &amp; Ashley 2018)</caption>
+      <thead><tr><th scope="col">Location</th><th scope="col">Share of fatalities</th><th scope="col">Share of housing/exposure</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Location">Mobile/manufactured homes</td><td data-label="Fatalities"><strong>44%</strong> 1985&ndash;2005 (52.1% in AR/AL/GA/MS/TN); <strong>~39%</strong> of all fatalities 1985&ndash;2017 (~54% of housing-related deaths)</td><td data-label="Exposure">7.2&ndash;7.6% of housing stock (1985&ndash;2005); ~6% (1985&ndash;2017)</td></tr>
+        <tr><td data-label="Location">Permanent homes</td><td data-label="Fatalities">25.3%</td><td data-label="Exposure">~92% of housing stock</td></tr>
+        <tr><td data-label="Location">Vehicles</td><td data-label="Fatalities">9.9%</td><td data-label="Exposure">—</td></tr>
+        <tr><td data-label="Location">Other (outdoors, businesses, churches, schools&hellip;)</td><td data-label="Fatalities">~20.8%</td><td data-label="Exposure">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- 14.3 Fatality trends (P1) -->
+<section class="topic" id="fatality-trends" aria-labelledby="h-trends">
+  <h3 id="h-trends" class="rv"><span class="sec-no">14.3</span>The long decline — and its one exception</h3>
+  <div class="prose rv">
+    <p>Brooks &amp; Doswell (2002): over <strong>18,000 US tornado deaths, 1875&ndash;2000</strong>; the population-normalized death rate fell from <strong>~1.8/million/yr (1925) to ~0.11/million (2000)</strong> — a <strong>~15&times;</strong> decline that begins around 1925 (near-constant before). At the pre-1925 rate, year-2000 deaths would have been ~500 instead of the actual 40; applied to 3 May 1999 Oklahoma City, ~540 implied versus 36 actual (the authors&rsquo; caveats noted). Annual tolls: <strong>260/yr (1912&ndash;36) &rarr; 54/yr (1976&ndash;2000)</strong>; 100-death years occurred 54 times in 1875&ndash;1974 and only twice since (1984, 1998). The causes can&rsquo;t be cleanly deconvolved — forecasting, communications, spotters, construction all improved together.</p>
+    <p><strong>Big killers still punctuate:</strong> <strong>2011 saw 553 deaths</strong> — essentially tied with 1936&rsquo;s 552 and second only to <strong>1925&rsquo;s 794</strong>; Joplin alone (161) was nearly 2&times; the 1950&ndash;2011 annual average of 91.6 (NIST). <strong>The one exception:</strong> the mobile-home death <em>rate</em> remains near <strong>pre-1925 national values</strong> — the one population for whom the long decline has not occurred (Brooks &amp; Doswell 2002). 1925 as the benchmark year: &sect;15.7.</p>
+  </div>
+</section>
+<!-- 14.4 Safety (P2 + lite mixed) -->
+<section class="topic" id="safety-works" aria-labelledby="h-safety">
+  <h3 id="h-safety" class="rv"><span class="sec-no">14.4</span>What actually keeps you safe</h3>
+  <div class="prose rv">
+    <p><strong>Official guidance</strong> <span class="tag tag-ops">Ops guideline</span>: lowest floor; a small windowless <strong>interior room</strong> (bathroom, closet, hallway) near the center; <strong>cover head and neck</strong>; basement or purpose-built shelter best. In a mobile/manufactured home: <strong>leave for the nearest sturdy building or shelter</strong> — the NWS explicitly treats mobile homes as unsafe in tornadoes.</p>
+    <p><strong>Does it work?</strong> Moore, 3 May 1999: more than 2,000 people were in the F5&rsquo;s path through Moore, and <strong>only 3 of the &gt;2,000 who followed guidance</strong> in well-built structures died — <strong>5 deaths</strong> in all (Miller et al., NWS Norman). Hammer &amp; Schmidlin 2002 (190 survivors in 65 F4/F5-damaged homes): warning sources TV 89%, sirens 37%; <strong>47% fled before impact — none were injured</strong>; interior-room serious-injury rates were statistically equivalent (closet 14%, hallway 20%, bathroom 23%) — the point is <em>interior and small</em>, not the fixture. <strong>Helmets, framed carefully:</strong> the rationale is solid (head injury = the largest specific cause-of-death category, &sect;14.1) and post-2011 Birmingham distributed helmets — but the CDC noted effectiveness <strong>had not been directly studied</strong>. They are best understood as plausible, evidence-informed supplemental protection — not a CDC-endorsed requirement. <strong>Safe rooms:</strong> FEMA P-320/P-361 designs give &ldquo;<strong>near-absolute protection</strong>&rdquo; (a very high probability of protection from injury or death); above-ground compliant rooms qualify equally; the standard is ICC-500; the debris test is a <strong>15-lb 2&times;4 at 100 mph</strong> (Texas Tech NWI). The field claim: <strong>no documented fatalities in FEMA/ICC-compliant safe rooms in surveyed events</strong> (Texas Tech forensic surveys through Joplin 2011 and Moore 2013) — not an absolute guarantee.</p>
+    <p><strong>What NOT to do:</strong> <strong>Overpasses</strong> — 3 deaths at/under overpasses on 3 May 1999 (a fatality at all 3 of the 7 interstate crossings where an overpass lay in the path); exposure, channeling, debris, 180&deg; wind reversal, no handholds (Miller et al., NWS Norman); the myth traces to the 1991 Kansas Turnpike video. <strong>Opening windows</strong> wastes sheltering time — houses don&rsquo;t explode from pressure drop. <strong>The southwest corner</strong> — use a central interior room instead (NWS Paducah). Full deck: &sect;14.5.</p>
+  </div>
+  <figure class="diagram photo-panel rv" id="photo-ch14">
+    <header><h4>The basement that held</h4>
+    <p class="instr">The guidance above, proven on one lot in Arkansas.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/ch14-shelter.jpg" alt="A home near Lake Conway, Arkansas swept from above its basement by the 27 April 2014 Vilonia EF4 tornado, with snapped and debarked trees in the background." width="800" height="600" loading="lazy">
+        <figcaption><strong>Shelter works.</strong> Near Lake Conway, AR, the 27 April 2014 EF4 tornado blew away the entire above-ground structure of this home — but the basement below sheltered many people, all of whom survived. Below-ground shelter remains the gold standard when a violent tornado hits a site-built home. Note the debarked, snapped trees in the background — the tree damage indicator read in the same frame (&sect;11.2). Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>A home swept from above its basement, photographed after the 27 April 2014 Vilonia EF4 tornado: rubble and household debris blanket the lot, with parts of the concrete foundation and slab visible beneath the wreckage, and the trees behind stand snapped and stripped of bark.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Public-domain federal imagery; credit with the photo.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed — should mobile-home residents drive away?</span>
+    <p>Official &ldquo;leave for sturdy shelter&rdquo; guidance is evidence-supported — fleeing had OR 0.6/0.2 in 1999 (Daley 2005), 47% fled uninjured in the Hammer &amp; Schmidlin sample, and Schmidlin et al. (2009) recommend instructions that permit driving to safer shelter — <em>conditional on a known destination and sufficient time</em>. <strong>The evidence is mixed</strong> only at the margins: El Reno 2013 shows the failure mode of improvised mass vehicle flight (all 8 direct deaths in vehicles). Best-evidence framing: leave early for a pre-identified sturdy building or shelter; never attempt last-minute flight once the tornado is imminent.</p>
+  </div>
+</section>
+<!-- 14.5 Myths (P3: N28) -->
+<section class="topic" id="myths" aria-labelledby="h-myths">
+  <h3 id="h-myths" class="rv"><span class="sec-no">14.5</span>Myths, debunked</h3>
+  <div class="prose rv">
+    <p>Seven durable pieces of folklore, each with a body count or a physics error behind it. Flip each card for the fact and its source — or try self-test mode: read the myth, say the fact out loud, then flip.</p>
+  </div>
+  <!-- N28: myth-vs-fact flip cards -->
+  <div class="diagram rv" id="myth-diagram">
+    <header><h4>Myth &rarr; Fact, card by card</h4>
+    <p class="instr">Activate a card to flip it. &ldquo;Flip all&rdquo; reveals every fact; Reset returns to the myths.</p></header>
+    <div class="controls myth-controls">
+      <button class="btn-step" id="myth-flipall">Flip all</button>
+      <button class="btn-reset" id="myth-reset">Reset</button>
+    </div>
+    <div class="stage myth-stage">
+      <div class="ef-cards myth-cards" role="group" aria-label="Myth versus fact flip cards"></div>
+    </div>
+    <div class="readout myth-readout" aria-live="polite">7 myths face up. Flip any card for the fact and its source.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>Seven cards. Fronts carry common tornado myths — shelter under an overpass, open the windows, hide in the southwest corner, mobile homes attract tornadoes, tornadoes can&rsquo;t hit cities or cross rivers, mountains, or water, a green sky means a tornado, and the funnel is the tornado. Backs carry the sourced corrections.</p>
+      <ol>
+        <li><strong>Shelter under a highway overpass</strong> &rarr; Three people died at or under overpasses on 3 May 1999 — exposure, wind channeling, debris, a 180&deg; wind reversal, and no handholds make overpasses lethal (NWS Norman overpass study).</li>
+        <li><strong>Open the windows to equalize pressure</strong> &rarr; Houses are not destroyed by pressure drops, and opening windows wastes sheltering time while letting wind and debris in — get to the interior room instead (NWS Paducah).</li>
+        <li><strong>The southwest corner is safest</strong> &rarr; Debris and winds come from every direction through a tornado&rsquo;s passage; the guidance is a small, windowless, central interior room on the lowest floor — any corner can be the wrong one (NWS Paducah).</li>
+        <li><strong>Mobile homes attract tornadoes</strong> &rarr; No — tornadoes do not target mobile homes; the toll reflects fragility and the absence of anchored shelter (mobile homes account for ~39% of US tornado fatalities and ~54% of housing-related deaths at ~6% of the housing stock, Strader &amp; Ashley 2018), so their destruction is simply more visible, creating the illusion of attraction (&sect;14.2).</li>
+        <li><strong>Tornadoes can&rsquo;t hit cities, or cross rivers, mountains, or water</strong> &rarr; Downtown strikes — Salt Lake City 1999, Fort Worth 2000, Atlanta 2008, St. Louis 1896 — plus the Tri-State tornado&rsquo;s river crossings and the 1987 Teton&ndash;Yellowstone F4 above 10,000 ft refute it (event records; Bluestein 2000).</li>
+        <li><strong>A green sky means a tornado</strong> &rarr; Not reliable — greenish light is associated with deep, moisture-rich, often hail-producing storms and is neither necessary nor sufficient for tornadoes (SPC FAQ).</li>
+        <li><strong>The funnel is the tornado</strong> &rarr; The funnel is condensation; the tornado is the wind field — violent tornadoes can show ragged or absent funnels, and damaging winds routinely extend kilometers beyond anything visible (&sect;9.5).</li>
+      </ol>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Sources: NWS Norman (overpass study); NWS Paducah; SPC FAQ; event records; &sect;9.5.</span>
+      <span class="fig-no">Fig. 28</span>
+    </div>
+  </div>
+</section>
+<!-- 14.6 Warning response (P2) -->
+<section class="topic" id="warning-response" aria-labelledby="h-resp">
+  <h3 id="h-resp" class="rv"><span class="sec-no">14.6</span>How people really respond to warnings</h3>
+  <div class="prose rv">
+    <p>The Protective Action Decision Model (PADM — Lindell &amp; Perry 2012) describes response as staged: receive &rarr; attend &rarr; comprehend &rarr; <strong>personalize the risk</strong> &rarr; decide the action is effective and feasible &rarr; act. People seek <strong>confirmation</strong> — look outside, call family, check TV or social feeds — before disrupting normal activity (Mileti &amp; Sorensen 1990).</p>
+    <p><strong>Joplin — the uncomfortable lesson:</strong> ~17 minutes of official lead time (above the ~14-min national average), yet most interviewed survivor &ldquo;decision-makers&rdquo; <strong>initially decided protective action was not necessary</strong>, acting only on imminent audible or visual cues (Kuligowski 2020; NIST NCSTAR 3 Findings 27&ndash;32). Perceived siren false-alarm history was widespread — <strong>though sirens had actually activated about once a year</strong>; Joplin&rsquo;s storm-based warning FAR was 78% (2005&ndash;2011), 92% (2007&ndash;2011) versus a national 74.7%. Two siren activations (5:09 and 5:20 pm) — many waited for the second, or for visual proof. Sirens are outdoor-audience devices. The NWS service assessment&rsquo;s verdict: &ldquo;essentially a &lsquo;warned&rsquo; event&hellip; most people sought the best shelter available to them.&rdquo;</p>
+    <p><strong>Lead time and casualties:</strong> warnings reduce injuries <strong>&gt;40%</strong> at some lead-time intervals, and fatalities decrease as lead grows <strong>up to ~15 min</strong>; the longer-lead-more-fatalities result is driven by five killer tornadoes and is explicitly &ldquo;not robust&rdquo; (Simmons &amp; Sutter 2005). Mean lead time roughly doubled after WSR-88D (5.3 &rarr; 9.5 min in that sample). The false-alarm debate itself is &sect;13.4; the behavioral bottom line here: perceived trust matters, and first-warning response is often delayed pending confirmation regardless.</p>
+  </div>
+  <!-- Quiz Q33 -->
+  <div class="quiz rv" data-quiz="q33">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Joplin had ~17 minutes of lead time yet 161 attributed deaths. The response research says:</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The warning simply came too late<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The sirens never sounded<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Mobile homes caused all the deaths<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Most decision-makers initially judged action unnecessary and waited for audible/visual confirmation (PADM) — lead time alone doesn&rsquo;t save lives<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Joplin&rsquo;s lead time was <em>above</em> the national average and sirens sounded twice — yet most survivors&rsquo; decision-makers waited for confirmation, and an inaccurate perceived history of siren false alarms weighed in (Kuligowski 2020; NIST NCSTAR 3). The chain from warning to action runs through risk personalization; sirens are outdoor devices and only one link (&sect;14.6). That&rsquo;s why &sect;13.5&rsquo;s tiered, impact-stated warnings exist.</p>
+      <p><a href="#warning-response">Revisit &sect;14.6 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 14.7 Safe observation (P2 + callout) -->
+<section class="topic" id="safe-observation" aria-labelledby="h-observe">
+  <h3 id="h-observe" class="rv"><span class="sec-no">14.7</span>Watching storms safely — and usefully</h3>
+  <div class="prose rv">
+    <p><strong>Skywarn core rules</strong> <span class="tag tag-ops">Ops guideline</span>: maintain multiple escape routes; never put yourself in the storm&rsquo;s path; no <strong>core-punching</strong>; never shelter under overpasses; turn around at flood water; treat lightning as the leading <em>direct</em> storm hazard to outdoor observers.</p>
+    <p><strong>The honest danger ranking:</strong> lightning is the leading direct storm hazard to outdoor observers — but statistically, <strong>the drive is the most dangerous part of storm observation</strong>. Before El Reno 2013 no storm chaser had ever been killed by a tornado, while multiple chaser <strong>traffic</strong> deaths are documented (e.g., 28 Mar 2017 near Spur, TX — three chasers killed in a two-vehicle crash). El Reno&rsquo;s 8 direct deaths were all in vehicles (though traffic was not a factor in the TWISTEX deaths specifically — NOAA 2013 service assessment). <strong>Chaser convergence</strong> — dozens of vehicles bunching around one storm — is documented operationally (NOAA 2013 service assessment; Spotter Network position maps) and triggered community self-examination on positioning, escape discipline, and media-driven evacuation advice; peer-reviewed quantification remains thin.</p>
+    <p><strong>Etiquette and law:</strong> yield to — never impede — emergency vehicles; don&rsquo;t block roads or park on limited-access shoulders; respect closures; <strong>no jurisdiction grants chasers traffic-law exemptions</strong>. <strong>Report — how to be useful:</strong> <strong>mPING</strong> (crowdsourced precipitation-type reports; Elmore et al. 2014), <strong>Spotter Network</strong> (GPS positions plus reports used by NWS offices), <strong>eSpotter</strong>, and local Skywarn nets. What to look for: &sect;1.4; why the tornado you can&rsquo;t see is the one that kills: &sect;9.5; the El Reno case: &sect;15.7.</p>
+  </div>
+  <div class="callout why rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M12 3l9 18H3z"/><path d="M12 10v5m0 3v.5"/></svg>The observer&rsquo;s paradox</span>
+    <p>Every section of this site that teaches you to read a storm — &sect;1.3, &sect;1.4, &sect;2.2 — increases the temptation to get close. The data say the storm is rarely what kills observers: the road is. Plan the drive first, the view second; the best observation is the one filed from a position with two ways out.</p>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#damage-kills">14.1 What destroys, and what kills</a></li>
+    <li><a href="#vulnerability">14.2 Who is most at risk</a></li>
+    <li><a href="#fatality-trends">14.3 The long decline — and its one exception</a></li>
+    <li><a href="#safety-works">14.4 What actually keeps you safe</a></li>
+    <li><a href="#myths">14.5 Myths, debunked</a></li>
+    <li><a href="#warning-response">14.6 How people really respond to warnings</a></li>
+    <li><a href="#safe-observation">14.7 Watching storms safely — and usefully</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>Wind-driven debris is the dominant injury mechanism; head injury is the largest specific cause-of-death category.</li>
+  <li>Mobile-home residents face outsized risk — ~39% of all fatalities 1985–2017 at ~6% of the housing stock (Strader &amp; Ashley 2018).</li>
+  <li>Population-normalized tornado death rates fell roughly fifteen-fold from 1925 to 2000 — mobile homes are the exception.</li>
+  <li>The proven moves: leave mobile homes early, then a small interior room on the lowest floor.</li>
+  <li>Engineered safe rooms have no documented deaths; overpasses have documented deaths — folklore fails.</li>
+  <li>People confirm before they act (PADM); at Joplin, above-average lead time still met initial non-response.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q32 — D. Mobile/manufactured homes — ~39% of all fatalities 1985–2017 (~54% of housing-related deaths) at ~6% of… &middot; q33 — D. Most decision-makers initially judged action unnecessary and waited for audible/visual confirmation (PADM)…</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch13.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;13 &middot; Forecast to Warning</span></a><a class="next" href="ch15.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;15 &middot; Case Studies: Cordova — and the events that shaped the science</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch active" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

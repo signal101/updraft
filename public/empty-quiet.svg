@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" fill="none" stroke="rgba(232,238,246,0.28)" stroke-width="1.5" stroke-linecap="round">
+  <line x1="16" y1="120" x2="304" y2="120"/>
+  <path d="M64 120v-14a10 10 0 0 1 10-10h4a14 14 0 0 1 26-5 11 11 0 0 1 18 8v7a8 8 0 0 1-8 8H72"/>
+  <path d="M232 96a26 26 0 0 1 52 0" />
+  <line x1="258" y1="96" x2="258" y2="120" stroke-dasharray="2 5"/>
+  <line x1="246" y1="64" x2="250" y2="58"/>
+  <line x1="272" y1="62" x2="269" y2="56"/>
+  <line x1="284" y1="76" x2="290" y2="72"/>
+</svg>

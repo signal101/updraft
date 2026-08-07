@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Learn to read a sounding like a forecaster — parcel, CAPE, CIN, indices, and composites — on a real tornado-day balloon.">
+<meta property="og:title" content="Chapter 4: Reading the Atmosphere — Inside a Tornado">
+<meta property="og:description" content="Learn to read a sounding like a forecaster — parcel, CAPE, CIN, indices, and composites — on a real tornado-day balloon.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 4: Reading the Atmosphere — Inside a Tornado">
+<meta name="twitter:description" content="Learn to read a sounding like a forecaster — parcel, CAPE, CIN, indices, and composites — on a real tornado-day balloon.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 4: Reading the Atmosphere — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 4/15">Ch 4 · Reading the Atmosphere</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;4 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch active" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track1">Track I &mdash; The Storm</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;4</span></nav><div class="chapter-band has-img" id="ch4" style="--band-img:url(../assets/img/oun-sounding-20130519-12z.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">04</span>
+    <span class="kicker">Chapter&nbsp;4 / 15 <span class="read-time">&middot; ~36 min read</span></span>
+    <h2>Reading the Atmosphere</h2>
+    <p class="intro">Forecasters read the atmosphere&rsquo;s fuel and twist from a single diagram — the sounding. This chapter teaches you to read it like they do: parcel by parcel, index by index, in about sixty seconds. Our anchor case is the <strong>KOUN (Norman, Oklahoma) sounding of 1200 UTC 19 May 2013</strong> — the morning of the Shawnee EF4, one day before the Moore EF5.</p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>A sounding &mdash; a balloon&rsquo;s profile of temperature, moisture, and wind overhead &mdash; tells forecasters how much fuel the atmosphere holds and what lid is holding it down. This chapter decodes one real tornado-day sounding, taken the morning before the 2013 Moore EF5, and shows how forecasters compress it into a few index numbers.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-1">CAPE</a>, <a href="../glossary.html#gterm-2">CIN</a>, <a href="../glossary.html#gterm-3">LCL</a>, <a href="../glossary.html#gterm-9">STP</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#skewt">4.1 The Skew-T</a><a href="#parcel">4.2 Lifting a parcel</a><a href="#cape">4.3 CAPE &amp; CIN</a><a href="#index-box">4.4 Index boxes</a><a href="#composites">4.5 Composites</a><a href="#sixty-second">4.6 The 60-second scan</a><a href="#archetypes">4.7 Archetypes</a><a href="#diurnal">4.8 A day in the life</a><a href="#soundings-lie">4.9 When soundings lie</a>
+    </div></nav>
+<!-- 4.1 The Skew-T, decoded (P1 + N1 anatomy mode) -->
+<section class="topic" id="skewt" aria-labelledby="h-skewt">
+  <h3 id="h-skewt" class="rv"><span class="sec-no">4.1</span>The Skew-T, decoded</h3>
+  <div class="prose rv">
+    <p>A <strong>radiosonde</strong> — a balloon-borne instrument launched twice daily from ~90 US sites — measures temperature, humidity, pressure, and wind as it rises. Plot that column of air on a <strong>Skew-T / Log-P diagram</strong> and an experienced forecaster can estimate the day&rsquo;s storm fuel in under a minute. The diagram won the format wars (beating the Emagram, Tephigram, and St&uuml;ve) because it is <em>a deliberate engineering compromise between thermodynamic correctness and operational usability</em>: equal areas anywhere on the chart still mean equal energy, yet the curves are straight enough to scan fast.</p>
+    <p>Two design choices make it work. The <strong>log-pressure vertical axis</strong> stretches the 1000&ndash;200 hPa band where severe convection lives (pressure falls roughly exponentially with height, so a log axis evens out the column). The <strong>45&deg; temperature skew</strong> tilts the isotherms so that a lifted parcel&rsquo;s path runs nearly parallel to the moist adiabats aloft — making the horizontal gap between the parcel trace and the environment temperature a direct visual proxy for buoyancy, and the shaded area between them roughly proportional to energy (CAPE and CIN). You can <em>eyeball</em> the fuel gauge.</p>
+    <p>Five line families share the chart: <strong>isobars</strong> (horizontal, labeled in hPa) &middot; <strong>isotherms</strong> (skewed 45&deg;, &deg;C) &middot; <strong>dry adiabats</strong> (curving gently left with height; unsaturated parcels cool along them at &Gamma;<sub>d</sub> &asymp; 9.8 K/km) &middot; <strong>moist adiabats</strong> (strongly curved; saturated parcels — the moist rate is temperature-dependent: ~4 K/km in warm, moist lower levels, steepening toward the dry rate (~9 K/km) in cold upper levels — the latent-heat discount of <a href="ch03.html#latent-heat">&sect;3.1</a>) &middot; <strong>mixing-ratio lines</strong> (faint dotted; a parcel&rsquo;s moisture follows one until it saturates). Three traces ride on top: <strong>red</strong> = temperature T, <strong>green</strong> = dewpoint T<sub>d</sub> (the red&ndash;green gap is the dewpoint depression: large = dry, small = saturated), and a thin dashed red = <strong>virtual temperature</strong> T<sub>v</sub> = T(1 + 0.608q) — moist air is less dense, so T<sub>v</sub> &gt; T.</p>
+    <p>Wind barbs run up the right edge: each <strong>half barb = 5 kt, full barb = 10 kt, pennant = 50 kt</strong>, pointing the way the wind blows <em>from</em>. Read the column like a stack of jets: a <strong>low-level jet</strong> (S/SE, 850&ndash;700 hPa, ~40&ndash;60+ kt — almost always present in Plains outbreaks), a <strong>mid-level jet</strong> (SW/W, 500&ndash;400 hPa, ~50&ndash;70 kt), and an <strong>upper jet streak</strong> (250&ndash;200 hPa, ~60&ndash;80+ kt) providing divergence aloft and ventilation.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sk1" id="accb-sk1">
+        <span class="acc-tag">Go deeper — advanced track</span>Why the Skew-T beat its rivals
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sk1" role="region" aria-labelledby="accb-sk1" hidden>
+        <p>The <strong>Emagram</strong> (linear T, log-p) distorts the energy areas you actually want to compare. The <strong>Tephigram</strong> (T vs entropy) makes areas exactly proportional to enthalpy — thermodynamically pure, but its skewed coordinates are poor for rapid operational scanning. The <strong>St&uuml;ve</strong> (linear T, p<sup>&kappa;</sup>) is simple but represents areas poorly. The Skew-T keeps near-area-truth while straightening the curves that matter. Deeper truth: each line family is a <strong>conserved quantity for an idealized process</strong> — potential temperature &theta; (dry adiabats), equivalent potential temperature &theta;<sub>e</sub> (moist adiabats), mixing ratio w (unsaturated moisture) — which is why parcel paths simply follow the lines.</p>
+      </div>
+    </div>
+  </div>
+  <!-- N1 anatomy mode -->
+  <div class="diagram rv" id="skewt-diagram" data-skewt="anatomy">
+    <header><h4>Inside the Skew-T — the five line families</h4>
+    <p class="instr">Toggle each line family to see it brighten and learn what it conserves and how to read it. The red/green traces are our KOUN anchor sounding (synthetic profile approximating the analyzed indices, ~).</p></header>
+    <div class="stage skt-stage"></div>
+    <div class="controls skt-controls"></div>
+    <div class="readout skt-readout" aria-live="polite">Default view: isobars and isotherms plus the KOUN temperature/dewpoint traces and wind barbs. Turn on another line family to decode it.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A Skew-T / Log-P chart: horizontal pressure lines labeled 1000 to 150 hPa; temperature lines tilted 45 degrees; curved teal dry adiabats and dashed amber moist adiabats; faint dotted mixing-ratio lines. A red temperature trace and green dewpoint trace wind up the chart, close together near the surface (moist), far apart in the middle levels (the dry cap), converging again near the top. Wind barbs line the right margin.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Synthetic KOUN-like profile (~); line families drawn schematically.</span>
+      <span class="fig-no">Fig. 5</span>
+    </div>
+  </div>
+  <!-- #16: the real observed counterpart of the synthetic profile above -->
+  <figure class="diagram photo-panel fig-wide rv">
+    <header><h4>The real balloon: OUN 1200 UTC 19 May 2013</h4>
+    <p class="instr">The interactive above draws a synthetic KOUN-like profile (~); this is the actual observed sounding it approximates — the same morning, the same station.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img class="fig-doc" src="../assets/img/oun-sounding-20130519-12z.jpg" alt="Observed 1200 UTC 19 May 2013 rawinsonde from Norman, Oklahoma (OUN), plotted in SPC's NSHARP Skew-T format: red temperature and green dewpoint traces running close together through a moist boundary layer, with the header reading OUN 130519/1200 (Observed)." width="872" height="670" loading="lazy" style="max-width:872px;margin-left:auto;margin-right:auto"><!-- intrinsic cap: never upscale -->
+        <figcaption>Observed 1200 UTC 19 May 2013 rawinsonde from Norman, OK (OUN) — the header reads &ldquo;OUN 130519/1200 (Observed)&rdquo; — showing the moist, weakly capped environment in place the morning before the central Oklahoma tornadoes of 19&ndash;20 May 2013. Image: NOAA/NWS Storm Prediction Center.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>The observed 1200 UTC 19 May 2013 rawinsonde from Norman, Oklahoma (OUN), plotted in the SPC NSHARP Skew-T format with the header &ldquo;OUN 130519/1200 (Observed).&rdquo; Red temperature and green dewpoint traces run close together through a deep, moist boundary layer beneath a warm, dry capping layer aloft. Wind barbs down the right margin show strengthening, clockwise-turning winds with height — the strongly sheared profile in place the morning before the central Oklahoma tornadoes of 19&ndash;20 May 2013.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">The observed counterpart of the synthetic profile above. Source: NOAA SPC severe-weather event archive (public domain).</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+</section>
+<!-- 4.2 Lifting a parcel (P3: N1 trace mode + P5 stepper) -->
+<section class="topic" id="parcel" aria-labelledby="h-parcel">
+  <h3 id="h-parcel" class="rv"><span class="sec-no">4.2</span>Lifting a parcel: LCL, LFC, EL</h3>
+  <div class="prose rv">
+    <p>Everything starts with a question: <strong>which parcel are we lifting?</strong> A sounding is just a column of air; the forecaster must choose which blob of low-level air represents what the storm will actually ingest. Lift that parcel and three mileposts appear. The <strong>LCL</strong> (lifted condensation level) is where the parcel first saturates — cloud base, the same LCL met in <a href="ch03.html#condensation">&sect;3.2</a>. The <strong>LFC</strong> (level of free convection) is where it first becomes positively buoyant on its own. The <strong>EL</strong> (equilibrium level) is where it goes neutrally buoyant again near the tropopause — anvils and overshooting tops live above it (&sect;2.3).</p>
+    <p>The path between them paints the day&rsquo;s energy budget. From its origin the parcel cools along a <strong>dry adiabat</strong> to the LCL, then along a <strong>moist adiabat</strong> toward the EL (SHARPpy draws this trace magenta). Where the environment is warmer than the parcel, the area between the traces is <strong>CIN</strong> — the lid energy a trigger must overcome. Where the parcel is warmer, the area is <strong>CAPE</strong> — the fuel released once the lid breaks (&sect;4.3).</p>
+    <p>The mileposts are forecast quantities in their own right. LCL heights <strong>below ~800&ndash;1000 m strongly favor tornadoes</strong>, ~1000&ndash;1500 m are intermediate, and above ~1500&ndash;2000 m tornado odds fall off (the mechanism lives in &sect;5.4). A <strong>low LFC</strong> plus modest CIN means rapid initiation once a trigger arrives (&sect;6.1). An <strong>EL above ~12&ndash;13 km</strong> means tall, intense storms with overshooting tops.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-pa1" id="accb-pa1">
+        <span class="acc-tag">Parcel choices</span>SFC, ML, MU, EFF — which parcel represents the storm?
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-pa1" role="region" aria-labelledby="accb-pa1" hidden>
+        <p><strong>SFC</strong> — the actual surface observation. Best for nocturnal, post-frontal, or shallow setups; <em>very</em> sensitive — a 2 &deg;C surface error changes CAPE by hundreds of J/kg. <strong>ML</strong> — the default; averages &theta; and w over the lowest ~100 hPa; right for daytime Plains storms feeding on a well-mixed boundary layer. <strong>MU</strong> — the most unstable parcel (highest &theta;<sub>e</sub>) in the lowest ~400 hPa; right for nocturnal, elevated, or post-frontal convection where surface air is decoupled. <strong>EFF</strong> — the <em>effective inflow layer</em> (Thompson et al. 2007): layers with CAPE &ge; 100 J/kg <em>and</em> |CIN| &lt; 250 J/kg — the air actually feeding a mature storm; it feeds STP_eff and ESRH (&sect;4.5, &sect;6.4).</p>
+        <p>Rule of thumb: daytime Plains &rarr; ML; elevated/nocturnal &rarr; MU or EFF. Two pitfalls: automated MU selection can pick the wrong maximum in multi-maxima or capped profiles — inspect the &theta;<sub>e</sub> profile yourself; and the default 100-hPa ML fails when the mixed layer is shallow (~50 hPa) or deep (&gt;150 hPa). Pro tip: if the surface dewpoint runs 3&ndash;5 &deg;F <em>higher</em> than the 850-hPa dewpoint, the layer is well mixed and ML is fine; much lower and the boundary layer is stable — switch to SFC/MU.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-pa2" id="accb-pa2">
+        <span class="acc-tag">Go deeper — advanced track</span>The CAPE integral
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-pa2" role="region" aria-labelledby="accb-pa2" hidden>
+        <p>CAPE = g &int;<sub>LFC</sub><sup>EL</sup> (T<sub>v,p</sub> &minus; T<sub>v,e</sub>) / T<sub>v,e</sub> dz — gravitational acceleration times the parcel&rsquo;s virtual-temperature excess over the environment, integrated through the positively buoyant layer. CIN is the same integral over the negative layers below the LFC. Because the integrand is a <em>virtual</em>-temperature difference, humidity aloft nudges the numbers (&sect;3.1, &sect;4.3). After 5&ndash;10 hand traces you can eyeball CAPE within ~200 J/kg.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-pa3" id="accb-pa3">
+        <span class="acc-tag">Go deeper — advanced track</span>LCL as a tornado discriminator — how good, really?
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-pa3" role="region" aria-labelledby="accb-pa3" hidden>
+        <p>The evidence is strong but conditional. <a href="../sources.html#src-lcl-climatology">Rasmussen &amp; Blanchard (1998)</a>: LCL height was the <strong>most useful single parameter</strong> for separating significantly-tornadic supercells from the rest — median LCL ~<strong>500 m lower</strong> for strong/violent cases; half of tornadic-supercell soundings had LCL &lt; ~800 m; above ~1200 m the sig-tor odds fall off. Edwards &amp; Thompson (in-sample): no strong/violent tornadoes with LCL &gt; 1500 m. <a href="../sources.html#src-lcl-climatology">Craven &amp; Brooks (2004)</a>: most significant tornadoes below ~1300 m. <strong>The caveats, all of them:</strong> <a href="../sources.html#src-lcl-climatology">Davies (2006)</a> documented 44 significant tornadoes with ML LCL 1300&ndash;2000 m — the high-LCL producers compensated with ~2&times; the CAPE and low LFCs (none much above 2000 m); LCL discriminates <strong>poorly in the Southeast US</strong>, where LCLs are uniformly low (<a href="../sources.html#src-lcl-climatology">Jackson &amp; Brown 2009</a>), and less well in Europe than in the US (<a href="../sources.html#src-lcl-climatology">Gr&uuml;nwald &amp; Brooks 2011</a>). Treat LCL as a <em>conditional</em> discriminator, never a hard threshold. The mechanism is &sect;5.4&rsquo;s: low LCL &rarr; moister sub-cloud layer &rarr; less evaporative chilling of the RFD (<a href="../sources.html#src-markowski-2002-rfd">Markowski et al. 2002</a>; simulation confirmation in <a href="../sources.html#src-lcl-climatology">Brown &amp; Nowotarski 2019</a>). <span class="tag tag-res">Peer-reviewed</span></p>
+      </div>
+    </div>
+  </div>
+  <!-- N1 trace mode: 5-step guided trace + explore -->
+  <div class="diagram rv" id="parcel-diagram" data-skewt="trace">
+    <header><h4>Hand-trace the KOUN morning sounding</h4>
+    <p class="instr">Step through the five moves of a manual parcel trace, then explore: swap presets or nudge the surface temperature and dewpoint and watch the mileposts and energies recompute (simple lifting model, ~).</p></header>
+    <div class="stage skt-stage"></div>
+    <div class="controls skt-controls"></div>
+    <div class="readout skt-readout" aria-live="polite">Step 1 of 5: find the parcel origin.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>The same Skew-T chart with a parcel trace added: from the mixed-layer origin near 1000 hPa the magenta parcel path follows a dry adiabat up to the LCL near 900 hPa (a dashed badge line), bends onto a moist adiabat, crosses the environment trace at the LFC near 680 hPa, and rejoins it at the EL near 200 hPa. A blue shaded sliver between the traces below the LFC is CIN (about &minus;114 J/kg); a large amber shaded area between the LFC and EL is CAPE (about 2,450 J/kg).</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Lifting model: dry 9.8 K/km to the LCL, temperature-dependent moist rate above; 100 m integration. Approximation (~).</span>
+      <span class="fig-no">Fig. 6</span>
+    </div>
+  </div>
+  <!-- T2 (W3): sounding / CAPE explorer — draggable surface parcel -->
+  <div class="diagram rv" id="sounding-explorer" data-skewt="explorer">
+    <header><h4>The CAPE explorer — drag the surface parcel</h4>
+    <p class="instr">Drag the red <strong>T</strong> and green <strong>T<sub>d</sub></strong> handles along the 1000-hPa line (mouse, touch, or Tab to a handle and use the arrow keys), and switch profile families. The mixed-layer parcel re-lifts live: watch the LCL badge drop as the dewpoint closes on the temperature, and the CAPE/CIN areas reshuffle.</p></header>
+    <div class="stage skt-stage">
+      <noscript>
+        <div class="ns-fig">
+          <svg viewBox="0 0 720 640" role="img" aria-label="Static Skew-T of a loaded-gun profile: red temperature and green dewpoint traces, magenta parcel path, amber CAPE area and blue CIN sliver between the LFC and EL, with LCL, LFC and EL marked."><rect width="720" height="640" fill="#0B1526"/><text x="385" y="24" text-anchor="middle" font-size="13" fill="#C7D3E8">Loaded-gun EML (synthetic profile, ~) — static preview</text><line x1="60" y1="576.2" x2="700" y2="576.2" stroke="#243349" stroke-width="1"/><text x="54" y="580.2" text-anchor="end" font-size="11" fill="#9AAAC2">1000</text><line x1="60" y1="530.3" x2="700" y2="530.3" stroke="#243349" stroke-width="1"/><text x="54" y="534.3" text-anchor="end" font-size="11" fill="#9AAAC2">850</text><line x1="60" y1="475.4" x2="700" y2="475.4" stroke="#243349" stroke-width="1"/><text x="54" y="479.4" text-anchor="end" font-size="11" fill="#9AAAC2">700</text><line x1="60" y1="380.3" x2="700" y2="380.3" stroke="#243349" stroke-width="1"/><text x="54" y="384.3" text-anchor="end" font-size="11" fill="#9AAAC2">500</text><line x1="60" y1="317.2" x2="700" y2="317.2" stroke="#243349" stroke-width="1"/><text x="54" y="321.2" text-anchor="end" font-size="11" fill="#9AAAC2">400</text><line x1="60" y1="235.9" x2="700" y2="235.9" stroke="#243349" stroke-width="1"/><text x="54" y="239.9" text-anchor="end" font-size="11" fill="#9AAAC2">300</text><line x1="60" y1="184.4" x2="700" y2="184.4" stroke="#243349" stroke-width="1"/><text x="54" y="188.4" text-anchor="end" font-size="11" fill="#9AAAC2">250</text><line x1="60" y1="121.3" x2="700" y2="121.3" stroke="#243349" stroke-width="1"/><text x="54" y="125.3" text-anchor="end" font-size="11" fill="#9AAAC2">200</text><line x1="60" y1="40.0" x2="700" y2="40.0" stroke="#243349" stroke-width="1"/><text x="54" y="44.0" text-anchor="end" font-size="11" fill="#9AAAC2">150</text><line x1="90.0" y1="590.0" x2="431.0" y2="40.0" stroke="#33455F" stroke-width="1"/><line x1="240.0" y1="590.0" x2="581.0" y2="40.0" stroke="#33455F" stroke-width="1"/><line x1="390.0" y1="590.0" x2="731.0" y2="40.0" stroke="#33455F" stroke-width="1"/><line x1="540.0" y1="590.0" x2="881.0" y2="40.0" stroke="#33455F" stroke-width="1"/><line x1="690.0" y1="590.0" x2="1031.0" y2="40.0" stroke="#33455F" stroke-width="1"/><polygon points="608.5,576.2 603.3,572.8 598.0,569.5 592.8,566.1 587.5,562.7 582.3,559.3 577.0,555.9 571.8,552.5 566.6,549.1 561.3,545.7 556.1,542.2 555.1,538.8 554.1,535.3 553.1,531.9 552.1,528.4 551.1,525.0 550.0,521.5 549.0,518.0 547.9,514.5 546.8,511.0 545.8,507.5 544.7,503.9 543.6,500.4 542.5,496.9 541.4,493.3 540.2,489.8 539.1,486.2 538.5,486.2 541.8,489.8 545.0,493.3 548.5,496.9 552.1,500.4 555.7,503.9 559.3,507.5 562.9,511.0 566.1,514.5 568.5,518.0 570.9,521.5 573.3,525.0 575.7,528.4 579.1,531.9 583.4,535.3 587.8,538.8 592.1,542.2 596.5,545.7 600.8,549.1 605.1,552.5 608.5,555.9 611.0,559.3 613.5,562.7 616.1,566.1 618.6,569.5 621.1,572.8 623.5,576.2" fill="#60A5FA" opacity=".22"/><polygon points="539.1,486.2 537.9,482.6 536.8,479.1 535.6,475.5 534.4,471.9 533.2,468.3 532.0,464.6 530.7,461.0 529.5,457.4 528.2,453.7 526.9,450.1 525.6,446.4 524.3,442.8 523.0,439.1 521.6,435.4 520.3,431.7 518.9,428.0 517.5,424.3 516.1,420.5 514.6,416.8 513.2,413.1 511.7,409.3 510.2,405.5 508.7,401.8 507.1,398.0 505.5,394.2 503.9,390.4 502.3,386.6 500.7,382.8 499.0,378.9 497.3,375.1 495.6,371.2 493.8,367.4 492.0,363.5 490.2,359.6 488.4,355.7 486.5,351.8 484.6,347.9 482.6,344.0 480.7,340.1 478.7,336.1 476.6,332.2 474.5,328.2 472.4,324.2 470.3,320.2 468.1,316.3 465.8,312.2 463.6,308.2 461.3,304.2 458.9,300.2 456.5,296.1 454.1,292.0 451.6,288.0 449.1,283.9 446.5,279.8 443.9,275.7 441.2,271.6 438.5,267.4 435.8,263.3 433.0,259.2 430.1,255.0 427.2,250.8 424.3,246.6 421.3,242.4 418.3,238.2 415.2,234.0 412.0,229.8 408.8,225.5 405.6,221.2 402.3,217.0 399.0,212.7 395.6,208.4 392.2,204.1 388.7,199.8 385.2,195.4 381.6,191.1 378.0,186.7 374.4,182.4 370.7,178.0 366.9,173.6 363.2,169.2 359.4,164.7 355.5,160.3 351.6,155.8 347.7,151.4 343.8,146.9 339.8,142.4 335.8,137.9 331.8,133.4 327.7,128.9 323.6,124.3 319.5,119.7 315.4,115.2 311.2,110.6 307.1,106.0 302.9,101.4 298.7,96.7 294.5,92.1 290.3,87.4 286.0,82.8 281.8,78.1 277.6,73.4 273.3,68.6 269.0,63.9 264.8,59.2 260.5,54.4 256.2,49.6 252.0,44.8 247.7,40.0 243.4,35.2 239.2,30.3 234.9,25.5 230.6,20.6 225.5,20.6 222.5,25.5 219.5,30.3 216.5,35.2 213.5,40.0 213.6,44.8 213.7,49.6 213.9,54.4 214.0,59.2 214.1,63.9 214.2,68.6 214.4,73.4 214.5,78.1 214.6,82.8 214.7,87.4 214.8,92.1 215.0,96.7 215.1,101.4 215.2,106.0 215.3,110.6 215.4,115.2 215.5,119.7 216.6,124.3 218.1,128.9 219.6,133.4 221.1,137.9 222.6,142.4 224.1,146.9 225.5,151.4 227.0,155.8 228.5,160.3 230.0,164.7 231.4,169.2 232.9,173.6 234.4,178.0 235.8,182.4 239.1,186.7 244.0,191.1 248.9,195.4 253.8,199.8 258.7,204.1 263.5,208.4 268.4,212.7 273.2,217.0 278.0,221.2 282.8,225.5 287.6,229.8 292.4,234.0 296.3,238.2 299.5,242.4 302.7,246.6 305.9,250.8 309.1,255.0 312.3,259.2 315.4,263.3 318.6,267.4 321.8,271.6 324.9,275.7 328.0,279.8 331.2,283.9 334.3,288.0 337.4,292.0 340.5,296.1 343.6,300.2 346.7,304.2 349.8,308.2 352.8,312.2 355.9,316.3 359.4,320.2 363.1,324.2 366.8,328.2 370.5,332.2 374.1,336.1 377.8,340.1 381.4,344.0 385.0,347.9 388.7,351.8 392.3,355.7 395.9,359.6 399.5,363.5 403.1,367.4 406.6,371.2 410.2,375.1 413.8,378.9 417.4,382.8 421.2,386.6 424.9,390.4 428.7,394.2 432.4,398.0 436.1,401.8 439.8,405.5 443.5,409.3 447.2,413.1 450.8,416.8 454.5,420.5 458.1,424.3 461.8,428.0 465.4,431.7 470.7,435.4 476.0,439.1 481.4,442.8 486.7,446.4 492.0,450.1 497.2,453.7 502.5,457.4 507.8,461.0 513.0,464.6 518.2,468.3 523.4,471.9 528.6,475.5 531.9,479.1 535.2,482.6 538.5,486.2" fill="#F59E0B" opacity=".25"/><path d="M623.5 576.2 L607.2 554.2 L577.0 530.3 L565.2 513.1 L546.5 494.9 L528.6 475.4 L465.6 431.8 L415.0 380.3 L356.6 317.2 L294.5 235.9 L236.5 184.4 L215.6 121.3 L213.5 40.0" fill="none" stroke="#F87171" stroke-width="2.5"/><path d="M556.0 576.2 L554.7 554.2 L524.5 530.3 L482.7 513.1 L449.0 494.9 L408.6 475.4 L383.1 431.8 L355.0 380.3 L311.6 317.2 L249.5 235.9 L206.5 184.4 L185.6 121.3 L183.5 40.0" fill="none" stroke="#34D399" stroke-width="2.5"/><path d="M608.5 576.2 L603.3 572.8 L598.0 569.5 L592.8 566.1 L587.5 562.7 L582.3 559.3 L577.0 555.9 L571.8 552.5 L566.6 549.1 L561.3 545.7 L556.1 542.2 L555.1 538.8 L554.1 535.3 L553.1 531.9 L552.1 528.4 L551.1 525.0 L550.0 521.5 L549.0 518.0 L547.9 514.5 L546.8 511.0 L545.8 507.5 L544.7 503.9 L543.6 500.4 L542.5 496.9 L541.4 493.3 L540.2 489.8 L539.1 486.2 L537.9 482.6 L536.8 479.1 L535.6 475.5 L534.4 471.9 L533.2 468.3 L532.0 464.6 L530.7 461.0 L529.5 457.4 L528.2 453.7 L526.9 450.1 L525.6 446.4 L524.3 442.8 L523.0 439.1 L521.6 435.4 L520.3 431.7 L518.9 428.0 L517.5 424.3 L516.1 420.5 L514.6 416.8 L513.2 413.1 L511.7 409.3 L510.2 405.5 L508.7 401.8 L507.1 398.0 L505.5 394.2 L503.9 390.4 L502.3 386.6 L500.7 382.8 L499.0 378.9 L497.3 375.1 L495.6 371.2 L493.8 367.4 L492.0 363.5 L490.2 359.6 L488.4 355.7 L486.5 351.8 L484.6 347.9 L482.6 344.0 L480.7 340.1 L478.7 336.1 L476.6 332.2 L474.5 328.2 L472.4 324.2 L470.3 320.2 L468.1 316.3 L465.8 312.2 L463.6 308.2 L461.3 304.2 L458.9 300.2 L456.5 296.1 L454.1 292.0 L451.6 288.0 L449.1 283.9 L446.5 279.8 L443.9 275.7 L441.2 271.6 L438.5 267.4 L435.8 263.3 L433.0 259.2 L430.1 255.0 L427.2 250.8 L424.3 246.6 L421.3 242.4 L418.3 238.2 L415.2 234.0 L412.0 229.8 L408.8 225.5 L405.6 221.2 L402.3 217.0 L399.0 212.7 L395.6 208.4 L392.2 204.1 L388.7 199.8 L385.2 195.4 L381.6 191.1 L378.0 186.7 L374.4 182.4 L370.7 178.0 L366.9 173.6 L363.2 169.2 L359.4 164.7 L355.5 160.3 L351.6 155.8 L347.7 151.4 L343.8 146.9 L339.8 142.4 L335.8 137.9 L331.8 133.4 L327.7 128.9 L323.6 124.3 L319.5 119.7 L315.4 115.2 L311.2 110.6 L307.1 106.0 L302.9 101.4 L298.7 96.7 L294.5 92.1 L290.3 87.4 L286.0 82.8 L281.8 78.1 L277.6 73.4 L273.3 68.6 L269.0 63.9 L264.8 59.2 L260.5 54.4 L256.2 49.6 L252.0 44.8 L247.7 40.0 L243.4 35.2 L239.2 30.3 L234.9 25.5 L230.6 20.6 L226.4 15.7 L222.1 10.8 L217.9 5.9 L213.6 0.9 L209.4 -4.0 L205.1 -9.0 L200.9 -14.0 L196.7 -19.0 L192.5 -24.0 L188.3 -29.1 L184.1 -34.1 L179.9 -39.2 L175.7 -44.3 L171.5 -49.4 L167.4 -54.5 L163.2 -59.7 L159.1 -64.8 L155.0 -70.0 L150.8 -75.2 L146.7 -80.4 L142.6 -85.7 L138.5 -90.9 L134.5 -96.2 L130.4 -101.5 L126.3 -106.8" fill="none" stroke="#F472B6" stroke-width="2.5"/><line x1="60" y1="542.2" x2="700" y2="542.2" stroke="#F472B6" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/><text x="694" y="536.2" text-anchor="end" font-size="11" fill="#F472B6" style="paint-order:stroke" stroke="#0B1526" stroke-width="3.5" stroke-linejoin="round">LCL ~1.1 km</text><line x1="60" y1="486.2" x2="700" y2="486.2" stroke="#60A5FA" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/><text x="694" y="480.2" text-anchor="end" font-size="11" fill="#60A5FA" style="paint-order:stroke" stroke="#0B1526" stroke-width="3.5" stroke-linejoin="round">LFC ~727 hPa</text><line x1="60" y1="20.6" x2="700" y2="20.6" stroke="#9AAAC2" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/><text x="694" y="14.6" text-anchor="end" font-size="11" fill="#9AAAC2" style="paint-order:stroke" stroke="#0B1526" stroke-width="3.5" stroke-linejoin="round">EL ~140 hPa</text><text x="120" y="120" font-size="12" fill="#F59E0B" style="paint-order:stroke" stroke="#0B1526" stroke-width="3.5" stroke-linejoin="round">CAPE ≈ 5544 J/kg</text><text x="90" y="546" font-size="12" fill="#60A5FA" style="paint-order:stroke" stroke="#0B1526" stroke-width="3.5" stroke-linejoin="round">CIN ≈ -242 J/kg</text><text x="90" y="628" font-size="11" fill="#9AAAC2">temperature (°C, skewed 45°) →</text></svg>
+          <p><strong>Static preview (JavaScript is off).</strong> The interactive explorer lets you drag the surface temperature and dewpoint and switch between four profile families (loaded-gun EML, tropical moist, cold-core, weak lapse rate) while MLCAPE, CIN, LCL and LFC recompute live. On this loaded-gun profile it reads MLCAPE &asymp; 5,500 J/kg, CIN &asymp; &minus;240 J/kg, LCL &asymp; 1.1 km — big fuel behind a real lid (~).</p>
+        </div>
+      </noscript>
+    </div>
+    <div class="controls skt-controls"></div>
+    <div class="readout skt-readout" aria-live="polite">Pick a profile family and drag the surface T / T<sub>d</sub> handles: MLCAPE, CIN, LCL and LFC recompute live. (The dragging itself needs JavaScript.)</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A Skew-T / Log-P chart with the usual line families. The red temperature and green dewpoint traces belong to one of four selectable profile families. Two draggable handles on the 1000-hPa line set the surface temperature (red) and dewpoint (green). A magenta parcel trace lifts the mixed-layer parcel: dry adiabat to the LCL, moist adiabat above. The blue shaded sliver between the traces below the LFC is CIN; the amber area from the LFC to the EL is CAPE. A readout reports MLCAPE, CIN, LCL and LFC with a one-line teaching note that links low-level humidity, LCL height, and tornado odds.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Parcel method (~): ML parcel = mean T/T<sub>d</sub> of the lowest ~100 hPa (the 1000 and 925 hPa levels); dry adiabat 9.8 K/km to the LCL with the dewpoint sliding 1.8 K/km down its mixing-ratio line, then a Bolton moist adiabat; 100-m integration; no virtual-temperature correction (legacy convention — add ~5&ndash;15% CAPE in moist air, &sect;4.3). A surface drag nudges the 1000-hPa level fully and 925 hPa half (~). Synthetic profile families, ~.</span>
+      <span class="photo-no">Tool</span>
+    </div>
+  </div>
+  <!-- Quiz Q8 -->
+  <div class="quiz rv" data-quiz="q8">
+    <span class="eyebrow">Check your understanding — parcel selection</span>
+    <p class="q">A morning sounding shows the surface dewpoint several degrees <em>lower</em> than the 850-hPa dewpoint. Which parcel best represents what a storm would ingest, and why?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>MU or EFF — the boundary layer is stable and not well mixed, so the richest parcel sits above the surface; ML averaging would dilute it with dry surface air<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>SFC — the surface observation is always the most representative inflow parcel<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>ML — the 100-hPa mixed-layer default is always safe regardless of mixing depth<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>It does not matter — parcel choice changes CAPE by only a few J/kg<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>A surface dewpoint <em>below</em> the 850-hPa value is the signature of a stable, poorly mixed boundary layer. The default ML parcel would average that dry surface air into the calculation and understate the fuel; the <strong>MU</strong> (most-unstable) or <strong>EFF</strong> (effective-layer) parcel finds the richest undiluted air the storm can actually reach. Parcel choice can swing CAPE by hundreds to thousands of J/kg.</p>
+      <p><a href="#parcel">Revisit &sect;4.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 4.3 CAPE and CIN (P1 + P4) -->
+<section class="topic" id="cape" aria-labelledby="h-cape">
+  <h3 id="h-cape" class="rv"><span class="sec-no">4.3</span>CAPE and CIN — the fuel and the lid</h3>
+  <div class="prose rv">
+    <p><strong>CAPE</strong> (convective available potential energy, J/kg) is the integrated buoyancy of &sect;4.2 — the total work the atmosphere can do on a rising parcel. As training guidelines, not physics: below ~500 J/kg is weak, ~500&ndash;1500 moderate, ~1500&ndash;2500 strong, above ~2500 extreme (and above ~4,000 exceptional). It sets the ceiling on updraft speed: w<sub>max</sub> = &radic;(2&middot;CAPE), so 3,000 J/kg could in theory drive ~77 m/s (~172 mph) — real updrafts fall well short after entrainment and water loading (&sect;2.3, &sect;3.1).</p>
+    <p><strong>CIN</strong> (convective inhibition) is the integrated negative area — the lid. It fails in both directions: a cap of roughly <strong>&minus;25 to &minus;100 J/kg</strong> is <em>productive</em> — it holds the day together while a trigger organizes a few discrete storms (the loaded-gun logic of &sect;6.1); below about <strong>&minus;150</strong> the lid usually wins and the day busts (<em>blue-sky bust</em>); weaker than about <strong>&minus;25</strong> and convection fires prematurely and disorganized. And &minus;250 or beyond can suppress storms entirely even with extreme CAPE.</p>
+    <p><strong>Shape matters as much as magnitude.</strong> Two soundings with the same 2,500 J/kg can produce different storms. <em>Tall-skinny</em> CAPE (most area above the &minus;20 &deg;C level) keeps parcels dwelling in the hail-growth zone with modest low-level buoyancy — <strong>large hail favored, tornado odds reduced</strong>. <em>Fat, low-level-heavy</em> CAPE (large area below 3 km — tracked separately as <strong>3CAPE</strong>) means intense buoyancy in exactly the layer where stretching amplifies spin — sustained strong low-level updrafts and <strong>violent tornadoes</strong> (&sect;6.2). KOUN was the fat kind.</p>
+    <p><strong>DCAPE</strong> runs the process in reverse: find the driest air in the column (the &theta;<sub>e</sub> minimum, often ~600&ndash;400 hPa), bring it down moist-adiabatically while rain evaporates into it, and integrate the negative buoyancy. <strong>DCAPE above ~1000&ndash;1200 J/kg</strong> with dry mid-levels means strong, gusty downdrafts, damaging straight-line winds, and vigorous gust fronts that can trigger new convection (&sect;5.3, &sect;3.3) — and it is a QLCS ingredient (&sect;7.5). KOUN&rsquo;s DCAPE was ~1564 J/kg.</p>
+  </div>
+  <!-- T10 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 6 — Auxiliary thermodynamic indices (operational guidelines, not gospel)</caption>
+      <thead><tr><th scope="col">Index</th><th scope="col">What it compresses</th><th scope="col">Guideline ladder</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Index">Lifted Index (LI)</td><td data-label="What it compresses">500-hPa environmental T minus a lifted parcel&rsquo;s T there — a one-level CAPE proxy</td><td data-label="Guideline ladder">&gt; &minus;2 stable &middot; &minus;2 to &minus;4 marginal &middot; &minus;4 to &minus;6 moderate &middot; &lt; &minus;6 strong &middot; &lt; &minus;8 extreme</td></tr>
+        <tr><td data-label="Index">Precipitable water (PW)</td><td data-label="What it compresses">Total column moisture, as liquid depth</td><td data-label="Guideline ladder">&gt; ~1.5&ndash;2.0&Prime; &rarr; heavy-rain and high-end hail potential</td></tr>
+        <tr><td data-label="Index">K-index</td><td data-label="What it compresses">850&ndash;500 hPa lapse rate + low-level moisture + 700-hPa saturation</td><td data-label="Guideline ladder">&gt; ~35&ndash;40 &rarr; high thunderstorm probability</td></tr>
+        <tr><td data-label="Index">Total Totals</td><td data-label="What it compresses">Vertical + cross totals (lapse rate + low-level moisture)</td><td data-label="Guideline ladder">&gt; ~50&ndash;55 &rarr; severe potential</td></tr>
+        <tr><td data-label="Index">BRN (bulk Richardson number)</td><td data-label="What it compresses">CAPE &divide; shear&sup2; — the buoyancy-to-organization ratio</td><td data-label="Guideline ladder">~10&ndash;50 = the classic supercell window</td></tr>
+        <tr><td data-label="Index">SigSvr</td><td data-label="What it compresses">Craven &amp; Brooks (2004) fixed-layer significant-severe composite</td><td data-label="Guideline ladder">Higher = greater significant-severe potential; compare like-for-like only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-ca1" id="accb-ca1">
+        <span class="acc-tag">Go deeper — advanced track</span>w<sub>max</sub>, virtual temperature, and the CIN sign convention
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-ca1" role="region" aria-labelledby="accb-ca1" hidden>
+        <p>Kinetic energy bookkeeping: &frac12;w&sup2; = CAPE &rarr; w<sub>max</sub> = &radic;(2&middot;CAPE). It is an upper bound — entrainment and hydrometeor drag (F<sub>drag</sub>, &sect;2.3) typically halve it. On virtual temperature: legacy products that ignore T<sub>v</sub> <strong>underestimate CAPE by ~5&ndash;15%</strong> in moist boundary layers; with mixing ratios above ~12&ndash;14 g/kg, mentally add ~100&ndash;300 J/kg (Doswell &amp; Rasmussen 1994). <em>Sign-convention footnote:</em> this site treats CIN as <strong>negative</strong> energy (CIN &minus;114 J/kg). Markowski &amp; Richardson define CIN as positive-definite magnitude — same physics, opposite sign; check the convention before comparing numbers.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Model-sounding pitfall</span>
+    <p>RAP/HRRR <strong>model soundings often overestimate CAPE by ~500&ndash;1000 J/kg</strong> through boundary-layer moisture errors, and they age fast — a 2&ndash;3-hour-old model sounding needs a mental adjustment for continued heating (&sect;4.8). Never issue a high-end outlook on model soundings alone; check the observed launches (&sect;4.9).</p>
+  </div>
+  <div class="callout why casefile rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Case file — Jarrell, Texas, 27 May 1997</span>
+    <p>An F5 with only <strong>~30 kt of 0&ndash;6 km shear</strong> — below the 40-kt guideline — compensated by SBCAPE above <strong>6,000 J/kg</strong>. Forward speed: ~5 mph. The destruction was amplified by dwell time: cumulative dynamic pressure scales as (&rho;V&sup2;/2)&times;(L/V<sub>fwd</sub>), so one-tenth the forward speed means ~10&times; the punishment — asphalt was scoured from roads and slabs sandblasted clean; 27 people died. <strong>Lesson:</strong> CAPE and shear substitute for each other to a degree, and peak wind &ne; destruction. All the case files reunite in the capstone table of <a href="ch15.html#cordova-lessons">&sect;15.6</a>.</p>
+  </div>
+</section>
+<!-- 4.4 The forecaster's index boxes (P3: N2 dashboard) -->
+<section class="topic" id="index-box" aria-labelledby="h-index-box">
+  <h3 id="h-index-box" class="rv"><span class="sec-no">4.4</span>The forecaster&rsquo;s index boxes</h3>
+  <div class="prose rv">
+    <p>Operational sounding displays ship with two <strong>index boxes</strong> — thermodynamic and kinematic panels that compress everything you just learned into rows of numbers. Experienced forecasters scan them <em>after</em> the parcel trace and hodograph, not instead of them. The <strong>ML (mixed-layer) row is the primary daytime-Plains reading</strong>; SB and MU rows frame the morning and elevated cases (&sect;4.2).</p>
+    <p>The significant-tornado checklist distilled from the boxes: SBCAPE &gt; ~1,500 J/kg &middot; CIN &minus;25 to &minus;100 &middot; LCL &lt; ~1,000 m &middot; 0&ndash;1 km SRH &gt; ~150 m&sup2;/s&sup2; &middot; 0&ndash;6 km bulk shear &gt; ~40 kt &middot; 700&ndash;500 hPa lapse rate &gt; ~6.5 K/km &middot; surface dewpoint &gt; ~60 &deg;F. Each gauge below links back to the section that teaches it.</p>
+    <p>Three caveats ride with every box: thresholds are <strong>operational guidelines, not gospel</strong>; indices describe the <em>environment</em>, not the storm; and a sounding is one column of air at one time (&sect;4.8, &sect;4.9).</p>
+  </div>
+  <!-- N2 dashboard mode -->
+  <div class="diagram rv" id="gauges-diagram" data-gauges="dashboard">
+    <header><h4>The index box, live</h4>
+    <p class="instr">Switch soundings; every gauge re-reads. The needle&rsquo;s tier band is colored muted &rarr; amber &rarr; red as the parameter moves through its guideline ladder. <span class="tag tag-amber">Operational guideline</span></p></header>
+    <div class="controls skt-controls gauge-tabs"></div>
+    <div class="gauge-grid stage" role="group" aria-label="Sounding index gauges"></div>
+    <div class="readout gauge-readout" aria-live="polite">Twelve gauges, one sounding. Pick a preset to compare days.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A grid of twelve gauge cards — MLCAPE, MLCIN, LCL, LFC, EL, LI, 0–1 km and 0–3 km SRH, 0–6 km bulk shear, 4–6 km storm-relative wind, DCAPE, and precipitable water. Each card shows its value as a needle on a horizontal band segmented into guideline tiers. On the KOUN preset the CAPE, SRH, shear, and DCAPE needles sit deep in the high-end tiers while the MLCIN needle sits in the moderate-cap middle.</p>
+    </details>
+    <p class="small" style="margin:var(--s2) var(--s4) 0;color:var(--text-faint)">Two honesty notes: on KOUN the 0&ndash;1 km SRH (501) exceeds the 0&ndash;3 km SRH (430) — the looped hodograph makes the 1&ndash;3 km layer slightly antistreamwise on that loop (~, values per the day&rsquo;s analysis); and the Capped-bust preset&rsquo;s MLCAPE reads 2,600 here vs &asymp;2,510 in the parcel-lifting widgets — a ~3% lifting-model difference (~).</p>
+    <div class="diag-footer">
+      <span class="caption">Analyzed index values from the digests (~); tier boundaries from the operational cheat sheet — guidelines, not gospel.</span>
+      <span class="fig-no">Fig. 7</span>
+    </div>
+  </div>
+</section>
+<!-- 4.5 Composite scores (P3: N3 STP sliders) -->
+<section class="topic" id="composites" aria-labelledby="h-composites">
+  <h3 id="h-composites" class="rv"><span class="sec-no">4.5</span>Composite scores: STP, SCP, EHI</h3>
+  <aside class="plain-english pe-section" aria-label="In plain English">
+    <span class="pe-label">In plain English</span>
+    <p>Composite parameters (scores that multiply the atmosphere&rsquo;s ingredients rather than adding them) exist because a day with everything except one factor usually produces nothing. The effective layer (only the air that can actually rise into the storm) decides which ingredients count.</p>
+  </aside>
+  <div class="prose rv">
+    <p>Composites <strong>multiply</strong> the ingredients instead of adding them — because a day with everything except one factor usually produces nothing. The <strong>Significant Tornado Parameter</strong> (effective-layer form, Thompson et al. 2012) is:</p>
+    <p class="formula">STP_eff = (MLCAPE/1500) &times; (ESRH/150) &times; (EBWD/20) &times; ((2000 &minus; MLLCL)/1000) &times; ((200 + MLCIN)/150),&nbsp; with only the shear, LCL, and CIN terms bounded: EBWD capped at 1.5 (and zeroed if EBWD &lt; 6 m/s), the LCL term bounded 0&ndash;1 (=1 below 1000 m, =0 above 2000 m), the CIN term bounded 0&ndash;1 (=1 above &minus;40 J/kg, =0 below &minus;200; MLCIN signed — a cap of &minus;114 yields (200 &minus; 114)/150 &asymp; 0.57). The CAPE and SRH terms are not capped</p>
+    <p>Read the terms as roles: raw instability &middot; effective rotation &middot; deep-layer organization &middot; low cloud base &middot; a moderate cap as the ideal. Thresholds: below 1 low &middot; 1&ndash;2 elevated &middot; 2&ndash;3 high &middot; above 3&ndash;4 very high to extreme. STP &ge; 1 is a non-trivial significant-tornado threat; STP &ge; 5 is major-outbreak territory (PDS watches); on 27 April 2011 STP exceeded <strong>10</strong> over Alabama and Mississippi (&sect;15.1). A worked example: CAPE 2500 / SRH 300 / shear 50 kt / LCL 800 m / CIN &minus;75 &rarr; 50 kt &asymp; 26 m/s, so 1.67 &times; 2.00 &times; 1.30 &times; 1.00 &times; 0.83 &asymp; <strong>3.6</strong> — the CAPE and SRH terms run above 1 because they are uncapped.</p>
+    <p><strong>SCP</strong> (Supercell Composite, Thompson et al. 2007) trades tornado specificity for storm-type signal: (MUCAPE/1000) &times; (0&ndash;3 km SRH/100) &times; (0&ndash;6 km shear/20) — above 1 supercells are possible, above ~4&ndash;5 a strong-supercell signal. <strong>EHI</strong> (Energy-Helicity Index) is the oldest composite: (CAPE &times; SRH)/160,000 — 0&ndash;1 km EHI above ~1&ndash;2 is a significant-tornado signal, 0&ndash;3 km EHI above ~2&ndash;3 suggests strong, long-lived mesocyclones (&sect;6.3).</p>
+    <p>The climatology panel in SHARPpy plots today&rsquo;s value against box-and-whisker distributions of historical proximity soundings stratified NONTOR &rarr; EF5; a marker in the upper quartile of the EF3+ distribution is statistically extreme. But <strong>a composite is only as informative as its weakest term</strong> — which is exactly what the sliders below teach.</p>
+  </div>
+  <div class="prose rv">
+    <p><strong>The effective inflow layer, precisely.</strong> ESRH and effective bulk shear are defined over the layers a parcel can actually be ingested from: parcels with <strong>CAPE &ge; 100 J/kg and CIN &ge; &minus;250 J/kg</strong>, working upward from the surface (Thompson, Mead &amp; Edwards 2007 — sixteen threshold combinations tested; these maximized detection). ESRH integrates SRH only through that layer; effective bulk shear runs from the inflow base to 50% of the most-unstable parcel&rsquo;s equilibrium-level height (&ldquo;storm depth&rdquo;). Why it beats fixed layers: for <strong>elevated storms</strong> the stable near-ground air never reaches the updraft and should not count — in one elevated right-mover example, fixed 0&ndash;3 km SRH read 458 m&sup2;/s&sup2; while ESRH read 158 (Thompson et al. 2004) <span class="tag-pre">Preprint</span> — and real storms are not all 12 km deep.</p>
+    <p><strong>The shallower-is-better result.</strong> In the largest study to date (<a href="../sources.html#src-coffer-2023-llm">Coffer et al. 2019</a> — 20,194 severe right-moving supercells over 13 years), the kinematic terms of STP discriminate significantly-tornadic from nontornadic supercells better than the thermodynamic terms, and effective-layer SRH is <strong>the most skillful single STP component</strong>. Yet progressively <em>shallower</em> SRH layers do even better: swapping ESRH for <strong>0&ndash;500 m SRH</strong> (the &ldquo;STPCIN500&rdquo; variant) added <strong>+8% correctly predicted events</strong> and cut misses and false alarms by <strong>18%</strong> <span class="tag tag-res">Peer-reviewed</span>. Not a contradiction: effective layers fix the <em>base and top</em> of the integration (elevated vs surface-based storms); the 0&ndash;500 m result says the <em>near-ground portion</em> carries most of the tornado signal when storms are surface-based. &sect;6.3 has the dynamical reason (<a href="../sources.html#src-coffer-2023-llm">Coffer et al. 2023</a>).</p>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>Fixed vs effective STP — two correct answers</span>
+    <p>The original <strong>fixed-layer STP</strong> (Thompson et al. 2003) uses SBCAPE, 0&ndash;1 km SRH, 0&ndash;6 km shear, and SB LCL, with a different CIN term that legacy outputs do <em>not</em> always cap at 1.0 — values above 4 are possible (KOUN: 4.1). The <strong>effective-layer STP</strong> bounds only its shear, LCL, and CIN terms — the CAPE and SRH terms are uncapped (KOUN: ~4.2). Both are &ldquo;correct&rdquo; — different formulations. The SHARPpy GUI default and the box-and-whisker climatology use fixed; effective is the modern SPC composite and the right one for sensitivity reasoning. When a number seems extreme, ask <em>which</em> STP it is.</p>
+  </div>
+  <!-- N3 STP sliders -->
+  <div class="diagram rv" id="stp-diagram">
+    <header><h4>STP, decomposed — find the weakest term</h4>
+    <p class="instr">Drag the five ingredient sliders (or pick a scenario). Bars show each raw ratio (ghost) vs its bounded contribution (solid) — only the shear, LCL, and CIN terms are capped; the CAPE and SRH terms are not. The weakest term pulses — it is what the whole product rides on.</p></header>
+    <div class="stage stp-stage"></div>
+    <div class="controls stp-controls"></div>
+    <div class="readout stp-readout" aria-live="polite">STP_eff — waiting for input.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>Five vertical sliders set MLCAPE, effective SRH, effective bulk shear, LCL height, and CIN. To their right, five horizontal bars show each formula term: a ghost track marks the raw ratio and a solid fill its contribution after the formula&rsquo;s bounds — the shear term caps at 1.5, the LCL and CIN terms are bounded between 0 and 1, and the CAPE and SRH terms are not capped. The product appears as a large STP readout with a tier label. With KOUN values the CAPE bar runs to ~1.6 and the SRH bar to ~3.3 uncapped, the shear bar sits at 1.35 against its 1.5 cap, the LCL bar pins at 1.0, and the CIN bar sits at 0.57 — the product is about 4.2, and the CIN bar pulses as the limiting ingredient.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Effective-layer formulation (Thompson et al. 2012); fixed-layer toggle shows the legacy formulation (~, formulation-dependent).</span>
+      <span class="fig-no">Fig. 8</span>
+    </div>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>Where STP breaks</span>
+    <p><strong>High-shear/low-CAPE (HSLC) regimes:</strong> when CAPE is ~300 J/kg the CAPE/1500 term collapses and the product crashes — yet violent tornadoes have occurred in exactly those setups under 70+ kt of shear. Use <strong>SHERBS/SHERBE</strong> (Sherburn &amp; Parker 2014) or the modified STPC instead (&sect;8.3). Also: if STP is high but <strong>LCL &gt; ~1500 m</strong>, downgrade tornado potential significantly. STP is necessary context, never a sufficient condition — the HSLC quantification lives in <a href="ch08.html#rules-bend">&sect;8.3</a> (STP max HSS 0.24 vs MOSHE 0.70).</p>
+  </div>
+  <!-- Quiz Q9 -->
+  <div class="quiz rv" data-quiz="q9">
+    <span class="eyebrow">Check your understanding — composites</span>
+    <p class="q">KOUN&rsquo;s effective-layer STP is ~4 — the very high to extreme band, just below the major-outbreak threshold. Which ingredient is holding it below the ~7+ it would otherwise reach?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>The CIN term — bounded to [0, 1], it contributes only (200 &minus; 114)/150 &asymp; 0.57 at MLCIN = &minus;114 J/kg; every other term sits at or above 1<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The CAPE term — 2,448 J/kg is below the 1,500 J/kg normalization<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The LCL term — an ~800 m cloud base is too high to help<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The shear term — 52 kt of effective bulk shear is below the 20 m/s normalization<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>The morning cap is the brake: MLCIN is signed, so (200 + (&minus;114))/150 &asymp; 0.57, while CAPE (&asymp;1.63) and ESRH (&asymp;3.34) run <em>uncapped</em>, EBWD sits at 1.35 against its 1.5 cap, and LCL pins at 1.0 — the bounded CIN term is the only term below 1, so it is what STP rides on. This is why the diurnal forecast matters so much: a few hours of cap erosion toward CIN ~&minus;30 lifts that term to 1.0 and moves the day from the very-high band into &ldquo;major-outbreak&rdquo; territory (&sect;4.8) — which is exactly what happened. Footnote: even the ESRH term has a modern refinement — a 0&ndash;500 m SRH swap (&ldquo;STPCIN500&rdquo;) verified better in a 20,194-storm sample (Coffer et al. 2019; see above).</p>
+      <p><a href="#composites">Revisit &sect;4.5 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 4.6 The 60-second scan (P5 stepper + N2 scan mode) -->
+<section class="topic" id="sixty-second" aria-labelledby="h-sixty">
+  <h3 id="h-sixty" class="rv"><span class="sec-no">4.6</span>The 60-second scan</h3>
+  <div class="prose rv">
+    <p>Put it together and a sounding becomes a sixty-second read. The <strong>order matters</strong> — each step narrows the question the next one answers: (1) <strong>parcel traces</strong> — how much instability, and what shape? (2) <strong>hodograph</strong> — shear and SRH, curved or straight? (3) <strong>LCL</strong> — the tornado modulator. (4) <strong>mid-level lapse rates and &theta;<sub>e</sub></strong> — hail and downburst potential. (5) <strong>composites</strong> — a sanity check, not a decision. (6) <strong>SARS analogues</strong> — what did history do with similar numbers? (7) <strong>the fly in the ointment</strong> — the most important step: what could go wrong today? To feel where step 2&rsquo;s shear and SRH numbers come from, drag the wind vectors yourself in the <a href="ch06.html#hodo-sketcher">Hodograph Sketcher</a> (&sect;6.4).</p>
+    <p>KOUN&rsquo;s read: fat CAPE of 2,448 J/kg with a manageable &minus;114 J/kg cap &rarr; loaded gun; a looped hodograph with 0&ndash;1 km SRH of ~500 m&sup2;/s&sup2; and a well-displaced Bunkers right-mover &rarr; violent signal; LCL ~800 m &rarr; favorable; a pronounced elevated mixed layer with DCAPE ~1,564 &rarr; hail and downbursts too; fixed STP 4.1 &rarr; internally consistent; quality SARS matches to violent-tornado days; and the fly — <em>only</em> the moderate morning CIN, expected to erode by afternoon (&sect;4.8). That is the kind of read that produces a PDS watch (&sect;15.1).</p>
+  </div>
+  <!-- N2 scan mode -->
+  <div class="diagram rv" id="scan-diagram" data-gauges="scan">
+    <header><h4>Run the scan yourself</h4>
+    <p class="instr">Step through the seven moves. Each spotlights the gauges that answer its question — and ends by filling in the forecaster&rsquo;s one-sentence synthesis.</p></header>
+    <div class="gauge-grid stage scan-grid" role="group" aria-label="Sounding index gauges, scan mode"></div>
+    <div class="controls scan-controls"></div>
+    <div class="readout scan-readout" aria-live="polite">Step 1 of 7: parcel traces.</div>
+    <div class="synth-card card" hidden></div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>The twelve-gauge index dashboard driven by a seven-step controller. At each step, the relevant gauges spotlight: step 1 the instability gauges, step 2 the SRH and shear gauges, step 3 the LCL gauge, step 4 lapse-rate-related and DCAPE gauges, step 5 the composite readout, step 6 the analogues note, and step 7 a synthesis sentence card with its slots filled in for the current sounding.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">KOUN values analyzed (~). The synthesis template follows the operational 60-second scan.</span>
+      <span class="fig-no">Fig. 9</span>
+    </div>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-ss1" id="accb-ss1">
+        <span class="acc-tag">SARS</span>Analogue matching — history as a prior
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-ss1" role="region" aria-labelledby="accb-ss1" hidden>
+        <p>The <strong>Significant Analogue Research System (SARS)</strong> matches today&rsquo;s sounding against a database of proximity soundings from verified events on MLCAPE/MLCIN, 0&ndash;1 and 0&ndash;3 km SRH, 0&ndash;6 km shear, LCL, lapse rates, and PW. Matches come back graded <em>loose</em> or <em>quality</em>, with the analogues&rsquo; storm-type climatology (Supercell%, significant-hail%) — those are <strong>analogue climatologies, not literal probabilities</strong>. A 19 May 2013-style sounding (MLCAPE ~3,500, ESRH ~480, EBWD ~27 m/s, MLLCL ~800 m) draws quality matches to 3 May 1999 (Bridge Creek–Moore F5), 27 April 2011 at Birmingham (Hackleburg EF5), and 24 May 2011 (El Reno/Piedmont EF5). Philosophy: when three quality matches all produced violent tornadoes, the burden of proof shifts to explaining why <em>today</em> is different. When SARS misleads: strong-cap setups, unusual moisture profiles, rare regimes (cold-core, tropical), and small matched bins.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-ss2" id="accb-ss2">
+        <span class="acc-tag">Inset</span>The Possible Hazard Type classifier
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-ss2" role="region" aria-labelledby="accb-ss2" hidden>
+        <p>SHARPpy&rsquo;s <strong>Possible Hazard Type</strong> inset runs a logic tree over the same ingredients and flags the dominant threat(s) — tornado, large hail, damaging wind, or heavy rain. Treat it as a <em>what-to-watch-for</em>, not a probability. On 19 May 2013 it flagged &ldquo;Tornado + Large Hail&rdquo; — both materialized that afternoon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 4.7 Eight sounding archetypes (P4 + static tabs) -->
+<section class="topic" id="archetypes" aria-labelledby="h-archetypes">
+  <h3 id="h-archetypes" class="rv"><span class="sec-no">4.7</span>Eight sounding archetypes</h3>
+  <div class="prose rv">
+    <p>Thresholds stick when they are attached to shapes. These eight archetypes cover most of what a season of Plains (and Southeast) soundings will show you — flip through the tabs, then use the table as the pattern library. Every value is a signature, not a cutoff.</p>
+  </div>
+  <div class="diagram rv" id="arch-diagram">
+    <header><h4>The archetype gallery</h4>
+    <p class="instr">Pick a tab for each archetype&rsquo;s two-sentence signature and its primary threat.</p></header>
+    <div class="stage" style="padding:var(--s4)">
+      <div class="arch-figs">
+        <figure class="arch-fig">
+          <svg viewBox="0 0 200 150" role="img" aria-label="Plan view of a classic supercell: the rain footprint sits north and east of the updraft, which stays rain-free on the southwest flank; the storm moves east-northeast">
+            <rect x="1" y="1" width="198" height="148" rx="10" fill="#0B1526" stroke="#33455F"/>
+            <ellipse cx="128" cy="62" rx="42" ry="30" fill="#1D6E5A" opacity=".85"/>
+            <ellipse cx="138" cy="54" rx="24" ry="16" fill="#2AA88C" opacity=".8"/>
+            <ellipse cx="96" cy="88" rx="14" ry="10" fill="#1D6E5A" opacity=".85"/>
+            <text x="128" y="24" text-anchor="middle" font-size="11" fill="#2AA88C">rain footprint</text>
+            <circle cx="72" cy="100" r="9" fill="none" stroke="#F2A93B" stroke-width="2"/>
+            <text x="72" y="114" text-anchor="middle" font-size="11" fill="#F2A93B">U</text>
+            <text x="72" y="122" text-anchor="middle" font-size="11" fill="#9AAAC2">updraft / meso</text>
+            <line x1="84" y1="108" x2="156" y2="76" stroke="#E8EEF6" stroke-width="2"/>
+            <path d="M146 72 L156 76 L149 84" fill="none" stroke="#E8EEF6" stroke-width="2"/>
+            <text x="150" y="94" font-size="11" fill="#9AAAC2">motion</text>
+          </svg>
+          <figcaption>Classic &mdash; rain falls downshear (N/E) of the updraft; the southwest flank stays rain-free.</figcaption>
+        </figure>
+        <figure class="arch-fig">
+          <svg viewBox="0 0 200 150" role="img" aria-label="Plan view of an HP supercell: a large rain footprint wraps around the updraft, burying the mesocyclone inside the precipitation core">
+            <rect x="1" y="1" width="198" height="148" rx="10" fill="#0B1526" stroke="#33455F"/>
+            <ellipse cx="100" cy="75" rx="64" ry="48" fill="#1D6E5A" opacity=".9"/>
+            <ellipse cx="108" cy="70" rx="38" ry="28" fill="#2AA88C" opacity=".8"/>
+            <circle cx="112" cy="82" r="9" fill="none" stroke="#F2A93B" stroke-width="2"/>
+            <text x="112" y="86" text-anchor="middle" font-size="11" fill="#F2A93B">U</text>
+            <text x="100" y="141" text-anchor="middle" font-size="11" fill="#9AAAC2">updraft buried in the core</text>
+            <line x1="124" y1="62" x2="172" y2="46" stroke="#E8EEF6" stroke-width="2"/>
+            <path d="M162 42 L172 46 L165 54" fill="none" stroke="#E8EEF6" stroke-width="2"/>
+            <text x="160" y="64" font-size="11" fill="#9AAAC2">motion</text>
+          </svg>
+          <figcaption>HP &mdash; rain wraps the updraft; the meso (and any tornado) is buried inside the core.</figcaption>
+        </figure>
+        <figure class="arch-fig">
+          <svg viewBox="0 0 200 150" role="img" aria-label="Plan view of an LP supercell: a small compact rain footprint far northeast of an otherwise rain-free updraft">
+            <rect x="1" y="1" width="198" height="148" rx="10" fill="#0B1526" stroke="#33455F"/>
+            <ellipse cx="142" cy="46" rx="20" ry="14" fill="#1D6E5A" opacity=".85"/>
+            <ellipse cx="146" cy="43" rx="10" ry="7" fill="#2AA88C" opacity=".8"/>
+            <circle cx="104" cy="76" r="2" fill="#1D6E5A"/><circle cx="116" cy="66" r="2" fill="#1D6E5A"/>
+            <text x="142" y="24" text-anchor="middle" font-size="11" fill="#2AA88C">small core</text>
+            <circle cx="76" cy="100" r="9" fill="none" stroke="#F2A93B" stroke-width="2"/>
+            <text x="76" y="114" text-anchor="middle" font-size="11" fill="#F2A93B">U</text>
+            <text x="76" y="122" text-anchor="middle" font-size="11" fill="#9AAAC2">rain-free updraft</text>
+            <line x1="88" y1="94" x2="132" y2="62" stroke="#E8EEF6" stroke-width="2"/>
+            <path d="M123 59 L132 62 L126 70" fill="none" stroke="#E8EEF6" stroke-width="2"/>
+            <text x="122" y="112" font-size="11" fill="#9AAAC2">motion</text>
+          </svg>
+          <figcaption>LP &mdash; little rain at all, and what there is falls well clear of the sculpted updraft.</figcaption>
+        </figure>
+        <figure class="arch-fig">
+          <svg viewBox="0 0 200 150" role="img" aria-label="Plan view of a QLCS: a continuous band of heavy rain bowing eastward, with a small meso marker at the northern line break; the line moves east">
+            <rect x="1" y="1" width="198" height="148" rx="10" fill="#0B1526" stroke="#33455F"/>
+            <path d="M84 16 C112 52 112 98 84 134" fill="none" stroke="#1D6E5A" stroke-width="34" stroke-linecap="round"/>
+            <path d="M84 16 C112 52 112 98 84 134" fill="none" stroke="#2AA88C" stroke-width="14" stroke-linecap="round" opacity=".55"/>
+            <circle cx="92" cy="26" r="8" fill="none" stroke="#F2A93B" stroke-width="2"/>
+            <text x="112" y="30" text-anchor="middle" font-size="11" fill="#F2A93B">U</text>
+            <text x="196" y="22" text-anchor="end" font-size="11" fill="#F2A93B">meso at line break</text>
+            <line x1="116" y1="75" x2="166" y2="75" stroke="#E8EEF6" stroke-width="2"/>
+            <path d="M156 70 L166 75 L156 80" fill="none" stroke="#E8EEF6" stroke-width="2"/>
+            <text x="136" y="611" font-size="11" fill="#9AAAC2">motion</text>
+            <text x="42" y="711" text-anchor="middle" font-size="11" fill="#2AA88C">rain band</text>
+          </svg>
+          <figcaption>QLCS &mdash; a rain band, not a cell; brief mesos spin up at bows and line breaks.</figcaption>
+        </figure>
+      </div>
+      <div class="tabs arch-tabs" role="tablist" aria-label="Sounding archetypes"></div>
+      <div class="arch-panel readout" role="tabpanel" aria-live="polite" style="border-top:0"></div>
+    </div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A tabbed gallery of the eight sounding archetypes: classic Plains tornadic, HP supercell, LP supercell, cold-core mini-supercell, QLCS, derecho, capped loaded gun, and tropical. Each tab gives the signature values and primary threat.</p>
+    </details>
+    <div class="diag-footer">
+      <span></span>
+      <span class="fig-no">Fig. 10</span>
+    </div>
+  </div>
+  <!-- T11 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 7 — The eight sounding archetypes at a glance (signatures, not cutoffs)</caption>
+      <thead><tr><th scope="col">Archetype</th><th scope="col">Signature values</th><th scope="col">Primary threat</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Archetype">Classic Plains tornadic</td><td data-label="Signature values">MLCAPE 2000&ndash;3500, CIN 50&ndash;150, strongly curved/looped hodograph, 0&ndash;1 km SRH &gt; 300&ndash;500, LCL &lt; 1000 m, EML cap, STP &gt; 3&ndash;5 (KOUN; 3 May 1999; 24 May 2011)</td><td data-label="Primary threat"><span class="warm">Violent tornadoes</span></td></tr>
+        <tr><td data-label="Archetype">HP supercell</td><td data-label="Signature values">High CAPE, weak 4&ndash;6 km storm-relative wind (&lt; 15&ndash;20 kt), PW 1.8&ndash;2.2&Prime;, higher LCL (&sect;2.1)</td><td data-label="Primary threat">Flash flood / wind; weaker brief tornadoes</td></tr>
+        <tr><td data-label="Archetype">LP supercell</td><td data-label="Signature values">Deep shear &gt; 50 kt, PW &lt; 1.0&ndash;1.2&Prime;, high LCL 1500&ndash;2000+ m (&sect;2.1)</td><td data-label="Primary threat">Large hail; &ldquo;barber-pole&rdquo; storms; lower tornado odds</td></tr>
+        <tr><td data-label="Archetype">Cold-core / mini-supercell</td><td data-label="Signature values">CAPE 800&ndash;1500, extreme shear/SRH, low tropopause, elevated/post-frontal (&sect;8.3; the phenomenon behind the archetype: <a href="ch10.html#cold-core">&sect;10.7</a>)</td><td data-label="Primary threat">Brief but intense tornadoes, occasionally EF2&ndash;EF3</td></tr>
+        <tr><td data-label="Archetype">QLCS</td><td data-label="Signature values">DCAPE &gt; 1200, strong low-level shear, straight/slightly curved hodograph, high 0&ndash;1 km SRH, weak deep curvature (&sect;7.5; the phenomenon: <a href="ch10.html#qlcs-mode">&sect;10.5</a>)</td><td data-label="Primary threat">Damaging winds; embedded brief tornadoes, EF2+ possible</td></tr>
+        <tr><td data-label="Archetype">Derecho / progressive MCS</td><td data-label="Signature values">Very high DCAPE + strong mid-level flow, loaded-gun or uncapped, straight hodograph, high PW (&sect;3.3)</td><td data-label="Primary threat">Widespread damaging winds &gt; 80&ndash;100 mph</td></tr>
+        <tr><td data-label="Archetype">Capped loaded gun (fails to fire)</td><td data-label="Signature values">CAPE 2500+, CIN &gt; 200&ndash;300, EML, weak forcing (&sect;6.1, &sect;8.2)</td><td data-label="Primary threat">The classic bust — nothing happens</td></tr>
+        <tr><td data-label="Archetype">Tropical / landfalling hurricane</td><td data-label="Signature values">CAPE 1000&ndash;2000, 0&ndash;1 km SRH &gt; 300&ndash;400 from the onshore LLJ, LCL &lt; 600&ndash;800 m, PW &gt; 2.5&Prime; (&sect;8.3; the phenomenon: <a href="ch10.html#tc-tornado">&sect;10.6</a>)</td><td data-label="Primary threat">Numerous weak&ndash;moderate rainband tornadoes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- 4.8 A day in the life of a sounding (P3: N4) -->
+<section class="topic" id="diurnal" aria-labelledby="h-diurnal">
+  <h3 id="h-diurnal" class="rv"><span class="sec-no">4.8</span>A day in the life of a sounding</h3>
+  <div class="prose rv">
+    <p>The 12Z (7 am CDT) sounding is the only observed column you get before the day unfolds — and it <strong>systematically understates the afternoon</strong>. On a typical Plains spring day by 21Z: surface temperature rises ~15&ndash;25 &deg;F; MLCAPE climbs ~800&ndash;1500 J/kg; MLCIN erodes ~75&ndash;150 J/kg; the LCL drops ~200–400 m; low-level lapse rates steepen ~1&ndash;2 &deg;C/km through the lowest 100&ndash;150 hPa; and toward sunset the low-level jet often strengthens. KOUN&rsquo;s projection: 12Z MLCAPE 2,448 with CIN &minus;114 &rarr; afternoon MLCAPE ~3,500&ndash;4,000 with CIN ~&minus;30 to &minus;50. The morning read said &ldquo;loaded&rdquo;; the afternoon was <em>more</em> loaded than the morning admitted.</p>
+    <p>The reverse happens overnight: the surface decouples and cools ~10&ndash;15 &deg;F, but the <strong>low-level jet strengthens dramatically — often doubling 850-hPa speeds</strong> — ramping 0&ndash;1 km SRH after midnight. A tame 00Z sounding can precede a violent overnight tornado when the LLJ feeds warm-air advection and shear into a residual elevated mixed layer — part of why the Southeast&rsquo;s nocturnal tornadoes are so deadly (&sect;8.3, &sect;6.3). And this <em>forecast-day</em> cycle sits on top of the <em>climatological</em> seasonal and diurnal cycles — the where-and-when backdrop of <a href="ch12.html#season-clock">&sect;12.4</a>.</p>
+  </div>
+  <!-- N4 diurnal animator -->
+  <div class="diagram rv" id="diurnal-diagram" data-skewt="diurnal">
+    <header><h4>Fast-forward the KOUN sounding</h4>
+    <p class="instr">Slide the clock from 12Z to 21Z: the boundary layer warms and mixes, the CAPE area grows, the CIN sliver shrinks, the LCL marker shifts. Flip to <em>Overnight</em> to run it backward and watch the low-level jet ramp.</p></header>
+    <div class="stage skt-stage"></div>
+    <div class="controls skt-controls"></div>
+    <div class="readout skt-readout" aria-live="polite">12Z — the observed morning sounding.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>The KOUN Skew-T with a time slider. From 12Z to 21Z the red temperature trace warms near the ground and the boundary layer mixes deeper; the magenta parcel trace re-roots at the warmer surface; the amber CAPE area grows from about 2,450 to about 3,900 J/kg while the blue CIN sliver shrinks from &minus;114 to about &minus;45 J/kg — inside the ~&minus;30 to &minus;50 guideline range. In overnight mode the surface trace cools and decouples while an 850-hPa wind barb roughly doubles, marking the low-level jet.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Projected values per the diurnal guidelines (~); synthetic profile morphs for illustration.</span>
+      <span class="fig-no">Fig. 11</span>
+    </div>
+  </div>
+  <div class="steps rv" data-steps>
+    <div class="step" data-step>
+      <span class="step-no">Recipe 1 / 4</span>
+      <h4>Read the forecast surface T / T<sub>d</sub></h4>
+      <p>Take the model or observed trend for the afternoon high and its dewpoint. This is your new parcel origin — the whole projection hangs on it, so sanity-check it against the morning moisture.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">Recipe 2 / 4</span>
+      <h4>Construct the new mixed layer</h4>
+      <p>From the new surface point, draw a dry adiabat up until it intersects the morning trace above the inversion. Everything below that intersection gets mixed to the adiabat; everything above stays (for now).</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">Recipe 3 / 4</span>
+      <h4>Recompute the parcel</h4>
+      <p>New origin, new LCL, new moist adiabat. Eyeball the new CAPE area — it grows fast, because CAPE is sensitive to exactly the low-level warmth you just added.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">Recipe 4 / 4</span>
+      <h4>Check the cap</h4>
+      <p>If the top of your new mixed layer sits <em>above</em> the morning EML base, the cap is broken — initiation is only waiting on a trigger. If it still sits below, the loaded gun stays holstered (&sect;6.1, &sect;8.2).</p>
+    </div>
+    <div class="steps-controls">
+      <button class="btn-step primary" data-steps-next>Next step</button>
+      <button class="btn-step" data-steps-all>Show all</button>
+    </div>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>The 12Z trap</span>
+    <p>Never forecast the afternoon from a raw 12Z sounding without the mental fast-forward. Days have been downgraded at 7 am that produced violent tornadoes at 4 pm — the morning balloon samples the <em>starting</em> state of a system whose fuel and lid both change by ~50% in nine hours.</p>
+  </div>
+  <!-- Quiz Q11 -->
+  <div class="quiz rv" data-quiz="q11">
+    <span class="eyebrow">Check your understanding — diurnal evolution</span>
+    <p class="q">The 12Z sounding shows MLCAPE 2,450 J/kg with CIN &minus;114 J/kg. What is the best expectation for late afternoon?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>CAPE likely grows toward ~3,500&ndash;4,000 J/kg while CIN erodes toward ~&minus;30 to &minus;50 — the 12Z read understates the afternoon<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>CAPE and CIN hold roughly constant — a sounding is valid for 24 hours<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>CAPE falls and the cap strengthens as the day wears on<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Nothing can be said until the 00Z sounding arrives<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Daytime heating and mixing systematically raise CAPE (~+800&ndash;1500 J/kg) and erode CIN (~75&ndash;150 J/kg) by 21Z on a Plains spring day. The fast-forward recipe — new surface parcel, new mixed layer, recompute, check the cap — turns a static morning chart into an afternoon forecast. KOUN&rsquo;s cap indeed eroded, and the day produced a violent-tornado watch situation.</p>
+      <p><a href="#diurnal">Revisit &sect;4.8 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 4.9 When soundings lie (P2 accordion + N8 deck q10) -->
+<section class="topic" id="soundings-lie" aria-labelledby="h-lie">
+  <h3 id="h-lie" class="rv"><span class="sec-no">4.9</span>When soundings lie</h3>
+  <div class="prose rv">
+    <p>A sounding is an instrument on a balloon drifting through real weather — sometimes it samples the environment, and sometimes it samples its own problems. Four error modes account for most bad reads, and a four-point smell test catches them before they catch you.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sl1" id="accb-sl1">
+        <span class="acc-tag">Error mode 1</span>Sensor wet-bulbing
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sl1" role="region" aria-labelledby="accb-sl1" hidden>
+        <p><strong>Signature:</strong> the dewpoint trace snaps onto the temperature trace and rides it through a thick layer aloft. <strong>Cause:</strong> the humidity sensor wets out or lags and reports ≈ T. <strong>Fix:</strong> ignore the dewpoint above the level where the snap begins — moisture-derived indices (PW, LCL from T<sub>d</sub>) are compromised.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sl2" id="accb-sl2">
+        <span class="acc-tag">Error mode 2</span>Convective contamination
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sl2" role="region" aria-labelledby="accb-sl2" hidden>
+        <p><strong>Signature:</strong> the whole column runs near-saturated with anomalously low CIN. <strong>Cause:</strong> the balloon rose through or beside ongoing convection — <em>you are seeing the storm, not the environment</em>. <strong>Fix:</strong> discard it; use the previous launch or a nearby uncontaminated site.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sl3" id="accb-sl3">
+        <span class="acc-tag">Error mode 3</span>Advective contamination
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sl3" role="region" aria-labelledby="accb-sl3" hidden>
+        <p><strong>Signature:</strong> a sharp kink in temperature or dewpoint at one or two levels. <strong>Cause:</strong> the balloon drifted across an airmass boundary (a front, a dryline, an outflow edge) — the layer mixes two airmasses. <strong>Fix:</strong> treat the layer as suspect; it does not represent either side cleanly.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sl4" id="accb-sl4">
+        <span class="acc-tag">Error mode 4</span>Missing-data interpolation
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sl4" role="region" aria-labelledby="accb-sl4" hidden>
+        <p><strong>Signature:</strong> an unnaturally straight, smooth segment in a trace that is structured everywhere else. <strong>Cause:</strong> the sonde stopped reporting and the software interpolated across the gap. <strong>Fix:</strong> the layer is simply uninformative — do not read structure (or indices) into it.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sl5" id="accb-sl5">
+        <span class="acc-tag">Go deeper — advanced track</span>Pro pitfalls: models, mixing depth, inversions, moisture quality
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sl5" role="region" aria-labelledby="accb-sl5" hidden>
+        <p><strong>Model vs observed:</strong> model soundings run too moist/warm in the boundary layer (CAPE over, CIN under) and handle nocturnal inversions and EMLs poorly. <strong>Virtual temperature:</strong> add ~100&ndash;300 J/kg mentally to legacy products in moist air (&sect;4.3). <strong>Mixing depth:</strong> the 100-hPa ML default misreads shallow or deep mixed layers (&sect;4.2). <strong>Automated MU selection</strong> can lock onto the wrong &theta;<sub>e</sub> maximum. <strong>Inversions:</strong> learn to separate the nocturnal inversion (surface-based, breaks with heating) from the EML cap (elevated, warm and dry) from a subsidence inversion (aloft, dry <em>above</em> it). <strong>Moisture quality &ne; dewpoint:</strong> the same surface dewpoint can hide very different &theta;<sub>e</sub> profiles aloft.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card rv">
+    <h4 style="margin-top:0">The four-point smell test</h4>
+    <ol class="chain">
+      <li>Does the dewpoint <strong>snap</strong> onto the temperature trace through a thick layer?<span class="chain-note">wet-bulbing</span></li>
+      <li>Is T &minus; T<sub>d</sub> <strong>unrealistically uniform</strong> through a deep column?<span class="chain-note">convective contamination</span></li>
+      <li>Are there <strong>sharp single-level kinks</strong> unsupported by the surrounding layers?<span class="chain-note">advective contamination</span></li>
+      <li>Any <strong>suspiciously straight segments</strong>?<span class="chain-note">interpolation gap</span></li>
+    </ol>
+    <p class="small" style="margin:var(--s3) 0 0">Any flag &rarr; downgrade confidence and consult the adjacent launch before trusting the indices.</p>
+  </div>
+  <p class="prose rv">Print the cheat sheet (&sect;8.4). Practise the 60-second scan daily — on null days as much as on outbreak days. Mastery comes from repetition.</p>
+  <!-- Quiz Q10: N8 deck "spot the lie" -->
+  <div class="quiz-deck rv" data-deck="q10">
+    <div class="deck-head"><span class="eyebrow">Deck — spot the lie (3 cards)</span><div class="deck-dots" aria-hidden="true"></div></div>
+    <div class="quiz" data-quiz="q10a">
+      <p class="q">Card 1 — The dewpoint trace joins the temperature trace at 700 hPa and the two ride together to 300 hPa. What are you looking at?</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Sensor wet-bulbing — the humidity sensor is reporting ≈ T; ignore dewpoint above 700 hPa<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A saturated tropical airmass — trust it and forecast heavy rain<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Missing-data interpolation across a reporting gap<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body">
+        <p class="verdict"></p>
+        <p>A mid-level <em>snap</em> of dewpoint onto temperature that persists through a thick layer is the wet-bulbing signature — the sensor wets out or lags. A truly saturated layer would still show small, varying depressions, not a perfect lock.</p>
+        <p><a href="#soundings-lie">Revisit &sect;4.9 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+      </div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="quiz" data-quiz="q10b" hidden>
+      <p class="q">Card 2 — Every level from surface to 200 hPa shows dewpoint within 1&ndash;2 &deg;C of temperature, and CIN computes near zero on a day when storms are already overhead. Diagnosis?</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Convective contamination — the balloon sampled the storm, not the environment; discard it<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A textbook loaded-gun sounding — issue a high-end outlook<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Sensor wet-bulbing of the temperature sensor<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body">
+        <p class="verdict"></p>
+        <p>A whole column near saturation with vanishing CIN, while convection is in progress, means the sonde rose through the storm itself. It tells you nothing about the pre-storm environment — fall back on the previous launch or a neighboring site.</p>
+        <p><a href="#soundings-lie">Revisit &sect;4.9 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+      </div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="quiz" data-quiz="q10c" hidden>
+      <p class="q">Card 3 — The temperature trace is kinked and structured everywhere except a 250-hPa-thick segment that is perfectly straight and smooth. Most likely?</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Missing-data interpolation — the layer is uninformative; read nothing into it<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>An unusually well-mixed layer — compute ML indices across it<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Advective contamination from crossing an airmass boundary<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body">
+        <p class="verdict"></p>
+        <p>Real atmospheres are never perfectly straight over 250 hPa while structured above and below. The sonde dropped out and the software drew a straight line across the gap — treat the layer as absent data, not as structure. (Advective contamination, by contrast, leaves <em>sharp</em> kinks.)</p>
+        <p><a href="#soundings-lie">Revisit &sect;4.9 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+      </div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="deck-foot"><button class="btn-step primary deck-next" hidden>Next card &rarr;</button><span class="deck-chip done-chip" hidden>&#10003; Deck complete</span></div>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#skewt">4.1 The Skew-T, decoded</a></li>
+    <li><a href="#parcel">4.2 Lifting a parcel: LCL, LFC, EL</a></li>
+    <li><a href="#cape">4.3 CAPE and CIN — the fuel and the lid</a></li>
+    <li><a href="#index-box">4.4 The forecaster’s index boxes</a></li>
+    <li><a href="#composites">4.5 Composite scores: STP, SCP, EHI</a></li>
+    <li><a href="#sixty-second">4.6 The 60-second scan</a></li>
+    <li><a href="#archetypes">4.7 Eight sounding archetypes</a></li>
+    <li><a href="#diurnal">4.8 A day in the life of a sounding</a></li>
+    <li><a href="#soundings-lie">4.9 When soundings lie</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>A sounding is one balloon's profile of temperature, moisture, and wind — read on a Skew-T in sixty seconds.</li>
+  <li>Lifting a parcel traces three mileposts — LCL, LFC, EL — and paints CAPE (fuel) against CIN (lid).</li>
+  <li>Low LCL heights favor tornadoes; tall-skinny CAPE favors hail, fat low-level CAPE favors tornadoes.</li>
+  <li>Composite indices multiply ingredients — STP, SCP, EHI — because a day missing one factor usually produces nothing.</li>
+  <li>Effective-layer SRH is the most skillful single STP component; 0–500 m SRH does even better.</li>
+  <li>Soundings lie: a raw 12Z balloon needs the diurnal fast-forward, and four error modes need a smell test.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q8 — A. MU or EFF — the boundary layer is stable and not well mixed, so the richest parcel sits above the surface;… &middot; q9 — A. The CIN term — bounded to [0, 1], it contributes only (200 − 114)/150 ≈ 0.57 at MLCIN = −114 J/kg; every… &middot; q11 — A. CAPE likely grows toward ~3,500–4,000 J/kg while CIN erodes toward ~−30 to −50 — the 12Z read understates… &middot; q10a — A. Sensor wet-bulbing — the humidity sensor is reporting ≈ T; ignore dewpoint above 700 hPa</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch03.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;3 &middot; Fueling the Engine</span></a><a class="next" href="ch05.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;5 &middot; The Cold Side</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch active" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

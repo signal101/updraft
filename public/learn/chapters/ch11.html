@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="The EF scale rates damage, not wind — how ratings are made, where they fail, and how the twelve-year EF5 drought ended.">
+<meta property="og:title" content="Chapter 11: Rating the Beast — Inside a Tornado">
+<meta property="og:description" content="The EF scale rates damage, not wind — how ratings are made, where they fail, and how the twelve-year EF5 drought ended.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 11: Rating the Beast — Inside a Tornado">
+<meta name="twitter:description" content="The EF scale rates damage, not wind — how ratings are made, where they fail, and how the twelve-year EF5 drought ended.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 11: Rating the Beast — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 11/15">Ch 11 · Rating the Beast</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;11 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch active" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track2">Track II &mdash; The Tornado</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;11</span></nav><div class="chapter-band has-img" id="ch11" style="--band-img:url(../assets/img/di-fr12-dod8.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">11</span>
+    <span class="kicker">Chapter&nbsp;11 / 15 <span class="read-time">&middot; ~20 min read</span></span>
+    <h2>Rating the Beast</h2>
+    <p class="intro">EF5. Two characters that shape headlines, research careers, and building codes. But the EF scale rates damage, not wind — and the distance between those two truths is one of the live controversies in tornado science. How ratings are made, where they fail, and how the longest EF5 drought on record finally ended. <em>No prerequisites; <a href="ch01.html#radar">&sect;1.3</a>&rsquo;s radar section helps for 11.5.</em></p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>The EF scale rates damage, not wind: surveyors match what was destroyed to damage indicators (building and tree types with known failure points) and infer the wind speed backward. So strong tornadoes over open country go underrated, mobile-radar winds often disagree with official ratings, and the twelve-year stretch with no EF5 rating says as much about rating practice as about storms.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-58">damage indicator</a>, <a href="../glossary.html#gterm-64">EF5 drought</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#ef-method">11.1 How the EF scale works</a><a href="#ef-explorer">11.2 The EF explorer</a><a href="#scales-history">11.3 Before &amp; beyond</a><a href="#rating-limits">11.4 What ratings can&rsquo;t see</a><a href="#radar-vs-rating">11.5 Radar vs damage</a><a href="#ef5-drought">11.6 The EF5 drought</a>
+    </div></nav>
+<!-- 11.1 EF method (P4 + P2) -->
+<section class="topic" id="ef-method" aria-labelledby="h-efm">
+  <h3 id="h-efm" class="rv"><span class="sec-no">11.1</span>How the EF scale actually works</h3>
+  <div class="prose rv">
+    <p>The Enhanced Fujita scale became operational in the US on <strong>1 February 2007</strong>, replacing the F-scale for ratings <span class="tag tag-ops">Ops guideline</span>. It was developed at Texas Tech&rsquo;s Wind Science and Engineering Center — <em>A Recommendation for an Enhanced Fujita Scale</em> (<a href="../sources.html#src-mcdonald-mehta-2006">McDonald &amp; Mehta 2006</a>, 95 pp). The machinery: <strong>28 Damage Indicators (DIs)</strong> — building types, trees, poles, and more — each with defined <strong>Degrees of Damage (DoD)</strong> running from threshold-of-visible-damage to destruction. Each DoD carries <strong>three wind values: Expected (EXP), Lower Bound, Upper Bound</strong> — uncertainty built into the scale&rsquo;s DNA. The wind values came from <strong>expert elicitation</strong>: a six-expert panel of meteorologists and wind engineers in a formal SSHAC-type process (<a href="../sources.html#src-mcdonald-mehta-2006">WSEC 2006</a>; <a href="../sources.html#src-mcdonald-mehta-2006">Edwards et al. 2013</a>).</p>
+    <p><strong>What the numbers mean:</strong> EF0 65&ndash;85 · EF1 86&ndash;110 · EF2 111&ndash;135 · EF3 136&ndash;165 · EF4 166&ndash;200 · EF5 &gt;200 mph — <strong>estimated 3-second gusts at ~10 m (33 ft) in open terrain, inferred from damage — not measurements</strong>. The NWS/NSSL wording is unambiguous: &ldquo;The rating&hellip; is based entirely on the damage&hellip; From the damage, we estimate the wind speeds.&rdquo; Wind values were calibrated <em>lower</em> than the F-scale for the same damage description (engineering surveys had shown the F-scale&rsquo;s high-end winds were too high), and a regression correlation carried the historical database forward without re-rating. Canada adopted the EF scale in 2013; Japan (JEF, April 2016) and China (GB/T 40243-2021) adapted it — <a href="#scales-history">&sect;11.3</a>.</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 19 — EF scale: the six ratings (estimated 3-s gust at ~10 m)</caption>
+      <thead><tr><th scope="col">Rating</th><th scope="col">Wind range (mph)</th><th scope="col">One-line damage gist</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Rating">EF0</td><td data-label="Wind range">65&ndash;85</td><td data-label="Damage gist">Light: branches broken, shallow-rooted trees pushed over, sign damage</td></tr>
+        <tr><td data-label="Rating">EF1</td><td data-label="Wind range">86&ndash;110</td><td data-label="Damage gist">Moderate: roofs stripped, mobile homes overturned, moving cars pushed</td></tr>
+        <tr><td data-label="Rating">EF2</td><td data-label="Wind range">111&ndash;135</td><td data-label="Damage gist">Considerable: roofs gone, mobile homes destroyed, large trees snapped</td></tr>
+        <tr><td data-label="Rating">EF3</td><td data-label="Wind range">136&ndash;165</td><td data-label="Damage gist">Severe: walls of well-built homes collapse, trains overturned, most trees debarked</td></tr>
+        <tr><td data-label="Rating">EF4</td><td data-label="Wind range">166&ndash;200</td><td data-label="Damage gist">Devastating: well-built homes leveled, cars thrown, large missiles</td></tr>
+        <tr><td data-label="Rating">EF5</td><td data-label="Wind range">&gt;200</td><td data-label="Damage gist">Incredible: homes swept clean, vehicles thrown hundreds of yards, pavement scoured</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- #16: real NWS damage-survey photos behind the DI x DoD machinery -->
+  <figure class="diagram photo-panel fig-wide cols-2 rv">
+    <header><h4>Damage indicators in the field</h4>
+    <p class="instr">Real NWS survey photos behind the DI &times; DoD machinery — two rungs of the same one-/two-family residence (FR12) ladder the worked example above uses, plus an institutional building.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/di-fr12-dod6.jpg" alt="A one-family brick residence with most of its roof removed and brick stripped from exterior walls, but walls left standing — NWS damage-survey example of FR12 Degree of Damage 6 near Chickalah, Arkansas, 12 January 2006." width="640" height="480" loading="lazy">
+        <figcaption><strong>FR12, DoD 6</strong> — most of the roof removed, brick stripped, but walls standing (near Chickalah, AR, 12 Jan 2006): expected wind ~122 mph, an EF2 rating for typical construction — the rung from the worked example above. Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-fr12-dod8.jpg" alt="Houses in a subdivision southwest of Vilonia, Arkansas after the 27 April 2014 EF4 tornado: nearly all walls collapsed with only small interior rooms such as closets and bathrooms left standing — FR12 Degree of Damage 8." width="800" height="600" loading="lazy">
+        <figcaption><strong>FR12, DoD 8</strong> — nearly all walls collapsed, only small interior rooms left standing (southwest of Vilonia, AR, 27 Apr 2014 EF4): the hallmark of violent (EF4) damage. Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-school.jpg" alt="Plaza Towers Elementary School in Moore, Oklahoma photographed during the NWS damage survey on 21 May 2013: large portions of the school destroyed by the 20 May 2013 EF5 tornado; the survey camera's GPS and date stamp overlay is visible on the image." width="800" height="600" loading="lazy">
+        <figcaption><strong>Elementary-school DI</strong> — Plaza Towers Elementary, Moore OK, photographed during the NWS survey on 21 May 2013; large portions destroyed, damage at the school rated EF4 based on construction. Image: NOAA/NWS Norman (survey photo).</figcaption>
+      </figure>
+    </div>
+    <div class="diag-footer">
+      <span class="caption">NWS damage-survey photos (public domain). The photos are the evidence; the wind values are engineering estimates read off the DoD ladder.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+  <figure class="diagram photo-panel fig-gallery fig-wide rv" id="gal-dod">
+    <header><h4>Degree of Damage, rung by rung — the survey-photo ladders</h4>
+    <p class="instr">The same indicators the damage assessor below uses, organized as a progression: the FR12 residence ladder from DoD 6 to DoD 8 (then the anchoring detail that slides the bounds), then four more indicators with their ladder ceilings. Wind values are the EXP / LB / UB rungs of &sect;11.1 (estimated 3-s gust at 10 m; ~). Pick a thumbnail (arrow keys work once one is focused), use the on-photo arrows, or swipe the photo. The caption and credit stay visible below the main view; the full-screen button opens a lightbox — Escape closes it and focus returns here. Without JavaScript, every photo stacks below in full.</p></header>
+    <div class="fgal-static photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/di-fr12-dod6.jpg" alt="A one-family brick residence with most of its roof removed and brick stripped from exterior walls, but walls left standing — NWS damage-survey example of FR12 Degree of Damage 6 near Chickalah, Arkansas, 12 January 2006." width="640" height="480" loading="lazy">
+        <figcaption><strong>FR12 (one-/two-family residence, DI 2), DoD 6</strong> — large sections of roof structure removed; most walls standing (Chickalah, AR, 12 Jan 2006). EXP ~122 mph (LB 103 / UB 142) &rarr; <strong>EF2</strong>, typical construction — the rung from the &sect;11.1 worked example. Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-fr12-dod8.jpg" alt="Houses in a subdivision southwest of Vilonia, Arkansas after the 27 April 2014 EF4 tornado: nearly all walls collapsed with only small interior rooms such as closets and bathrooms left standing — FR12 Degree of Damage 8." width="800" height="600" loading="lazy">
+        <figcaption><strong>FR12, DoD 8</strong> — most walls collapsed except small interior rooms (southwest of Vilonia, AR, 27 Apr 2014 EF4). EXP ~152 mph (LB 127 / UB 178) &rarr; <strong>EF4</strong>. Two rungs up the same ladder from the frame before. Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-fr12-anchoring.jpg" alt="Two close-up NWS survey photos of foundation anchoring failures on homes wiped from their slabs by the 27 April 2014 Vilonia, Arkansas EF4 tornado: left, a cut nail instead of an anchor bolt attaching the sill plate to the foundation; right, an anchor bolt installed without washer or nut." width="604" height="309" loading="lazy" style="max-width:604px;margin-left:auto;margin-right:auto"><!-- intrinsic cap: never upscale (604px source) -->
+        <figcaption><strong>Why the bounds move.</strong> Vilonia slabs were swept clean, but surveyors found a cut nail instead of an anchor bolt (left) and a bolt installed without washer or nut (right) — load-path weak links that pull the assignment toward LB instead of UB (&sect;11.4). Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-school.jpg" alt="Plaza Towers Elementary School in Moore, Oklahoma photographed during the NWS damage survey on 21 May 2013: large portions of the school destroyed by the 20 May 2013 EF5 tornado; the survey camera GPS and date stamp overlay is visible on the image." width="800" height="600" loading="lazy">
+        <figcaption><strong>Elementary school (ES, DI 15)</strong> — Plaza Towers Elementary, Moore OK, surveyed 21 May 2013. The school ladder tops out at DoD 10, EXP ~176 mph — <strong>EF4</strong> range — so the school capped at EF4 on construction even as damage nearby rated EF5 (&sect;11.4). Image: NOAA/NWS Norman (survey photo by NWS meteorologist Doug Speheger).</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-mbs-elreno.jpg" alt="A metal building system near El Reno, Oklahoma reduced to a collapsed tangle of rigid steel frames, purlins and insulation by the 31 May 2013 tornado." width="1000" height="750" loading="lazy">
+        <figcaption><strong>Metal building system (MBS, DI 21)</strong> — rigid frames progressively collapsed near El Reno OK, 31 May 2013 (DoD 7&ndash;8 territory). The MBS ladder tops at DoD 8, EXP ~155 mph (<strong>EF3</strong>) — one of the indicators behind El Reno&rsquo;s EF3 ceiling (&sect;11.5). Image: NOAA/NWS Norman.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-sscanopy-moore.jpg" alt="The canopy of a 7-Eleven service station in Moore, Oklahoma collapsed down onto its fuel pumps by the 20 May 2013 EF5 tornado." width="800" height="533" loading="lazy">
+        <figcaption><strong>Service-station canopy (SSC, DI 22)</strong> — folded onto its pumps, Moore OK, 20 May 2013: complete destruction, the canopy ladder&rsquo;s top rung (DoD 6, EXP ~133 mph, <strong>EF2</strong>). Flattened by an EF5; the indicator alone can never say so (&sect;11.4). Image: NOAA/NWS Norman.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/di-pole-elreno.jpg" alt="A transmission-line pole near El Reno, Oklahoma left leaning with its cross-arms twisted and conductors down after the 31 May 2013 tornado." width="960" height="1280" loading="lazy">
+        <figcaption><strong>Transmission poles (ETL, DI 24)</strong> — leaning, arms twisted, conductors down near El Reno OK. Broken or bent steel/concrete poles are DoD 5, EXP ~138 mph; even the ladder top (DoD 6, ~141) caps at <strong>EF3</strong> — the open-country workhorse where buildings are scarce (&sect;11.4). Image: NOAA/NWS Norman.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>Seven NWS damage-survey photographs arranged as a progression along the EF scale&rsquo;s damage-indicator ladders: a brick residence at DoD 6 with its roof gone but walls standing; houses at DoD 8 with only small interior rooms left; close-ups of failed foundation anchoring (a cut nail, a nut-less bolt); a destroyed elementary school; a collapsed metal building; a service-station canopy flattened onto its pumps; and a leaning transmission pole. Captions carry the EXP/LB/UB wind rungs. Without JavaScript all seven stack in a grid.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Wind values: the WSEC 2006 expert-elicitation DoD tables behind &sect;11.1&ndash;11.2 (estimated 3-s gust at 10 m; ~) — the same rungs the damage assessor below reads. Ratings shown are off the EXP rung for typical construction; operational surveyors weigh construction quality across LB&ndash;UB (&sect;11.4). Photos: NOAA/NWS damage-survey imagery, public domain.</span>
+      <span class="photo-no">Gallery</span>
+    </div>
+  </figure>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-whyef" id="accb-whyef">
+        <span class="acc-tag">Go deeper</span>Why a new scale was needed
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-whyef" role="region" aria-labelledby="accb-whyef" hidden>
+        <p>Three failures forced the redesign. (1) Engineering damage surveys showed the F-scale&rsquo;s F2&ndash;F5 wind speeds were <strong>too high</strong>: most wood-framed buildings are significantly damaged at only ~100 mph, and most wood-framed houses are leveled above ~140 mph (Minor, McDonald &amp; Mehta 1977; Marshall 2002). (2) The F-scale defined no Damage Indicators or Degrees of Damage, so ratings were surveyor-dependent and inconsistent. (3) It carried no uncertainty bounds. The EF scale fixed all three at the cost of complexity — 28 DIs &times; DoD ladders &times; three wind values each.</p>
+      </div>
+    </div>
+  </div>
+  <!-- Quiz Q27 -->
+  <div class="quiz rv" data-quiz="q27">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">A surveyor finds a one-family residence with its roof structure removed. What determines the rating?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The radar-measured winds at the time of damage<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The funnel width at that address<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>The Damage Indicator&rsquo;s Degree-of-Damage ladder — matched to an EXP wind with LB/UB bounds; the wind range is an estimate, not a measurement<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The tornado&rsquo;s forward speed added to the rotational wind<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>DI 2 (one-family residence) at DoD 6 (roof structure removed) points at EXP ~122 mph with lower/upper bounds ~103/~142 — an EF2 assigned <em>from the damage</em>, with the uncertainty stated as bounds. Radar winds, width, and translation may inform a survey&rsquo;s context but do not set the rating; the scale&rsquo;s numbers are estimated 3-s gusts at 10 m (&sect;11.1).</p>
+      <p><a href="#ef-method">Revisit &sect;11.1 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 11.2 EF explorer (P3: N24, relocated #ef-diagram) -->
+<section class="topic" id="ef-explorer" aria-labelledby="h-efx">
+  <h3 id="h-efx" class="rv"><span class="sec-no">11.2</span>The EF scale, damage first</h3>
+  <div class="prose rv">
+    <p>The scale is a rubric, not a ruler: 28 Damage Indicators, each with a Degree-of-Damage ladder, each rung carrying three wind values (expected, lower, upper). Worked example: a one-family residence (DI 2) with its roof structure removed (DoD 6) reads <strong>EXP 122 mph / LB 103 / UB 142</strong> — the surveyor assigns EF2 and the bounds come with it. Open the cards below; each now drills into example DIs with their DoD ladders and uncertainty bars.</p>
+  </div>
+    <!-- N9: EF cards -->
+  <div class="diagram rv" id="ef-diagram">
+    <header><h4>The Enhanced Fujita scale, card by card</h4>
+    <p class="instr">Open each card for example damage indicators. Ratings are <strong>damage-survey based</strong> — 28 damage indicators with degree-of-damage tables — not wind measurements; the wind ranges are engineering estimates.</p></header>
+    <div class="ef-cards stage" role="group" aria-label="Enhanced Fujita scale cards"></div>
+    <!-- the live readout is JS-built (module 24) — a second static one here went stale (Obs-5) -->
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>Six cards in a row, EF0 through EF5, shaded from muted slate through amber to deep red. Each shows its wind-range estimate and a one-line damage summary; opening a card reveals example damage indicators and the damage-survey caveat.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">EF wind ranges are 3-second-gust estimates (~); damage indicators decide the rating.</span>
+      <span class="fig-no">Fig. 22</span>
+    </div>
+    <p class="ef-rubric small">28 DIs &times; DoD ladders &times; 3 wind values — the scale is a rubric, not a ruler. &rarr; <a href="#ef-method">&sect;11.1</a></p>
+  </div>
+  <p class="prose rv">One conversion anchor for the whole site: <strong>~280 kt &asymp; 322 mph &asymp; 144 m/s</strong> — the DOW record at Bridge Creek&ndash;Moore (&sect;3.3), per the 2021 reanalysis (the older 260 kt &asymp; 300 mph anchor was the 2007 analysis of the same data) — so halve knots to rough meters per second, double meters per second to rough knots, and take ~15% off mph to get knots when a source switches units on you. And keep El Reno 2013 in mind as you browse: measured ~296 mph, rated EF3 — the full radar-versus-rating story is <a href="#radar-vs-rating">&sect;11.5</a>.</p>
+  <!-- T3 (W3b): EF-scale damage assessor — real survey photo -> observed DoD -> EXP/LB/UB -> EF rating -->
+  <div class="diagram fig-wide rv" id="ef-assessor">
+    <header><h4>The damage assessor — run the survey yourself</h4>
+    <p class="instr">Pick a damage indicator (Tab to the list, arrow keys to move), study the real NWS survey photo, then choose the Degree of Damage you observe. The assessor reads the EXP / LB / UB wind off that indicator&rsquo;s ladder, assigns the EF rating the EXP rung implies — and shows how anchoring and construction quality slide the same photo between the bounds (&sect;11.4).</p></header>
+    <div class="controls efa-tabs"></div>
+    <div class="stage efa-stage">
+      <noscript>
+        <div class="ns-fig">
+          <p><strong>Static fallback (JavaScript is off).</strong> The interactive assessor walks six damage indicators — one-/two-family residence (FR12, DI 2), elementary school (ES, DI 15), metal building system (MBS, DI 21), service station canopy (SSC, DI 22), electrical transmission lines (ETL, DI 24) and hardwood trees (TH, DI 27) — from a survey photo to a Degree of Damage to an EXP/LB/UB wind and EF rating. The FR12 ladder it teaches (estimated 3-s gust at 10 m, ~):</p>
+          <div class="tbl-wrap">
+            <table class="cmp">
+              <caption>FR12 (one-/two-family residence) Degree-of-Damage ladder — EXP / LB / UB, mph</caption>
+              <thead><tr><th scope="col">DoD</th><th scope="col">Damage description</th><th scope="col">EXP</th><th scope="col">LB</th><th scope="col">UB</th></tr></thead>
+              <tbody>
+                <tr><td data-label="DoD">1</td><td data-label="Description">Threshold of visible damage</td><td data-label="EXP">65</td><td data-label="LB">53</td><td data-label="UB">80</td></tr>
+                <tr><td data-label="DoD">2</td><td data-label="Description">Loss of roof covering (&lt;20%), gutters/awning; loss of siding</td><td data-label="EXP">79</td><td data-label="LB">63</td><td data-label="UB">97</td></tr>
+                <tr><td data-label="DoD">3</td><td data-label="Description">Broken glass in doors and windows</td><td data-label="EXP">96</td><td data-label="LB">79</td><td data-label="UB">114</td></tr>
+                <tr><td data-label="DoD">4</td><td data-label="Description">Uplift of roof deck; significant roof loss (&gt;20%); chimney/garage-door failure</td><td data-label="EXP">97</td><td data-label="LB">81</td><td data-label="UB">116</td></tr>
+                <tr><td data-label="DoD">5</td><td data-label="Description">Entire house shifted off foundation</td><td data-label="EXP">121</td><td data-label="LB">103</td><td data-label="UB">141</td></tr>
+                <tr><td data-label="DoD">6</td><td data-label="Description">Large sections of roof structure removed; most walls standing</td><td data-label="EXP">122</td><td data-label="LB">103</td><td data-label="UB">142</td></tr>
+                <tr><td data-label="DoD">7</td><td data-label="Description">Exterior walls collapsed</td><td data-label="EXP">132</td><td data-label="LB">113</td><td data-label="UB">153</td></tr>
+                <tr><td data-label="DoD">8</td><td data-label="Description">Most walls collapsed except small interior rooms</td><td data-label="EXP">152</td><td data-label="LB">127</td><td data-label="UB">178</td></tr>
+                <tr><td data-label="DoD">9</td><td data-label="Description">All walls collapsed</td><td data-label="EXP">170</td><td data-label="LB">148</td><td data-label="UB">198</td></tr>
+                <tr><td data-label="DoD">10</td><td data-label="Description">Destruction of well-built residence; slab swept clean</td><td data-label="EXP">220</td><td data-label="LB">200</td><td data-label="UB">242</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </noscript>
+    </div>
+    <div class="readout efa-readout" aria-live="polite">Choose a damage indicator above, then match the survey photo to a Degree of Damage.</div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p class="efa-desc">The assessor shows one real NWS damage-survey photo per damage indicator — a one-/two-family residence at two rungs of the FR12 ladder, a destroyed elementary school, a collapsed metal building, a flattened service-station canopy, a leaning transmission pole, and a swept home above debarked trees. Pick an indicator and its written description appears here.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">EXP/LB/UB rungs: the WSEC 2006 expert-elicitation DoD tables behind &sect;11.1&ndash;11.2 (estimated 3-s gust at 10 m; ~). Photos: NOAA/NWS damage-survey imagery, public domain — credit with each photo. Ratings shown are teaching assignments off the EXP rung; operational surveyors weigh construction quality across LB&ndash;UB (&sect;11.4).</span>
+      <span class="photo-no">Tool</span>
+    </div>
+  </div>
+</section>
+<!-- 11.3 Scales history (P4) -->
+<section class="topic" id="scales-history" aria-labelledby="h-scales">
+  <h3 id="h-scales" class="rv"><span class="sec-no">11.3</span>Before the EF scale — and beyond the US</h3>
+  <div class="prose rv">
+    <p><strong>Fujita 1971:</strong> <em>Proposed Characterization of Tornadoes and Hurricanes by Area and Intensity</em> (SMRP RP 91, Univ. of Chicago). Tetsuya Fujita anchored <strong>F1 to minimum hurricane wind (~73 mph, Beaufort 12)</strong> and F12 to Mach 1, connecting them by a 3/2-power law: <strong>V = 14.1(F + 2)<sup>1.5</sup> mph</strong>. Operational ranges: F0 &lt;73 · F1 73&ndash;112 · F2 113&ndash;157 · F3 158&ndash;206 · F4 207&ndash;260 · F5 261&ndash;318 mph. Fujita &amp; Pearson (1973) added path-length and path-width ratings (FPP). Retired in the US in 2007 — but the F database still anchors every long climatology (Ch12).</p>
+    <p><strong>TORRO scale (UK):</strong> T0&ndash;T10 (Meaden, 1970s), <strong>V = 2.365(T + 4)<sup>1.5</sup> m/s</strong> — the same 3/2-power family, so roughly <strong>T &asymp; 2 &times; F</strong>; T0&ndash;T3 are the common UK events. <strong>The International Fujita (IF) scale</strong> is ESSL&rsquo;s harmonized European scale: v1.0 published mid-2023, mandatory for European Severe Weather Database ratings from 1 September 2023; nine steps <strong>IF0&ndash;IF5</strong> with half-steps to IF3; IF0&rsquo;s lower bound ~25 m/s, IF5&rsquo;s ~130 m/s. It defines wind as the <strong>instantaneous wind at the damage location and height</strong> — not the EF 10-m/3-s-gust convention — and adapts EF-style DIs/DoDs to European building stock while retaining F-scale wind ranges <span class="tag tag-ops">Ops guideline</span>. Elsewhere: JMA&rsquo;s <strong>JEF</strong> adapts EF to Japanese construction (April 2016), and China&rsquo;s national standard <strong>GB/T 40243-2021</strong> is EF-based with local wind-engineering refinements.</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 20 — Tornado intensity scales around the world</caption>
+      <thead><tr><th scope="col">Scale</th><th scope="col">Region</th><th scope="col">Wind definition</th><th scope="col">Range structure</th><th scope="col">In use since</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Scale">F (Fujita)</td><td data-label="Region">US (retired)</td><td data-label="Wind definition">Fastest 1/4-mile wind, inferred from damage</td><td data-label="Range structure">F0&ndash;F5 operational (F0&ndash;F12 theoretical)</td><td data-label="Since">1971&ndash;2007</td></tr>
+        <tr><td data-label="Scale">EF (Enhanced Fujita)</td><td data-label="Region">US; Canada (2013)</td><td data-label="Wind definition">Estimated 3-s gust at ~10 m, inferred from 28 DIs &times; DoDs</td><td data-label="Range structure">EF0&ndash;EF5 (+EFU)</td><td data-label="Since">2007</td></tr>
+        <tr><td data-label="Scale">TORRO (T)</td><td data-label="Region">UK</td><td data-label="Wind definition">3/2-power law, V = 2.365(T+4)<sup>1.5</sup> m/s</td><td data-label="Range structure">T0&ndash;T10 (T &asymp; 2&times;F)</td><td data-label="Since">1970s</td></tr>
+        <tr><td data-label="Scale">IF (International Fujita)</td><td data-label="Region">Europe (ESWD)</td><td data-label="Wind definition">Instantaneous wind at damage location and height</td><td data-label="Range structure">IF0&ndash;IF5, half-steps to IF3</td><td data-label="Since">2023 (mandatory from 1 Sep 2023)</td></tr>
+        <tr><td data-label="Scale">JEF / GB/T 40243</td><td data-label="Region">Japan / China</td><td data-label="Wind definition">EF adapted to local construction</td><td data-label="Range structure">EF0&ndash;EF5 equivalents</td><td data-label="Since">2016 / 2021</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- 11.4 Rating limits (P2 + lite mixed) -->
+<section class="topic" id="rating-limits" aria-labelledby="h-limits">
+  <h3 id="h-limits" class="rv"><span class="sec-no">11.4</span>What ratings can&rsquo;t see</h3>
+  <div class="prose rv">
+    <p><strong>It rates damage, not wind.</strong> A violent tornado over open country with no Damage Indicator contact defaults to <strong>EFU/EF0-equivalent</strong> regardless of its actual wind (Doswell &amp; Burgess 1988; Edwards et al. 2013). And most US tornadoes occur exactly there: robust DIs are scarce in rural areas, so EF/F-based climatologies are biased low for both intensity and width (Doswell &amp; Burgess 1988; Wurman et al. 2021). <strong>Construction quality moves the dial:</strong> the same wind yields different DoDs depending on anchor bolts versus toe-nails — surveyors must judge construction quality, subjectivity by design (Marshall 2002; WSEC 2006). <strong>Latency is real:</strong> surveys take days to weeks and ratings can be revised months later — Enderlin was upgraded 3.5 months after the tornado (&sect;11.6); El Reno was revised 12 weeks after (&sect;11.5).</p>
+  </div>
+  <!-- #16: anchoring / load-path inset for the construction-quality point above -->
+  <figure class="diagram photo-panel rv">
+    <header><h4>Load-path weak links, up close</h4>
+    <p class="instr">The anchor-bolt-versus-toe-nail judgment from the paragraph above, documented by NWS surveyors on swept-slab homes.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/di-fr12-anchoring.jpg" alt="Two close-up NWS survey photos of foundation anchoring failures on homes wiped from their slabs by the 27 April 2014 Vilonia, Arkansas EF4 tornado: left, a cut nail instead of an anchor bolt attaching the sill plate to the foundation; right, an anchor bolt installed without washer or nut." width="604" height="309" loading="lazy" style="max-width:604px;margin-left:auto;margin-right:auto"><!-- intrinsic cap: never upscale (604px source) -->
+        <figcaption>Homes wiped from their slabs by the 27 April 2014 Vilonia, AR EF4 tornado: (left) a <strong>cut nail</strong> instead of an anchor bolt attaching the sill plate to the foundation; (right) an anchor bolt installed <strong>without washer or nut</strong> — load-path deficiencies that cap the rating below EF5 even when slabs are swept clean. Image: NOAA/NWS Little Rock.</figcaption>
+      </figure>
+    </div>
+    <div class="diag-footer">
+      <span class="caption">From NWS Little Rock&rsquo;s anchoring survey page (&ldquo;No EF5 This Time: Anchor Bolts Not Detected in Most Construction&rdquo;). Public domain.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+  <div class="prose rv">
+    <p><strong>Dwell time cuts both ways.</strong> Fast subvortices deliver sub-second peak gusts, so ratings arguably <em>underestimate</em> peak wind (Wurman et al. 2014); but NIST&rsquo;s Jarrell 1997 analysis argued <em>prolonged</em> loading can produce more damage for a given wind — biasing estimates the other way (Phan &amp; Simiu 1998). <strong>The evidence is mixed</strong> on the net sign — both effects are documented. Satellites complicate the record too: short-lived satellite tornadoes crossing a parent&rsquo;s damage path are typically rated lower than the parent, and parents of satellites are wider and longer-tracked than average (<a href="../sources.html#src-davies-2006-coldcore">Edwards 2014</a> <span class="tag tag-pre">Preprint</span>). Implications for climate-trend work: &sect;12.5.</p>
+  </div>
+</section>
+<!-- 11.5 Radar vs rating (P3: N25 + mixed) -->
+<section class="topic" id="radar-vs-rating" aria-labelledby="h-rvr">
+  <h3 id="h-rvr" class="rv"><span class="sec-no">11.5</span>Radar vs damage: the great discrepancy</h3>
+  <div class="prose rv">
+    <p>The central comparison (Wurman, Kosiba, White &amp; Robinson 2021, <em>PNAS</em>): across <strong>120 DOW-sampled supercell tornadoes</strong>, the median peak measured wind was <strong>~60 m/s</strong> (EF2&ndash;EF3-capable), and <strong>20% were EF4/EF5-damage-capable — versus ~1%</strong> in damage-based climatologies. For tornadoes documented by both systems, <strong>NWS EF ratings ran 1.2&ndash;1.5 categories (~20 m/s) below DOW observations</strong>; median tornado diameter was 250&ndash;500 m against much narrower surveyed damage paths. (PNAS published a formal correction in October 2025 fixing the unobserved-wind-component formula; the authors state corrections were usually small — the stats here reflect the corrected version.)</p>
+    <p><strong>The El Reno rating timeline:</strong> NWS Norman issued a <strong>preliminary EF5 on 4 June 2013</strong>, explicitly incorporating university mobile-radar data (&ge;295 mph within ~500 ft of the ground), then <strong>revised to EF3 on 30 August 2013</strong> because the EF scale must be based on damage indicators — and the strongest surveyed damage was EF3 <span class="tag tag-ops">Ops guideline</span>. The Bridge Creek record itself has moved with the years: <strong>318 mph (long listed) &rarr; 301 &plusmn; 20 mph (2007) &rarr; ~322 mph (2021 reanalysis)</strong> at ~37 m AGL (Wurman et al. 2021).</p>
+  </div>
+  <!-- N25: radar-vs-rating discrepancy explorer -->
+  <div class="diagram rv" id="dow-diagram">
+    <header><h4>Ten events, two speedometers</h4>
+    <p class="instr">Select an event marker pair (or step through) to compare the official rating against radar-measured or implied winds. The dotted line is the discrepancy. Toggle &ldquo;Why the gap?&rdquo; for the three structural reasons.</p></header>
+    <div class="stage dow-stage">
+      <svg viewBox="0 0 960 350" role="img" aria-label="Horizontal strip of EF wind-range bands with ten tornado events plotted twice: a solid chip at the official rating's wind band and a hollow chip at the radar-measured wind, connected by a dotted line showing the gap.">
+        <rect width="960" height="350" fill="#0A101D"/>
+        <g id="dow-bands"></g>
+        <g id="dow-markers"></g>
+        <text x="60" y="338" font-size="11" fill="#8FA3C4">EF wind bands (mph, estimated 3-s gust at 10 m)</text>
+      </svg>
+      <ol class="dow-list"></ol>
+    </div>
+    <div class="controls dow-controls">
+      <button class="btn-step" data-dow="prev" aria-label="Previous event">&larr; Prev</button>
+      <button class="btn-step" data-dow="next" aria-label="Next event">Next &rarr;</button>
+      <button class="pill" id="dow-why" role="switch" aria-checked="false"><span class="dot"></span>Why the gap?</button>
+    </div>
+    <div class="readout dow-readout" aria-live="polite" role="region"></div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A horizontal scale of EF wind bands from 65 to over 200 mph. Ten famous tornadoes are plotted as chip pairs: where the official EF rating put them, and where radar measurements or reanalysis put their actual winds. El Reno 2013 sits at EF3 on damage but 291&ndash;336 mph on radar — the widest gap on the chart. Enderlin 2025&rsquo;s chip moved from EF3 to EF5 after forensic analysis.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Ratings: NWS Storm Data. Radar values: Wurman et al. (2021, corrected 2025); Bluestein et al. (2018); NWS Grand Forks (Enderlin). Greenfield figure is media-reported, not yet peer-reviewed. Vertical position is for readability only — the rows carry no meaning.</span>
+      <span class="fig-no">Fig. 23</span>
+    </div>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 21 — Rating vs radar: the discrepancy ledger</caption>
+      <thead><tr><th scope="col">Event</th><th scope="col">Official rating</th><th scope="col">Radar / other evidence</th><th scope="col">Sources</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Event">Bridge Creek&ndash;Moore 1999</td><td data-label="Rating">F5</td><td data-label="Evidence">DOW 144 m/s &asymp; 322 mph at ~37 m (2021 reanalysis); 2007 analysis: 135 m/s = 301 &plusmn; 20 mph at ~32 m</td><td data-label="Sources">Wurman et al. 2007, 2021</td></tr>
+        <tr><td data-label="Event">El Reno 2013</td><td data-label="Rating">EF3 (preliminary EF5, 12 weeks)</td><td data-label="Evidence">Subvortex winds &gt;110 m/s aloft; implied 130&ndash;150 m/s = 291&ndash;336 mph; widest wind field measured</td><td data-label="Sources">Wurman et al. 2014; Bluestein et al. 2018; NWS Norman</td></tr>
+        <tr><td data-label="Event">El Reno 2011</td><td data-label="Rating">EF5, 210 mph</td><td data-label="Evidence">Tied for highest EF wind estimate on record</td><td data-label="Sources">NWS Storm Data</td></tr>
+        <tr><td data-label="Event">Smithville 2011</td><td data-label="Rating">EF5, 205 mph</td><td data-label="Evidence">Uncontested</td><td data-label="Sources">NWS Storm Data</td></tr>
+        <tr><td data-label="Event">Rochelle&ndash;Fairdale 2015</td><td data-label="Rating">EF4, 200 mph</td><td data-label="Evidence">At the EF4 ceiling — an EF5-candidate profile</td><td data-label="Sources">NWS Storm Data; Lyza et al. 2025</td></tr>
+        <tr><td data-label="Event">Bassfield&ndash;Soso 2020</td><td data-label="Rating">EF4, 190 mph</td><td data-label="Evidence">EF5 candidate in the drought analysis</td><td data-label="Sources">Lyza et al. 2025</td></tr>
+        <tr><td data-label="Event">Western Kentucky 2021</td><td data-label="Rating">EF4, 190 mph</td><td data-label="Evidence">EF5 candidate in the drought analysis</td><td data-label="Sources">Lyza et al. 2025</td></tr>
+        <tr><td data-label="Event">Rolling Fork 2023</td><td data-label="Rating">EF4, 195 mph</td><td data-label="Evidence">EF5 candidate in the drought analysis</td><td data-label="Sources">Lyza et al. 2025</td></tr>
+        <tr><td data-label="Event">Greenfield IA 2024 <span class="tag tag-pre">Media-reported</span></td><td data-label="Rating">EF4, 185 mph; 5 deaths</td><td data-label="Evidence">DOW team computed 309&ndash;318 mph at 30&ndash;50 m AGL — media-reported, peer review pending</td><td data-label="Sources">DOW team, via media reports — provisional</td></tr>
+        <tr><td data-label="Event"><strong>Enderlin ND 2025</strong></td><td data-label="Rating">EF3 &rarr; <strong>EF5 &gt;210 mph</strong> (6 Oct 2025)</td><td data-label="Evidence">Forensic wind-loading/trajectory analysis of a lofted ~72-ton train car — the drought-ender (&sect;11.6)</td><td data-label="Sources">NWS Grand Forks</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed — are official ratings systematically too low?</span>
+    <p><strong>Practical use today:</strong> EF ratings remain the official record; radar informs but does not set them. <strong>Evidence for underestimation:</strong></p>
+    <ul>
+      <li>The PNAS climatology above — 20% of sampled tornadoes EF4/EF5-capable vs ~1% rated; ratings 1.2&ndash;1.5 categories below DOW winds.</li>
+      <li>Operational-radar corroboration from a large national sample (Lyza, Flournoy &amp; Alford 2024).</li>
+      <li>RaXPol wind estimates exceeding EF estimates by 10&ndash;30% across most DoDs at El Reno (Marshall et al. 2014).</li>
+      <li>Boundary-layer analyses suggest the strongest winds lie <em>below</em> radar sampling heights — so radar more likely understates than overstates (Kosiba &amp; Wurman 2023).</li>
+    </ul>
+    <p><strong>Evidence against / tension:</strong></p>
+    <ul>
+      <li>Radar samples tens to &gt;100 m AGL, not the 10-m/3-s-gust standard the EF scale estimates; gust-versus-mean distinctions matter (Snyder &amp; Bluestein 2014; Nolan et al. 2017).</li>
+      <li>Damage responds to duration and debris loading, not just peak wind (Edwards et al. 2013); Nolan (2025) formally challenges the underestimate extrapolations.</li>
+    </ul>
+    <p class="mixed-verdict">Safest statement: the EF scale deliberately rates damage; winds consistent with higher categories are routinely measured aloft; whether and how ratings should incorporate them is unresolved.</p>
+  </div>
+</section>
+<!-- 11.6 EF5 drought (P1 + timeline figure) -->
+<section class="topic" id="ef5-drought" aria-labelledby="h-drought">
+  <h3 id="h-drought" class="rv"><span class="sec-no">11.6</span>The EF5 drought — and how it ended</h3>
+  <div class="prose rv">
+    <p><strong>The drought:</strong> after Moore, Oklahoma (20 May 2013), no tornado anywhere in the US was rated EF5 for over twelve years (NWS Storm Data; Lyza, Brooks &amp; Krocak 2025, <em>BAMS</em>, doi:10.1175/BAMS-D-24-0066.1). The analysis: an &ge;11-year EF5 drought had probability <strong>~0.3%</strong> under 2008&ndash;2013-era rating behavior — statistically implausible by chance. The paper argues rating-practice changes plausibly caused it: the EF5 lower bound effectively rose from <strong>190 mph (the F-correlated value) to 201 mph</strong>, and single-family-home DIs — the dominant rural indicator — are now rarely assigned top DoDs with EXP &gt;200 mph. The authors tabulate <strong>~20 post-2013 EF4 tornadoes rated 190&ndash;200 mph as EF5 candidates</strong> (Tuscaloosa&ndash;Birmingham, Ringgold/Apison, Chickasha&ndash;Blanchard, Goldsby and Cullman&ndash;Arab and Pisgah&ndash;Higdon from 2011; Shawnee 2013; Washington IL 2013; Mayflower&ndash;Vilonia 2014; Pilger 2014; Rochelle&ndash;Fairdale 2015; Bassfield&ndash;Soso 2020; Western KY 2021; Rolling Fork 2023, among others). <strong>The evidence is mixed</strong> on the cause: improved construction raising damage thresholds and survey conservatism circulate as complementary explanations — but the drought itself was inconsistent with chance given earlier rates.</p>
+    <p><strong>THE DROUGHT IS OVER.</strong> On <strong>6 October 2025</strong>, NWS Grand Forks upgraded the <strong>20 June 2025 Enderlin, North Dakota</strong> tornado from EF3 to <strong>EF5 (&gt;210 mph)</strong> — the first EF5 rating since Moore 2013, ending the 2013–2025 EF5 drought. The upgrade followed forensic analysis including <strong>wind-loading/trajectory analysis of a derailed, lofted ~72-ton train car</strong> (methodology after Miller et al. 2024, <em>MWR</em> 152, 1859&ndash;1881) with the Northern Tornadoes Project and wind-engineering consultants. The numbers: <strong>3 deaths; a 12.1-mile path; ~1.05-mile width</strong>; the &gt;210 mph estimate <strong>ties the highest EF-scale wind estimate on record</strong> (2011 El Reno OK EF5, 210 mph). Numbers per NWS Grand Forks; preliminary figures remain provisional pending the formal Storm Data entry.</p>
+  </div>
+  <!-- static timeline figure -->
+  <figure class="diagram rv" id="ef5-timeline">
+    <div class="stage">
+      <svg viewBox="0 0 960 210" role="img" aria-label="Timeline from the Moore 2013 EF5 through twelve years of EF4 190-to-200-mph candidate events, to the Enderlin tornado of 20 June 2025 and its upgrade to EF5 on 6 October 2025.">
+        <rect width="960" height="210" fill="#0A101D"/>
+        <line x1="70" y1="120" x2="910" y2="120" stroke="#33455F" stroke-width="2"/>
+        <g font-size="11" fill="#9AAAC2">
+          <circle cx="90" cy="120" r="7" fill="#B91C1C"/>
+          <text x="90" y="100" text-anchor="middle" fill="#E8EEF6">Moore OK</text>
+          <text x="90" y="146" text-anchor="middle">20 May 2013 · EF5</text>
+          <text x="90" y="160" text-anchor="middle">the last one&hellip;</text>
+          <g stroke="#F59E0B" stroke-width="2">
+            <line x1="240" y1="112" x2="240" y2="128"/><line x1="320" y1="112" x2="320" y2="128"/>
+            <line x1="400" y1="112" x2="400" y2="128"/><line x1="480" y1="112" x2="480" y2="128"/>
+            <line x1="560" y1="112" x2="560" y2="128"/>
+          </g>
+          <text x="400" y="100" text-anchor="middle" fill="#F59E0B">12 years · ~20 EF4s rated 190&ndash;200 mph</text>
+          <text x="400" y="146" text-anchor="middle">the &ldquo;EF5 candidates&rdquo; (Lyza et al. 2025)</text>
+          <circle cx="740" cy="120" r="8" fill="#F87171"/>
+          <text x="740" y="100" text-anchor="middle" fill="#E8EEF6">Enderlin ND</text>
+          <text x="740" y="146" text-anchor="middle">20 Jun 2025 · tornado</text>
+          <circle cx="880" cy="120" r="9" fill="#2DD4BF"/>
+          <text x="880" y="100" text-anchor="middle" fill="#2DD4BF">upgraded EF5</text>
+          <text x="880" y="146" text-anchor="middle">6 Oct 2025 · &gt;210 mph</text>
+          <text x="880" y="160" text-anchor="middle">drought over</text>
+        </g>
+      </svg>
+    </div>
+    <div class="diag-footer">
+      <span class="caption">The 2013&ndash;2025 EF5 drought — ended by Enderlin. Sources: NWS Storm Data; Lyza et al. (2025, BAMS); NWS Grand Forks.</span>
+      <span class="fig-no">Fig. 24</span>
+    </div>
+  </figure>
+  <p class="prose rv">The §15.3 Ringgold &ldquo;EF5 candidate&rdquo; flag is one of the ~20 on that list; the forensic methods that ended the drought connect straight back to the rural-underrating problem of <a href="#rating-limits">&sect;11.4</a> and the radar-versus-rating debate of <a href="#radar-vs-rating">&sect;11.5</a>.</p>
+  <!-- Quiz Q28 -->
+  <div class="quiz rv" data-quiz="q28">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Between Moore 2013 and Enderlin 2025, no US tornado was rated EF5. Best-supported interpretation?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Climate change ended violent tornadoes<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>DOW radar data became unavailable, so high ratings were impossible<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The EF5 category was quietly abolished in 2007<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>A statistical anomaly (~0.3% likely by chance) plausibly driven by rating-practice changes — with construction/conservatism as complements; it ended with Enderlin&rsquo;s forensic upgrade<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Lyza, Brooks &amp; Krocak (2025, <em>BAMS</em>): an &ge;11-year drought had ~0.3% probability under 2008&ndash;13 rating behavior; the EF5 lower bound effectively rose 190 &rarr; 201 mph and top DoDs are now rarely assigned — with ~20 EF4s (190&ndash;200 mph) tabulated as candidates. Construction improvement and survey conservatism are live complementary explanations. The drought ended 6 Oct 2025, when NWS Grand Forks upgraded Enderlin (20 Jun 2025) to EF5 &gt;210 mph on forensic wind-loading evidence (&sect;11.6).</p>
+      <p><a href="#ef5-drought">Revisit &sect;11.6 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#ef-method">11.1 How the EF scale actually works</a></li>
+    <li><a href="#ef-explorer">11.2 The EF scale, damage first</a></li>
+    <li><a href="#scales-history">11.3 Before the EF scale — and beyond the US</a></li>
+    <li><a href="#rating-limits">11.4 What ratings can’t see</a></li>
+    <li><a href="#radar-vs-rating">11.5 Radar vs damage: the great discrepancy</a></li>
+    <li><a href="#ef5-drought">11.6 The EF5 drought — and how it ended</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>The EF scale rates damage, not wind: 28 damage indicators, degree-of-damage ladders, engineering-estimated wind speeds.</li>
+  <li>A violent tornado over open country defaults low — no damage indicator contact, no high rating.</li>
+  <li>DOW measurements across 120 tornadoes found 20% EF4/EF5-capable, versus ~1% in damage-based climatologies.</li>
+  <li>El Reno 2013 went EF5 then EF3 — the scale must rest on damage, however strong the radar winds.</li>
+  <li>After Moore 2013, no US tornado was rated EF5 for over twelve years — a statistically significant drought.</li>
+  <li>The drought ended 6 October 2025, when NWS Grand Forks upgraded Enderlin, North Dakota to EF5.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q27 — C. The Damage Indicator’s Degree-of-Damage ladder — matched to an EXP wind with LB/UB bounds; the wind range… &middot; q28 — D. A statistical anomaly (~0.3% likely by chance) plausibly driven by rating-practice changes — with…</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch10.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;10 &middot; Every Kind of Tornado</span></a><a class="next" href="ch12.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;12 &middot; Where and When</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch active" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

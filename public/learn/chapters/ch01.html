@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Meet the mesocyclone — the deep, persistent rotating updraft that defines a supercell — and learn to find it on radar.">
+<meta property="og:title" content="Chapter 1: The Spinning Heart — Inside a Tornado">
+<meta property="og:description" content="Meet the mesocyclone — the deep, persistent rotating updraft that defines a supercell — and learn to find it on radar.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 1: The Spinning Heart — Inside a Tornado">
+<meta name="twitter:description" content="Meet the mesocyclone — the deep, persistent rotating updraft that defines a supercell — and learn to find it on radar.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 1: The Spinning Heart — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 1/15">Ch 1 · The Spinning Heart</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;1 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch active" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track1">Track I &mdash; The Storm</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;1</span></nav><div class="chapter-band has-img" id="ch1" style="--band-img:url(../assets/img/tuscaloosa-tds-z.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">01</span>
+    <span class="kicker">Chapter&nbsp;1 / 15 <span class="read-time">&middot; ~26 min read</span></span>
+    <h2>The Spinning Heart</h2>
+    <p class="intro">Every supercell is built around one defining feature: a deep, persistent, rotating updraft called the mesocyclone. First, let&rsquo;s learn what it is, where it hides inside the storm, and how radar sees it.</p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>A supercell is a thunderstorm built around a rotating updraft, and that rotation &mdash; the mesocyclone (a spinning column of rising air a few kilometers wide) &mdash; is what sets it apart and lets it live for hours. The tornado, if one forms, is a much smaller vortex nested inside it. You can find the mesocyclone on radar, and sometimes by eye as a lowered, rotating cloud base.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-30">TVS</a>, <a href="../glossary.html#gterm-36">spectrum width</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#what-is">1.1 What it is</a><a href="#location">1.2 Where it sits</a><a href="#radar">1.3 Radar</a><a href="#visual-cues">1.4 Visual cues</a>
+    </div></nav>
+<!-- 1.1 What a mesocyclone is (P2: prose + accordion) -->
+<section class="topic" id="what-is" aria-labelledby="h-what-is">
+  <h3 id="h-what-is" class="rv"><span class="sec-no">1.1</span>What a mesocyclone is (and is not)</h3>
+  <div class="prose rv">
+    <p>A <strong>mesocyclone</strong> is a persistent, deep region of rotation <em>within the updraft</em> of a thunderstorm, typically <strong>~2&ndash;10 km across</strong> — and it is the defining feature of a <strong>supercell</strong>. (&ldquo;Meso&rdquo; refers to atmospheric scale classes: meso-&gamma; covers ~2&ndash;20 km, storm scale, where mesocyclones sit. A &ldquo;mesoscale convective system&rdquo; or MCS also uses &ldquo;meso&rdquo; but is a much larger, 200&ndash;2000 km cluster of storms — an entirely different thing.)</p>
+    <p>The mesocyclone exists because environmental <strong>vertical wind shear generates horizontal spin</strong>, and the storm&rsquo;s updraft <strong>tilts that spin upright and stretches it</strong>, concentrating the rotation (Chapter 6 unpacks both steps). Because the rotation lives inside a persistent, buoyant updraft, it is continuously fed and maintained — which is why supercells can last for hours while ordinary storms die in ~30&ndash;45 minutes. The rotating updraft even generates its own low pressure, dynamically pulling more air upward: a self-sustaining engine. Structurally, the mesocyclone is a <em>tilted, stretched vortex tube</em> (<a href="ch06.html#shear">&sect;6.2</a>), and its depth metric is the 0&ndash;3 km layer of storm-relative helicity (<a href="ch06.html#helicity">&sect;6.3</a>).</p>
+    <p>Picture a figure skater&rsquo;s whole body spinning — that&rsquo;s the mesocyclone (~5 km). A lowered, rotating cloud base — the <strong>wall cloud</strong> (~1&ndash;2 km) — marks where it is. If a <strong>tornado</strong> forms (~100 m&ndash;1 km), it is only the skater&rsquo;s fingertip: a far smaller, far more intense vortex that must be in contact with the ground, usually embedded inside the broader mesocyclone.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-t1a" id="accb-t1a">
+        <span class="acc-tag">Myth 1</span>&ldquo;A mesocyclone is a tornado&rdquo;
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-t1a" role="region" aria-labelledby="accb-t1a" hidden>
+        <p>No. A mesocyclone is defined by rotation <em>in the updraft</em> — not by a tornado, hail, or damage. Most mesocyclones never produce a tornado. The discriminators are size (kilometers versus tens-to-hundreds of meters) and ground contact: a tornado is a ground-contacting vortex, usually nested inside the much broader mesocyclone. Tornadoes can also occur without a classic mesocyclone (non-supercell &ldquo;landspout&rdquo; tornadoes).</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-t1b" id="accb-t1b">
+        <span class="acc-tag">Myth 2</span>&ldquo;Mesocyclones always spin counterclockwise&rdquo;
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-t1b" role="region" aria-labelledby="accb-t1b" hidden>
+        <p>They are <em>usually</em> cyclonic (counterclockwise in the Northern Hemisphere), but <strong>anticyclonic mesocyclones are real</strong> — the left-moving member of a storm split spins clockwise. In the Southern Hemisphere the whole picture mirrors: favored supercells are left-movers with anticyclonic mesocyclones. Anticyclonic rotation is never &ldquo;wrong&rdquo; — just less common in the NH.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-t1c" id="accb-t1c">
+        <span class="acc-tag">Myth 3</span>&ldquo;You can see the mesocyclone itself&rdquo;
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-t1c" role="region" aria-labelledby="accb-t1c" hidden>
+        <p>The mesocyclone is a pattern of moving air, not a cloud object. The <strong>wall cloud</strong> — a lowered, often rotating base beneath the updraft — is the <em>visual marker</em> of where the mesocyclone is, not the mesocyclone itself. On radar, the classic research definition (Doswell &amp; Burgess 1993) uses vorticity of ~10<sup>&minus;2</sup> s<sup>&minus;1</sup>; operational thresholds differ and are guidelines, not hard cutoffs (&sect;1.3).</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-t1d" id="accb-t1d">
+        <span class="acc-tag">Go deeper — advanced track</span>Supercell subtypes: CL / HP / LP
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-t1d" role="region" aria-labelledby="accb-t1d" hidden>
+        <p>Supercells differ in <strong>precipitation distribution</strong>. <strong>Classic (CL)</strong>: rain displaced downstream of the updraft. <strong>HP (high-precipitation)</strong>: rain wraps around the updraft and the tornado — the &ldquo;Bear&rsquo;s Cage&rdquo; visibility trap of &sect;2.2. <strong>LP (low-precipitation)</strong>: so little rain the rotating wall cloud stands exposed (the mechanism is precipitation loading vs mid-level storm-relative wind, &sect;2.1; the sounding signatures are in &sect;4.7). Much of the CL/HP/LP difference is a rear-flank downdraft (RFD)-thermodynamics spectrum (&sect;5.3, &sect;5.4). And context: supercells are a <em>small fraction</em> of all thunderstorms but produce the <strong>vast majority of significant (EF2+) tornadoes</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>Common misconception</span>
+    <p>&ldquo;Mesocyclone&rdquo; and &ldquo;tornado&rdquo; are not synonyms, and neither is &ldquo;wall cloud.&rdquo; The mesocyclone is the kilometer-scale rotating updraft; the wall cloud is the cloud feature that betrays it; the tornado — if one forms at all — is the small, ground-contacting vortex inside. Concentric scales: mesocyclone (~5 km) &rarr; wall cloud (~1&ndash;2 km) &rarr; tornado (~100 m&ndash;1 km).</p>
+  </div>
+  <!-- Quiz Q1 (content brief Q1, topic 1) -->
+  <div class="quiz rv" data-quiz="q1">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Radar shows a rotating updraft 6 km across that has persisted for 30 minutes. No damage has been reported. Is this a mesocyclone, a tornado, or both?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>A mesocyclone only<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A tornado only — 30 minutes of rotation means it must be on the ground<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Both — every persistent mesocyclone contains a tornado<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Mesocyclone only. Rotation ~2&ndash;10 km across, deep, and persistent meets the mesocyclone criteria — full stop. A tornado additionally requires a much smaller vortex <em>in contact with the ground</em>, and most mesocyclones never produce one. Size (km vs tens-to-hundreds of meters) and ground contact are the discriminators.</p>
+      <p><a href="#what-is">Revisit &sect;1.1 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 1.2 Location (P1 + radar context inset) -->
+<section class="topic" id="location" aria-labelledby="h-location">
+  <h3 id="h-location" class="rv"><span class="sec-no">1.2</span>Where the mesocyclone sits in the storm</h3>
+  <div class="prose rv">
+    <p>In a classic Northern Hemisphere <strong>right-moving</strong> supercell, the mesocyclone lives in the updraft on the storm&rsquo;s <strong>rear (trailing) flank — typically the southwest or west side</strong> of the precipitation shield. The heavy rain and hail of the <strong>forward flank</strong> lie ahead (north/northeast). Why the rear? Because of storm-relative airflow (&sect;2.3): warm inflow approaches the <em>moving</em> storm from its front-right quadrant and is ingested at the trailing edge of the rain area. The updraft effectively backs onto the trailing edge of its own rain shield.</p>
+    <p>On radar reflectivity this geometry produces two signatures. Precipitation wraps cyclonically <em>around</em> the mesocyclone, curling into a <strong>hook echo</strong> — rotation advects raindrops around itself. And directly above the updraft, reflectivity drops locally: the <strong>weak echo region (WER)</strong>, or <strong>bounded weak echo region (BWER)</strong> when enclosed on three sides in a vertical slice. Updraft speeds of 40&ndash;60+ m/s loft droplets and hail embryos faster than they can grow to radar-detectable sizes — an echo &ldquo;hole&rdquo; capped by echo overhang aloft. And with dual-polarization radar — upgraded across the national network in <strong>2011&ndash;2013</strong> — a tornadic debris signature can now co-locate the <em>damaging</em> tornado itself — not just the rotation that might become one (&sect;1.3).</p>
+  </div>
+  <div class="diagram rv" data-radar="context">
+    <header><h4>Plan view: where everything sits</h4>
+    <p class="instr">A simplified radar view of a classic right-moving supercell (mesocyclone marked at the hook tip).</p></header>
+    <div class="stage radar-stage"></div>
+    <details class="diagram-fallback"><summary>Describe this diagram</summary>
+      <p>A simplified plan-view radar scope with range rings: a classic right-moving supercell&rsquo;s reflectivity core (green through yellow and red to magenta at the center) with a hook echo curling from its trailing side, and the mesocyclone marked at the hook tip.</p>
+    </details>
+    <div class="diag-footer">
+      <a class="btn-reset" style="text-decoration:none" href="#radar">Explore interactively &darr;</a>
+      <span class="fig-no">Fig. 1</span>
+    </div>
+  </div>
+  <div class="callout why rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Why it matters</span>
+    <p>The tornado, if present, is usually at the <strong>tip of the hook / within the mesocyclone</strong> — not in the heaviest rain — and rain can wrap in and <strong>obscure</strong> it (&ldquo;rain-wrapped&rdquo;). Hooks are warning signals, not safe-zone maps. Two cautions: &ldquo;rear flank&rdquo; is defined <strong>relative to storm motion</strong>, not the compass (&sect;5.1); and not every supercell shows a textbook hook or BWER — low-precipitation (LP) supercells have weak reflectivity and high-precipitation (HP) supercells bury the mesocyclone in rain. Absence of a hook &ne; absence of a mesocyclone.</p>
+  </div>
+</section>
+<!-- 1.3 Radar identification (P3: flagship interactive ii) -->
+<section class="topic" id="radar" aria-labelledby="h-radar">
+  <h3 id="h-radar" class="rv"><span class="sec-no">1.3</span>Identifying a mesocyclone on radar</h3>
+  <div class="prose rv">
+    <p>Doppler radar cannot see spin directly — it measures motion <strong>toward or away from the radar only</strong> (radial velocity). Viewed from the side, a rotating cylinder presents one half moving toward the radar and one half moving away, like a merry-go-round seen edge-on. A mesocyclone therefore appears in velocity data as a <strong>couplet</strong>: maximum inbound (green) pixels adjacent to maximum outbound (red) pixels across a few kilometers. When the strongest bins are pixel-adjacent (<strong>gate-to-gate shear</strong>), the circulation is tight and tornado-scale.</p>
+    <p>Operational guidelines (NWS heritage — training heuristics, not physics constants): rotation spanning <strong>depth &ge; ~3 km</strong>, persisting <strong>&ge; ~2 volume scans (~10 min)</strong>, diameter <strong>≲ ~8 km</strong>, with <strong>rotational velocity</strong> V<sub>r</sub> = (|V<sub>in</sub>|+|V<sub>out</sub>|)/2 <strong>≳ ~25 kt</strong>, in weak/moderate/strong tiers of roughly 25/35/45 kt at close range — with <em>decreasing allowable thresholds at longer range</em>, because the radar beam broadens and rises with distance. A &ldquo;weak&rdquo; couplet at 150 km may be a strong mesocyclone. On the reflectivity side, the supporting clue is the <strong>hook echo</strong> (&sect;1.2).</p>
+    <p>Two refinements matter. <strong>Base velocity</strong> includes the storm&rsquo;s own translation, which adds to one side of the couplet and subtracts from the other, skewing it; <strong>storm-relative velocity (SRV)</strong> subtracts storm motion and centers the couplet — SRV is the correct product for rotation hunting. And when a tornado lofts debris, the dual-polarization correlation coefficient (&rho;<sub>hv</sub>) drops to ~0.5&ndash;0.8 (raindrops are quasi-uniform, &rho;<sub>hv</sub> &asymp; 0.97&ndash;1.0; debris is a chaotic mix) — a <strong>tornadic debris signature (TDS)</strong> when co-located with high reflectivity and the velocity couplet. Caveats: a TDS confirms a <em>damaging tornado</em>, not rotation in general; weak tornadoes over open fields may show none.</p>
+    <p>Forecasters read the whole column, not one tilt: modern scanning strategies (VCP 12: 14 tilts in ~4.1 min; VCP 212 with SAILS/MESO-SAILS extra low-level cuts) show the couplet in 3D and time. A <strong>&ldquo;descending mesocyclone&rdquo;</strong> — the couplet appearing at progressively lower tilts on successive scans — is one of the most reliable tornadogenesis precursors; a vertically <em>tilted</em> couplet marks a healthy sheared storm; a vertically <em>stacked</em> couplet marks the most intense tornadic phase. Two famous measurements: a Doppler-on-Wheels measured <strong>~322 mph (~144 m/s) at ~37 m above the ground</strong> in Bridge Creek&ndash;Moore 1999 — the highest wind ever measured at Earth&rsquo;s surface, reanalyzed in 2021; the long-cited 301 &plusmn; 20 mph figure was the 2007 analysis of the same data (Wurman et al. 2007, 2021); and the Tuscaloosa&ndash;Birmingham 2011 TDS was detectable from over 100 miles away, with debris lofted past 16,000 ft — the case that catalyzed operational TDS adoption.</p>
+  </div>
+  <div class="diagram rv" data-radar="full">
+    <header><h4>Radar scope: build the annotation yourself</h4>
+    <p class="instr">Toggle the overlays (or use the checklist below the scope) to reveal each signature a warning forecaster looks for. The intensity slider below the scope drives the TDS explorer.</p></header>
+    <div class="stage radar-stage"></div>
+    <div class="controls radar-controls" role="group" aria-label="Radar overlays"></div>
+    <div class="readout radar-readout" aria-live="polite">Reflectivity only. This is the raw precipitation field — where the rain and hail are. Now turn on an overlay to learn what a forecaster looks for next.</div>
+    <div class="controls radar-checklist" role="group" aria-label="What to look for"></div>
+    <div class="tabs tilt-tabs" role="tablist" aria-label="Radar elevation tilt" hidden>
+      <button role="tab" data-tilt="0" aria-selected="true">0.5&deg;</button>
+      <button role="tab" data-tilt="1" aria-selected="false" tabindex="-1">1.3&deg;</button>
+      <button role="tab" data-tilt="2" aria-selected="false" tabindex="-1">2.4&deg;</button>
+    </div>
+    <div class="card tds-card" hidden>
+      <h4 style="margin-top:0">TDS — all four must be co-located</h4>
+      <ul class="tds-list" style="list-style:none;padding:0;margin:0 0 var(--s3)">
+        <li data-crit="dv"><span class="tds-check">&#10003;</span> &Delta;V &gt; ~50 kt at the hook tip</li>
+        <li data-crit="cc"><span class="tds-check">&#10003;</span> &rho;<sub>hv</sub> &lt; ~0.80 — ragged, low (pure rain &asymp; 0.99)</li>
+        <li data-crit="zdr"><span class="tds-check">&#10003;</span> Z<sub>DR</sub> &asymp; 0 dB (tumbling debris; hail also &asymp; 0 — combine with &rho;<sub>hv</sub>)</li>
+        <li data-crit="z"><span class="tds-check">&#10003;</span> Z &ge; ~45 dBZ in the same gate (significant debris balls 50+; weak tornadoes can read lower)</li>
+      </ul>
+      <button class="pill" data-debris role="switch" aria-checked="true"><span class="dot"></span>Debris present</button>
+      <p class="small" style="margin:var(--s2) 0 0">Toggle debris off and criteria 2&ndash;4 uncheck — the velocity couplet alone is <em>not</em> a confirmed tornado. On small screens the dual-pol panel is replaced by this checklist.</p>
+    </div>
+    <div class="diag-footer">
+      <button class="btn-reset" data-reset>Reset</button>
+      <span class="fig-no">Fig. 2</span>
+    </div>
+    <details><summary>Describe this diagram</summary>
+      <p>A dark radar scope with faint range rings at 50, 100, and 150 km. A storm cell with ragged, gate-speckled edges painted in the weather-radar color ramp (green through yellow, red, magenta) sits northeast of center, with a narrow hook of reflectivity curling from its southwest quadrant. A circular reflectivity &ldquo;hole&rdquo; (the bounded weak echo region) sits at the hook&rsquo;s inflow notch, inside the curl. Overlays can outline the hook in dashed amber, circle and label the BWER in teal, place a pulsing mesocyclone marker at the hook tip with a red/green velocity-couplet inset, and draw the storm-motion arrow toward the northeast.</p>
+    </details>
+  </div>
+  <!-- #16 real vs schematic: the intended third panel (KBMX correlation-coefficient / rho-hv TDS) was
+       deliberately skipped — no public-domain dual-pol image of the 27 Apr 2011 Tuscaloosa storm exists:
+       KBMX (and all surrounding WSR-88Ds) had not yet received the dual-pol upgrade in April 2011
+       (see assets/img/CREDITS.json, tuscaloosa-tds-cc.jpg entry). -->
+  <figure class="diagram photo-panel fig-wide rv">
+    <header><h4>Real vs schematic: Tuscaloosa&ndash;Birmingham, 27 April 2011</h4>
+    <p class="instr">The scope above is a teaching schematic; these are the real KBMX images from the storm that catalyzed operational TDS adoption.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/tuscaloosa-tds-z.jpg" alt="KBMX 0.5-degree base reflectivity at 2238 UTC 27 April 2011: a tight hook echo curling from the storm's trailing flank with a high-reflectivity debris ball embedded at the hook tip as the Tuscaloosa-Birmingham EF4 tornado crossed the Tuscaloosa-Jefferson county line." width="755" height="583" loading="lazy">
+        <figcaption>KBMX 0.5&deg; reflectivity, 2238 UTC 27 Apr 2011 — the tight <strong>hook echo contains a debris ball</strong> (high-dBZ tornadic debris signature) co-located with the circulation. Image: NOAA/NWS Birmingham.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/tuscaloosa-tds-srm.jpg" alt="KBMX 0.5-degree storm-relative velocity at 2238 UTC 27 April 2011: an intense red-green gate-to-gate velocity couplet marking the Tuscaloosa-Birmingham EF4 tornado's circulation, co-located with the debris ball seen in reflectivity." width="756" height="567" loading="lazy">
+        <figcaption>Matching storm-relative velocity at the same scan — the intense gate-to-gate <strong>velocity couplet</strong> of the EF4 tornado, co-located with the debris ball. Image: NOAA/NWS Birmingham.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>Two side-by-side NWS radar panels from KBMX (Birmingham, Alabama) at 2238 UTC 27 April 2011, during the Tuscaloosa&ndash;Birmingham EF4 tornado. The left panel is 0.5&deg; base reflectivity: a classic supercell with a tight hook echo curling from its trailing flank and a high-reflectivity debris ball embedded at the hook tip. The right panel is storm-relative velocity from the same scan: an intense red-green gate-to-gate couplet marking the tornado&rsquo;s circulation, co-located with the debris ball.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Honesty note: KBMX was <strong>not yet dual-polarized in April 2011</strong>, so this is the pre-dual-pol debris ball + velocity couplet — the &rho;<sub>hv</sub> signature taught on this page did not exist for this storm. Source: NOAA/NWS Birmingham (public domain).</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+  <div class="prose rv">
+    <p><strong>How often does a tornado actually show a TDS?</strong> Less often than the highlight reels suggest: in a 17-month national sample (2012&ndash;13), only ~<strong>16% of all tornadoes</strong> produced one (<a href="../sources.html#src-vandenbroeke-jauernic-2014">Van Den Broeke &amp; Jauernic 2014</a>) <span class="tag tag-res">Peer-reviewed</span> — but the fraction climbs steeply with intensity: <strong>EF2 ~57%, EF3 ~83%, EF4/EF5 100%</strong> in that national sample (EF0 ~8%, EF1 ~24%), and all four EF2+ tornadoes in a small 2012&ndash;15 Northeast sample had one (<a href="../sources.html#src-vandenbroeke-jauernic-2014">Hanrahan 2016</a> — conference analysis, n=4) <span class="tag tag-pre">Conference analysis</span>. Detection is range-limited: TDS are rarely observed beyond ~<strong>120 km</strong>; ~EF1 tornadoes are detectable to ~<strong>74 km</strong>, EF3/EF4 to ~<strong>111 km</strong> (Schultz et al. 2012a). And lofted-debris height scales with rating — debris has been documented to ~<strong>12.5 km</strong> (<a href="../sources.html#src-vandenbroeke-jauernic-2014">Van Den Broeke &amp; Jauernic 2014</a>) <span class="tag tag-res">Peer-reviewed</span> — so TDS height plus azimuthal shear makes a crude peak-wind proxy (large-sample linear model, r&sup2; = 0.71; <a href="../sources.html#src-vandenbroeke-jauernic-2014">Emmerson et al. 2019</a>) <span class="tag-pre">Preprint</span>. Try the intensity slider on the scope above.</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 1 — TDS reliability by tornado intensity (sampled populations, not guarantees — ~)</caption>
+      <thead><tr><th scope="col">EF rating</th><th scope="col">TDS probability (qualitative ~)</th><th scope="col">Typical detection range</th><th scope="col">Debris-top behavior</th></tr></thead>
+      <tbody>
+        <tr><td data-label="EF rating">EF0&ndash;EF1</td><td data-label="TDS probability">Low — often none (weak, debris-poor)</td><td data-label="Range">to ~74 km</td><td data-label="Debris top">Shallow; near beam height only</td></tr>
+        <tr><td data-label="EF rating">EF2&ndash;EF3</td><td data-label="TDS probability">High — EF2 ~57%, EF3 ~83% (national sample)</td><td data-label="Range">to ~111 km</td><td data-label="Debris top">Several km; scales with rating</td></tr>
+        <tr><td data-label="EF rating">EF4&ndash;EF5</td><td data-label="TDS probability">Very high; debris ball common</td><td data-label="Range">cap ~120 km</td><td data-label="Debris top">To ~12.5 km documented</td></tr>
+        <tr><td data-label="EF rating">All tornadoes</td><td data-label="TDS probability">~16% (17-month national sample, 2012&ndash;13)</td><td data-label="Range">range/beam-height limited</td><td data-label="Debris top">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>Common misconception</span>
+    <p><strong>&ldquo;A TDS appears the instant the tornado forms.&rdquo;</strong> It appears <em>minutes after</em> genesis — debris must first be lofted to beam height — so it gives zero or negative warning lead time. It can also <em>persist after</em> the tornado dies (suspended debris); debris-poor terrain (forest, open field) may yield none; <strong>giant hail</strong> depresses &rho;<sub>hv</sub> into TDS-like ranges (false positives); and the TDS footprint exceeds the damage swath, with 1&ndash;4 km center offsets. A TDS confirms a damaging tornado — nothing more.</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 2 — Rotational-velocity ladder at the lowest 0.5&deg; tilt (operational guidelines, not physics)</caption>
+      <thead><tr><th scope="col">Gate-to-gate &Delta;V = |V<sub>in</sub>|+|V<sub>out</sub>|</th><th scope="col">V<sub>rot</sub> = &Delta;V/2</th><th scope="col">Reading</th></tr></thead>
+      <tbody>
+        <tr><td data-label="&Delta;V">&gt; <span class="u" data-kt="50">~50 kt</span></td><td data-label="V_rot">&gt; <span class="u" data-kt="25">~25 kt</span></td><td data-label="Reading">Mesocyclone — the NWS warning-decision threshold</td></tr>
+        <tr><td data-label="&Delta;V">&gt; <span class="u" data-kt="80">~80 kt</span></td><td data-label="V_rot">&gt; <span class="u" data-kt="40">~40 kt</span></td><td data-label="Reading">Strong mesocyclone — tornado likely</td></tr>
+        <tr><td data-label="&Delta;V">&gt; <span class="u" data-kt="100">~100 kt</span></td><td data-label="V_rot">&gt; <span class="u" data-kt="50">~50 kt</span></td><td data-label="Reading">Tornado in progress or imminent</td></tr>
+        <tr><td data-label="&Delta;V">&gt; <span class="u" data-kt="150">~150 kt</span></td><td data-label="V_rot">&gt; <span class="u" data-kt="75">~75 kt</span></td><td data-label="Reading">Violent — EF3&ndash;EF5 possible</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin:var(--s2) 0 0">Compare the &ldquo;~25/35/45 kt&rdquo; weak/moderate/strong tiers in the prose above: operational guidelines vary by source and by range — <em>the shape of the ladder matters more than the rungs</em>. Dual-pol confirmation needs <strong>all four co-located</strong>: &Delta;V &gt; ~50 kt &middot; &rho;<sub>hv</sub> &lt; ~0.80 (pure rain &asymp; 0.99; debris as low as 0.40&ndash;0.60) &middot; Z<sub>DR</sub> &asymp; 0 dB (oblate raindrops run 1&ndash;4 dB; tumbling debris — and tumbling hail — near 0, so combine with &rho;<sub>hv</sub>) &middot; Z &ge; ~45 dBZ. A TDS confirms touchdown within about one scan (~4&ndash;6 min).</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-r1" id="accb-r1">
+        <span class="acc-tag">Go deeper — advanced track</span>Beam geometry: why range changes everything
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-r1" role="region" aria-labelledby="accb-r1" hidden>
+        <p>Beam height grows with range: h = r sin&theta; + r&sup2;/(2kR<sub>e</sub>), with k &asymp; 4/3 for standard refraction. At 0.5&deg; that is ~1,500 ft at 50 km, ~5,500 ft at 100 km, ~12,000 ft at 150 km — far away, the radar simply cannot see the lowest kilometer where tornadoes live. The beam also broadens: a 0.5&deg; beam spans ~500 m at 30 km but ~3.4 km at 200 km, so a 150-kt tornado can smear into a 50-kt-looking couplet. Directly overhead sits the <strong>cone of silence</strong> (max elevation 19.5&deg;).</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-r2" id="accb-r2">
+        <span class="acc-tag">Go deeper — advanced track</span>Whose TDS criteria? There is no single threshold
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-r2" role="region" aria-labelledby="accb-r2" hidden>
+        <p>The checklist card on the scope above uses one common composite rule — not the only one. The original research criteria (Ryzhkov et al. 2005) required a hook echo, &rho;<sub>hv</sub> &lt; 0.8, a vortex signature, Z<sub>DR</sub> &lt; 0.5 dB, and Z &gt; 45 dBZ. Operational guidance is looser where the signal-to-noise ratio is good: &rho;<sub>hv</sub> up to ~0.95 with a strong couplet and a reflectivity floor in the low 20s dBZ (WDTB 2011); Schultz et al. (2012a) used Z &gt; 30 dBZ and &rho;<sub>hv</sub> &lt; 0.7; sensitivity studies span &rho;<sub>hv</sub> 0.80&ndash;0.95 (Bodine et al. 2013; Skow &amp; Cogil 2017). <strong>&rho;<sub>hv</sub> is the most robust single discriminator</strong> — resistant to calibration error, attenuation, and partial beam blockage — but no universal threshold set exists; every implementation is a local compromise between false alarms and misses.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-r3" id="accb-r3">
+        <span class="acc-tag">Go deeper — advanced track</span>ZDR arc, KDP foot, and the separation vector
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-r3" role="region" aria-labelledby="accb-r3" hidden>
+        <p>Dual-pol reveals storm-scale structure that reflectivity cannot. The <strong>Z<sub>DR</sub> arc</strong> is a shallow (&lt; ~2 km) arc of high Z<sub>DR</sub> (&gt; ~3 dB) on the inflow edge of the forward flank, built by size sorting — the storm-relative wind winnows small drops out and strands the biggest ones along the edge. Arc strength correlates with <strong>low-level SRH</strong> (Kumjian &amp; Ryzhkov 2008, 2009; Van Den Broeke 2016): a polarimetric window on &sect;6.3&rsquo;s ingredient. The <strong>K<sub>DP</sub> foot</strong> is the high-K<sub>DP</sub> region deeper in the core — heavy rain plus melting small hail (Romine et al. 2008). And the <strong>K<sub>DP</sub>&rarr;Z<sub>DR</sub> separation vector</strong> scales with low-level storm-relative wind strength and direction (Crowe et al. 2012; idealized modeling: Loeffler &amp; Kumjian 2020; automation: Wilson &amp; Van Den Broeke 2021). Toggle the polarimetry layer on the scope above, then connect it to &sect;6.3 and &sect;6.4.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-r4" id="accb-r4">
+        <span class="acc-tag">Go deeper — advanced track</span>How the radar beam misses tornadoes
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-r4" role="region" aria-labelledby="accb-r4" hidden>
+        <p>The geometry is unforgiving: beam height h &asymp; h<sub>radar</sub> + R&middot;sin&theta; + R&sup2;/(2&middot;k&middot;R<sub>e</sub>) with k &asymp; 4/3, so the 0.5&deg; beam centerline sits <strong>&gt;1.5 km above the radar at 100 km</strong>, and lowering the minimum tilt 0.5&deg;&rarr;0.3&deg; gains only ~0.4 km at 115 km (NSSL/Brown et al., ~). &ldquo;Radar data&hellip; very limited below 2 km AGL over much of the CONUS&rdquo; (Maddox et al. 2002, <em>BAMS</em>). The beam broadens ~300 m per 16 km (~1 km at 60 km, ~1.75 km at 100 km), so sub-beam-scale vortices — most QLCS mesovortices, many landspouts — are smoothed below detection (non-uniform beam filling). Add the <strong>cone of silence</strong> above 19.5&deg; elevation and terrain-blockage voids (TDWR gap-fillers exist; Mahale et al. 2014). Mitigations: super-resolution (0.5&deg; azimuthal increments) extends mesocyclone/TVS detection range ~50%, and the SAILS scan strategies of <a href="ch13.html#nowcast-limits">&sect;13.6</a> buy extra low-level looks. The warning-performance consequence: <a href="ch13.html#warning-numbers">&sect;13.3</a>, the warning report card.</p>
+      </div>
+    </div>
+  </div>
+  <div class="prose rv">
+    <p><strong>Spectrum width (SW)</strong> — the standard deviation of the velocity spectrum — is <em>not</em> a direct turbulence meter: it mixes shear broadening across the beam, debris fall-speed diversity, and low-SNR noise. Near mesovortices and mesocyclones it is a useful supplementary clue (case-study values ~10&ndash;16 m/s; &sect;7.5), but <strong>there is no validated universal tornadic SW threshold</strong> — a 200+-tornado threshold study was withdrawn — so treat any number as local guidance, never a criterion. Modern complements: MRMS azimuthal shear and Rotation Tracks; vendor &ldquo;NROT&rdquo; is a proprietary product, not a validated metric. <span class="tag tag-ops">Ops guideline</span></p>
+    <p><strong>Machine-learning detection — experimental.</strong> TORP (the Tornado Probability algorithm; Sandm&aelig;l et al. 2023) is a random-forest, single-radar tornado-probability product: in testbed evaluation it scored POD (probability of detection) 57% / FAR (false-alarm ratio) 50% at p = 0.5 — far better than the legacy TDA. TorNet (Veillette et al. 2025) is a public MIT-Lincoln-Laboratory benchmark dataset with a CNN baseline, explicitly research-only. <strong>No ML tornado detector is operational in NWS warning decisions today.</strong> <span class="tag-pre">Experimental</span></p>
+  </div>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed</span>
+    <p><strong>Operational use today:</strong> some forecasters eyeball hook-echo Z<sub>DR</sub> for unusually small drops as a tornadic clue — at best one weak hint among many. <strong>Evidence for:</strong></p>
+    <ul>
+      <li>Kumjian &amp; Ryzhkov (2008) and Kumjian (2011) — small-sample polarimetric studies found reduced Z<sub>DR</sub> (smaller drops) in tornadic hook echoes.</li>
+      <li>French et al. (2015) — similar signal, with a plausible mechanism: the low-LCL / high-RH thermodynamics that favor tornadoes (&sect;5.4) also suppress evaporation and alter drop growth.</li>
+    </ul>
+    <p><strong>Evidence against / tension:</strong></p>
+    <ul>
+      <li>Tuftedal et al. (2021) — the largest controlled sample (68 tornadic + 62 nontornadic supercells) found <strong>essentially no separation</strong> in hook-echo drop sizes; Z<sub>DR</sub> fell before <em>both</em> genesis and failure.</li>
+    </ul>
+    <p class="mixed-verdict">Safest statement: RFD buoyancy matters (strong evidence, &sect;5.4), but bulk hook-echo drop-size differences are not a reliable standalone nowcast discriminator; size-sorting <em>geometry</em> (the ZDR arc and separation vector) is the more robust emerging signal.</p>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>TVS: trust, but verify</span>
+    <p>The automated <strong>Tornadic Vortex Signature</strong> algorithm has a high false-alarm rate — especially in QLCS lines (&sect;7.5; the phenomenon: <a href="ch10.html#qlcs-mode">&sect;10.5</a>) — so it is a pointer, never a stand-alone warning basis. The base rate explains why: the tornadic fraction of mesocyclones was revised <strong>~50% &rarr; ~25%</strong> (Trapp, Stumpf &amp; Manross 2005) — <strong>most mesocyclones never produce a tornado</strong>, and that arithmetic is why warning false-alarm rates are structurally high (<a href="ch13.html#false-alarms">&sect;13.4</a>). And every velocity threshold above is range-dependent: a &ldquo;weak&rdquo; couplet at 150 km may be a violent tornado; the same numbers at 30 km may not even be a mesocyclone.</p>
+  </div>
+  <div class="callout why casefile rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Case file — El Reno, Oklahoma, 31 May 2013</span>
+    <p>The widest tornado on record: <strong>2.6 miles</strong>, grown from ~1 mile in under 30 seconds, with a cycloidal loop in its path and rain-hidden sub-vortices orbiting the core. Rated <strong>EF3</strong> on damage — yet mobile RaXPol radar measured ~296 mph winds outside the surveyed path: the rating and the radar told different truths. Eight people died, including researchers Tim and Paul Samaras and Carl Young. <strong>Lesson:</strong> radar thresholds and EF ratings both have blind spots (&sect;8.4). The full multiple-vortex story is <a href="ch09.html#subvortices">&sect;9.3</a>; the EF5&rarr;EF3 rating timeline is <a href="ch11.html#radar-vs-rating">&sect;11.5</a>; the wind-field-versus-funnel measurements are <a href="ch09.html#seeing-tornado">&sect;9.5</a>. All the case files reunite in <a href="ch15.html#cordova-lessons">&sect;15.6</a>.</p>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>Common misconception</span>
+    <p>The couplet&rsquo;s orientation depends on the radar&rsquo;s viewing angle — the <em>same</em> mesocyclone flips its inbound/outbound sides depending on which side of the radar it sits. Also, azimuthal shear along a gust front can mimic a couplet; confirm with depth, persistence, and vertical continuity. And remember: the operational numbers above are guidelines that change with range, not hard cutoffs.</p>
+  </div>
+  <!-- Quiz Q2 (content brief Q3, topic 3) -->
+  <div class="quiz rv" data-quiz="q2">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Why do forecasters inspect rotation with storm-relative velocity (SRV) rather than base velocity?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>SRV has better spatial resolution than base velocity<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Base velocity contains the storm&rsquo;s translation, which skews and can mask the couplet; SRV subtracts it and centers the rotation<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>SRV filters out ground clutter and debris signatures<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Base velocity only works at close range<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Base velocity includes storm motion, adding to one side of the couplet and subtracting from the other — distorting or even masking the rotation. SRV subtracts the storm&rsquo;s motion, centering the couplet and revealing the true circulation and peak gate-to-gate shear.</p>
+      <p><a href="#radar">Revisit &sect;1.3 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <!-- Quiz Q19 -->
+  <div class="quiz rv" data-quiz="q19">
+    <span class="eyebrow">Check your understanding — TDS reliability</span>
+    <p class="q">A confirmed EF0 tornado over open farmland shows no TDS on the nearest WSR-88D. Surprised?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>No — ~16% of all tornadoes produced a TDS in the 2012&ndash;13 national sample; weak/brief and debris-poor tornadoes routinely show none, and range/beam height may hide it; detection rises steeply with intensity (EF2 ~57%, EF4/EF5 100% nationally)<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Yes — the radar must be malfunctioning; a tornado always shows a TDS<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Yes — without a TDS the tornado cannot really have existed<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>No — but only because a TDS is always visible within 200 km<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>TDS detection is intensity- and range-limited: ~16% of all tornadoes in the 2012&ndash;13 national sample, rising steeply with intensity — EF2 ~57%, EF3 ~83%, EF4/EF5 100% (Van Den Broeke &amp; Jauernic 2014); all four EF2+ tornadoes in a small 2012&ndash;15 Northeast sample had one (Hanrahan 2016 — conference analysis, n=4). ~EF1 tornadoes are typically detectable only to ~74 km. Open farmland offers little loftable debris, and the beam may be sampling above the debris cloud entirely.</p>
+      <p><a href="#radar">Revisit &sect;1.3 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <!-- T4 (W3b): radar interpretation drills — spot the signature, scored deck of 8 -->
+  <div class="diagram fig-wide rv" id="radar-drills">
+    <header><h4>Radar drills: spot the signature</h4>
+    <p class="instr">Eight scans — real NWS imagery from the cases this section teaches, plus teaching schematics in the same palette. Name each signature (click, or Tab and arrow to a choice). One try per scan; the explanation lands immediately and your score persists on this device.</p></header>
+    <div class="stage drl-stage">
+      <noscript>
+        <div class="ns-fig">
+          <p><strong>Static deck (JavaScript is off).</strong> The eight drill scans, with each answer behind a disclosure:</p>
+          <ol>
+            <li><img src="../assets/img/case-elreno-radar.jpg" alt="NWRT phased-array radar reflectivity at 2338 UTC 31 May 2013: the El Reno supercell with a hook echo curling around the record 2.6-mile-wide tornado during its mature phase." width="597" height="599" loading="lazy"><br>NWRT phased-array reflectivity, El Reno OK, 2338 UTC 31 May 2013 — a curl of reflectivity wrapping the storm&rsquo;s inflow flank. <details><summary>Reveal the signature</summary><p><strong>Hook echo</strong> — precipitation wrapped cyclonically around the mesocyclone; the record 2.6-mile tornado sat at the hook tip. Image: NOAA/NWS Norman &amp; NSSL National Weather Radar Testbed.</p></details></li>
+            <li><img src="../assets/img/tuscaloosa-tds-z.jpg" alt="KBMX 0.5-degree base reflectivity at 2238 UTC 27 April 2011: a tight hook echo with a high-reflectivity debris ball embedded at the hook tip." width="755" height="583" loading="lazy"> <img src="../assets/img/tuscaloosa-tds-srm.jpg" alt="KBMX 0.5-degree storm-relative velocity at the same scan: an intense red-green gate-to-gate velocity couplet marking the EF4 tornado." width="756" height="567" loading="lazy"><br>KBMX reflectivity + storm-relative velocity, Tuscaloosa&ndash;Birmingham EF4, 2238 UTC 27 April 2011 — a bright ball inside the hook, at the same spot as a tight red-green velocity pair. <details><summary>Reveal the signature</summary><p><strong>Tornadic debris signature (TDS)</strong> — pre-dual-pol style: a high-dBZ debris ball co-located with a gate-to-gate couplet. Today &rho;<sub>hv</sub> &lt; ~0.80 confirms it. Images: NOAA/NWS Birmingham.</p></details></li>
+            <li><img src="../assets/img/case-moore-radar.jpg" alt="KTLX storm-relative velocity at 2012 UTC 20 May 2013: bright inbound greens immediately adjacent to outbound reds — an intense gate-to-gate couplet marking the Moore EF5 tornado." width="800" height="558" loading="lazy"><br>KTLX storm-relative velocity, Moore OK EF5, 2012 UTC 20 May 2013 — bright inbound greens hard against outbound reds. <details><summary>Reveal the signature</summary><p><strong>Gate-to-gate velocity couplet</strong> — tornado-scale rotation; SRV subtracts storm motion and centers the pair. Image: NOAA/NWS Norman.</p></details></li>
+            <li>Schematic dual-pol panel: reflectivity hook with a 60+ dBZ ball at its tip, and a &rho;<sub>hv</sub> panel that is uniformly high except a ragged low blob at the same spot. <details><summary>Reveal the signature</summary><p><strong>TDS (dual-pol)</strong> — all four criteria co-located: &Delta;V &gt; ~50 kt, &rho;<sub>hv</sub> &lt; ~0.80, Z<sub>DR</sub> &asymp; 0 dB, Z &ge; ~45 dBZ.</p></details></li>
+            <li>Schematic scope: an arc of cells bulging forward with a weak channel cutting in behind the apex. <details><summary>Reveal the signature</summary><p><strong>Bow echo</strong> — a line-scale arc with a rear-inflow notch; straight-line wind and QLCS spin-ups along the apex, not a supercell hook (&sect;7.5, &sect;10.5).</p></details></li>
+            <li>Schematic scope: a compact hail core with a narrow weak spike extending radially beyond it, away from the radar. <details><summary>Reveal the signature</summary><p><strong>Hail spike (three-body scatter)</strong> — a radar artifact downrange of giant hail; no azimuthal couplet, no debris ball.</p></details></li>
+            <li>Schematic scope: an intense compact core, plus a faint smeared echo at the same range but a different azimuth. <details><summary>Reveal the signature</summary><p><strong>Sidelobe ghost echo</strong> — sidelobes painting a false echo at the same range as a hail core; it has no storm continuity and no couplet.</p></details></li>
+            <li>Schematic scope: a smooth, ragged-edged low-dBZ pendant on a cell&rsquo;s flank; the velocity inset shows no adjacent inbound/outbound pair. <details><summary>Reveal the signature</summary><p><strong>Benign appendage</strong> — a hook lookalike without a gate-to-gate couplet; most mesocyclone-ish pendants never produce a tornado (~25% of mesocyclones are tornadic).</p></details></li>
+          </ol>
+        </div>
+      </noscript>
+    </div>
+    <div class="controls drl-controls"></div>
+    <div class="readout drl-readout" aria-live="polite">Eight scans, one signature each. Your running score appears once you answer the first scan.</div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p class="drl-desc">The drill shows one radar scan at a time — real NWS reflectivity or velocity imagery, or a schematic scope drawn in the weather-radar color ramp. Start the deck and each scan&rsquo;s written description appears here.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Real scans: NOAA/NWS (public domain) — credit with each item. Schematics: hand-built teaching art in the &sect;1.3 scope palette. Scores persist on this device only.</span>
+      <span class="photo-no">Tool</span>
+    </div>
+  </div>
+</section>
+<!-- 1.4 Reading the storm with your eyes (P2: prose + accordion) — v4 NEW -->
+<section class="topic" id="visual-cues" aria-labelledby="h-visual">
+  <h3 id="h-visual" class="rv"><span class="sec-no">1.4</span>Reading the storm with your eyes</h3>
+  <div class="prose rv">
+    <p>Radar shows rotation; eyes show <em>structure</em>. The spotter&rsquo;s hierarchy, in order of significance <span class="tag tag-ops">Ops guideline</span> (NWS spotter training; <a href="../sources.html#src-visual-cues">Doswell et al. 1999</a>): (1) an organized storm with a <strong>rain-free base</strong>; (2) <strong>persistent rotation</strong> in a lowered base — a wall cloud; (3) a <strong>clear slot</strong> marking RFD interaction; (4) a funnel or a cloud-to-ground debris whirl — a tornado. Each rung is more specific than the last, and each can be read from miles away in daylight.</p>
+    <p>One editorial line to hold onto: the <strong>vault/BWER is a radar signature, not a visual feature</strong> — its only indirect visual correlates are a hard, crisp updraft tower and the rain-free base beneath it. Keep the radar and visual vocabularies separate (&sect;1.3). What each storm <em>type</em> looks like — classic, HP, LP — is &sect;2.1; doing this safely is &sect;14.7.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-vf1" id="accb-vf1">
+        <span class="acc-tag">The features that matter</span>Inflow bands &amp; the beaver&rsquo;s tail
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-vf1" role="region" aria-labelledby="accb-vf1" hidden>
+        <p>Low, laminar <strong>feeder bands</strong> streaming into the updraft from the east or southeast — the beaver&rsquo;s tail is the classic — signal a strong, inflow-dominant updraft processing warm sector air (NWS spotter glossary; Moller et al. 1994; Bluestein &amp; Parks 1983 for the LP case). They are the visible exhaust of &sect;2.1&rsquo;s inflow side.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-vf2" id="accb-vf2">
+        <span class="acc-tag">The features that matter</span>Striations: rotation made visible
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-vf2" role="region" aria-labelledby="accb-vf2" hidden>
+        <p><strong>Corkscrew banding</strong> on the updraft tower — striations — is the mesocyclone&rsquo;s rotation written into the cloud itself: stacked-plate or barber-pole layering around the updraft (Lemon &amp; Doswell 1979 — the Lemon technique). A strongly striated, bell-shaped updraft is a healthy rotating storm, not necessarily a tornadic one — rungs 2&ndash;4 decide that.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-vf3" id="accb-vf3">
+        <span class="acc-tag">The features that matter</span>Wall cloud vs scud — the most common false alarm
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-vf3" role="region" aria-labelledby="accb-vf3" hidden>
+        <p>A significant <strong>wall cloud</strong> rotates visibly, persists for minutes, is increasingly <strong>lowered</strong>, and often draws ragged <em>rising</em> scud or a tail cloud into itself. <strong>Scud (fractus)</strong> — non-rotating, ragged, detached shreds — is the most common false tornado report. (&ldquo;Wall cloud&rdquo; and &ldquo;tail cloud&rdquo; were coined by Fujita in his 1960 Fargo ND study.) Persistence and rotation are the tests; a motionless ragged lump fails both.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-vf4" id="accb-vf4">
+        <span class="acc-tag">The features that matter</span>The RFD clear slot
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-vf4" role="region" aria-labelledby="accb-vf4" hidden>
+        <p>A <strong>clearing wrapping into the south or southwest flank</strong> of the rain-free base marks the rear-flank downdraft arriving at the surface — the clear slot. It is tightly associated with tornadogenesis and cycling (Lemon &amp; Doswell 1979; Markowski 2002 review): the RFD&rsquo;s thermodynamics and surges decide what happens next (&sect;5.2, &sect;7.4). A clear slot cutting <em>around</em> the wall cloud can mean occlusion — or the handoff to a new cycle.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-vf5" id="accb-vf5">
+        <span class="acc-tag">The features that matter</span>Tail cloud: the inflow thermometer
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-vf5" role="region" aria-labelledby="accb-vf5" hidden>
+        <p>A <strong>tail cloud</strong> extends from the rain-free base toward the precipitation core — cool, moist outflow air being drawn back into the updraft. A strong, persistent tail is a robust low-level inflow signal: the storm is recycling its own outflow rather than being drowned by it (&sect;5.4&rsquo;s Goldilocks balance, made visible).</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-vf6" id="accb-vf6">
+        <span class="acc-tag">The features that matter</span>Occlusion cues: watching a cycle happen
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-vf6" role="region" aria-labelledby="accb-vf6" hidden>
+        <p>Cyclic occlusion is visible: the clear slot cuts off the old wall cloud, rain wraps the mesocyclone, the wall cloud shrinks or detaches — and a <strong>new wall cloud forms on the flanking line</strong> (Burgess et al. 1993; Moller et al. 1994). That is &sect;7.6&rsquo;s storm-side cycle with your eyes, and it is exactly what Cordova&rsquo;s storm did three times (&sect;15.2).</p>
+      </div>
+    </div>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#what-is">1.1 What a mesocyclone is (and is not)</a></li>
+    <li><a href="#location">1.2 Where the mesocyclone sits in the storm</a></li>
+    <li><a href="#radar">1.3 Identifying a mesocyclone on radar</a></li>
+    <li><a href="#visual-cues">1.4 Reading the storm with your eyes</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>A mesocyclone is a persistent, deep rotating updraft ~2–10 km across — the defining feature of a supercell.</li>
+  <li>Size and ground contact discriminate: mesocyclone ~5 km, wall cloud ~1–2 km, tornado ~100 m–1 km.</li>
+  <li>Most mesocyclones never produce a tornado; tornadoes can also occur without a classic mesocyclone.</li>
+  <li>In a Northern Hemisphere right-mover the mesocyclone sits on the rear flank, betrayed by hook echo and BWER.</li>
+  <li>Doppler radar sees rotation as a velocity couplet; operational recognition thresholds are guidelines, not hard cutoffs.</li>
+  <li>A tornadic debris signature confirms a damaging tornado but gives zero or negative warning lead time.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q1 — A. A mesocyclone only &middot; q2 — B. Base velocity contains the storm’s translation, which skews and can mask the couplet; SRV subtracts it and… &middot; q19 — A. No — ~16% of all tornadoes produced a TDS in the 2012–13 national sample; weak/brief and debris-poor…</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="../index.html"><span class="dir">&larr; Previous</span><span class="t">Home</span></a><a class="next" href="ch02.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;2 &middot; Breathing In, Breathing Out</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch active" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Rotation comes from environmental wind shear, not the storm: the updraft tilts horizontal spin upright and stretches it — measured by helicity.">
+<meta property="og:title" content="Chapter 6: Shear Makes the Spin — Inside a Tornado">
+<meta property="og:description" content="Rotation comes from environmental wind shear, not the storm: the updraft tilts horizontal spin upright and stretches it — measured by helicity.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 6: Shear Makes the Spin — Inside a Tornado">
+<meta name="twitter:description" content="Rotation comes from environmental wind shear, not the storm: the updraft tilts horizontal spin upright and stretches it — measured by helicity.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 6: Shear Makes the Spin — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 6/15">Ch 6 · Shear Makes the Spin</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;6 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch active" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track1">Track I &mdash; The Storm</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;6</span></nav><div class="chapter-band has-img" id="ch6" style="--band-img:url(../assets/img/ch06-shear.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">06</span>
+    <span class="kicker">Chapter&nbsp;6 / 15 <span class="read-time">&middot; ~24 min read</span></span>
+    <h2>Shear Makes the Spin</h2>
+    <p class="intro">Where does the rotation actually come from? Not from the storm, and not from Earth&rsquo;s rotation — from environmental wind shear, tilted and stretched by the updraft. This is the first-principles chapter.</p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>The spin comes from the environment, not the storm: winds that change with height (wind shear) lay down horizontal tubes of rotation, which the updraft tips upright and stretches &mdash; like a skater pulling in their arms. Storm-relative helicity (SRH) measures how much of that spin a storm can ingest, and the hodograph diagram shows it.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-8">SRH</a>, <a href="../glossary.html#gterm-12">critical angle</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#two-ingredients">6.1 Two ingredients</a><a href="#shear">6.2 Tilting &amp; stretching</a><a href="#helicity">6.3 Helicity</a><a href="#hodograph">6.4 The hodograph</a>
+    </div></nav>
+<!-- 5.1 Initiation vs organization (P4: twin cards T3) -->
+<section class="topic" id="two-ingredients" aria-labelledby="h-two">
+  <h3 id="h-two" class="rv"><span class="sec-no">6.1</span>What initiates convection vs what creates a mesocyclone</h3>
+  <div class="prose rv">
+    <p>Making a storm and making a supercell are <strong>two separate gates</strong>, and confusing them is the classic public error (&ldquo;big CAPE day = tornado day&rdquo;). <strong>Convective initiation (CI)</strong> is a <em>thermodynamic threshold</em> problem: moisture + instability (CAPE) + enough <strong>lift</strong> to push a parcel past its LCL and through its inhibition (CIN) to the level of free convection. Triggers include fronts, drylines, sea-breeze and outflow boundaries, orography, and convergence lines — some invisible. Initiation births a storm but guarantees nothing about organization; the cap can also hold all day despite great shear (a &ldquo;loaded gun&rdquo; null day).</p>
+    <p><strong>Mesocyclogenesis is a second, kinematic requirement</strong>: <strong>strong deep-layer vertical wind shear</strong> (roughly ≳ <a href="../sources.html#src-thompson-2003-stp">35&ndash;40 kt of 0&ndash;6 km bulk shear</a>, a guideline — tropical supercells manage with less, and some high-shear days still fail) so that a <em>persistent</em> updraft can tilt and stretch shear-generated horizontal vorticity (<a href="#shear">&sect;6.2</a>). Shear does double duty: it supplies the vorticity <em>and</em> displaces the precipitation core away from the updraft, so the storm doesn&rsquo;t choke on its own exhaust in ~30&ndash;45 minutes. One gate starts the engine; the other keeps it from stalling. High-CAPE weak-shear days produce dozens of pulse cells; outbreak days deliver initiation <em>and</em> immediate organization. (Elevated supercells break the surface-parcel picture but obey the same logic.)</p>
+    <p>The cap deserves numbers of its own. As training tiers: <strong>|CIN| below ~50 J/kg</strong> and initiation is easy &middot; ~50&ndash;100 is a moderate cap &middot; beyond ~150 the lid usually wins — and beyond ~250 it can suppress convection entirely even with extreme CAPE (the <em>blue-sky bust</em>, CIN &lt; &minus;150 with no trigger). Weaker than ~&minus;25 and convection fires prematurely and disorganized. Paradoxically, <strong>a moderate cap is desirable</strong>: it keeps dozens of weak storms from consuming the instability, so that when a trigger finally breaks through, the loaded CAPE releases into a few discrete supercells — the &ldquo;loaded gun.&rdquo;</p>
+    <p>The loaded gun has a characteristic sounding anatomy (<a href="ch04.html#skewt">&sect;4.1</a>): <strong>bottom</strong> — surface to ~850 hPa, warm and moist (mixing ratio above ~15 g/kg, dewpoint above ~60 &deg;F); <strong>middle</strong> — the ~850&ndash;700 hPa warm, dry cap, an <strong>elevated mixed layer (EML)</strong> advected off high terrain to the west, often very dry through 700&ndash;500 hPa with lapse rates above ~8&ndash;9 &deg;C/km; <strong>top</strong> — cold air with steep lapse rates above ~7 K/km. And remember the morning sounding understates the afternoon: daytime heating erodes |CIN| by ~75&ndash;150 J/kg through 21Z (&sect;4.8) — which is why capped-bust forecasts fail in both directions (&sect;4.7, &sect;8.2).</p>
+    <p>Triggers to add to the list: the <strong>triple point</strong> — where dryline, warm front, and cold front meet, a favored significant-tornado initiation zone — and, aloft, <strong>jet streaks</strong> (accordion below). Some triggers never show on a surface map at all.</p>
+  </div>
+  <div class="twin rv">
+    <div class="card">
+      <span class="gate">Gate 1 — thermodynamics</span>
+      <h4>What initiates a storm</h4>
+      <ul>
+        <li><strong>Moisture</strong> — the fuel reservoir (&sect;3.2)</li>
+        <li><strong>Instability (CAPE)</strong> — stored potential energy (&sect;3.1)</li>
+        <li><strong>Lift</strong> past the LCL and through CIN to the LFC: fronts, drylines, outflow boundaries, terrain, convergence lines</li>
+      </ul>
+      <p class="small" style="margin-top:var(--s3)">Push the parcel far enough that its latent-heat engine ignites. Result: <em>a thunderstorm</em>.</p>
+    </div>
+    <div class="card">
+      <span class="gate">Gate 2 — kinematics</span>
+      <h4>What creates a mesocyclone</h4>
+      <ul>
+        <li><strong>Strong deep-layer shear</strong> (~0&ndash;6 km bulk shear ≳ ~35&ndash;40 kt, typical guidance)</li>
+        <li>A <strong>persistent updraft</strong> to tilt that horizontal spin vertical and stretch it (&sect;6.2)</li>
+        <li>Shear-displaced precipitation, so the updraft survives for hours instead of ~30&ndash;45 min</li>
+      </ul>
+      <p class="small" style="margin-top:var(--s3)">Organize the storm so it can spin and persist. Result: <em>a supercell</em>.</p>
+    </div>
+  </div>
+  <div class="callout why rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Why it matters</span>
+    <p>CAPE controls <em>intensity</em>; shear controls <em>mode and rotation</em>. Forecasters watch both dials independently: a modest-CAPE, strongly sheared day can produce rotating storms, while an explosive-CAPE, weak-shear day produces chaotic pulse cells and little else.</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-ti1" id="accb-ti1">
+        <span class="acc-tag">Go deeper — advanced track</span>Jet streaks: the four-quadrant model
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-ti1" role="region" aria-labelledby="accb-ti1" hidden>
+        <p>Within a jet streak, air accelerates through a quadrupole of convergence and divergence: the <strong>right-entrance</strong> and <strong>left-exit</strong> quadrants drive divergence aloft, evacuating mass and encouraging surface pressure falls and ascent. Major outbreaks sit &ldquo;almost universally&rdquo; beneath the left-exit or right-entrance quadrant of an upper jet streak — one more way the atmosphere primes the trigger before the dryline ever moves (&sect;4.1&rsquo;s wind-barb stack shows the streak itself).</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 5.2 Shear, tilting, stretching (P3: interactive v) -->
+<section class="topic" id="shear" aria-labelledby="h-shear">
+  <h3 id="h-shear" class="rv"><span class="sec-no">6.2</span>Vertical wind shear, tilting, and stretching</h3>
+  <div class="prose rv">
+    <p><strong>Vertical wind shear</strong> — wind changing with height — <em>is</em> horizontal vorticity: invisible horizontal &ldquo;rolls&rdquo; of spin, vortex tubes lying on their side, perpendicular to the shear vector. An updraft growing amid these rolls <strong>tilts</strong> them: it advects the vortex lines upward in its middle, bowing each horizontal spin cylinder into two vertical legs of opposite sign — a <strong>counter-rotating vortex pair</strong>, cyclonic on one flank and anticyclonic on the other. Then <strong>stretching</strong> amplifies: air converging into the accelerating updraft stretches the vertical vortex tubes like taffy; the radius shrinks and <strong>conservation of angular momentum</strong> spins them up dramatically — the figure-skater effect, and the dominant amplification term for mesocyclones and tornadoes.</p>
+    <p>Two labeled, sequential steps — merging them is the most common student error: <strong>tilting reorients but does not amplify; stretching magnifies but creates nothing</strong>. Environmental vorticity is horizontal, the mesocyclone&rsquo;s is vertical: nothing appears from nothing; spin is redirected and concentrated. Exactly how rotation-induced pressure falls couple to the lowest few hundred meters — including the roles of baroclinic generation and surface friction there — remains an active research question beyond our sources (&sect;5.4, &sect;7.1). Shear also generates <strong>pressure perturbations</strong>: spin-up creates low pressure inside the rotating column, which accelerates air <em>up</em> beneath the mesocyclone (&ldquo;dynamic suction&rdquo;) and <em>down</em> behind it (the occlusion downdraft of &sect;5.2) — the same physics that drives <strong>storm splitting</strong> into a cyclonic right-mover and an anticyclonic left-mover. The right-mover bias comes from <strong>hodograph curvature, not the Coriolis effect</strong> — Coriolis is negligible at storm scales, and straight hodographs split symmetrically. Finally, &ldquo;shear rips storms apart&rdquo; applies only in the weak-storm limit; moderate-to-strong shear <em>organizes</em>. An optimal range exists.</p>
+    <p>Two shear <em>kinds</em> play two roles. <strong>Speed shear</strong> (winds strengthening with height) drives updraft organization and longevity — it is what displaces the rain and pressures the storm to persist. <strong>Directional shear</strong> (winds veering southerly to westerly with height) loads rotation onto the right-moving member of the split — the primary tornado contributor. Three <strong>critical layers</strong> structure the forecast: 0&ndash;1 km for tornadoes (bulk shear above ~15&ndash;20 kt, or 0&ndash;1 km SRH above ~150&ndash;200 m&sup2;/s&sup2;, raises risk); 0&ndash;3 km for mesocyclone depth; 0&ndash;6 km for organization (classic threshold ~35&ndash;40 kt). The index dashboard in &sect;4.4 shows the same tiers live.</p>
+  </div>
+  <!-- Interactive (v): tilting & stretching step-through -->
+  <div class="diagram rv" id="ts-diagram">
+    <header><h4>Tilting, then stretching — step through it</h4>
+    <p class="instr">Advance the five steps (or press play). Watch the horizontal roll bow upright, then spin up as the column narrows.</p></header>
+    <div class="stage">
+      <svg class="ts-stage" data-step="1" viewBox="0 0 720 560" role="img" aria-labelledby="ts-t ts-d">
+        <title id="ts-t">Tilting and stretching of horizontal vorticity by an updraft</title>
+        <desc id="ts-d">Top panel: sheared winds (slow near ground, fast aloft) with horizontal vortex tubes between them whose axes point into the page (crossed circles, perpendicular to the shear vector); an orange updraft column rises and bows the tubes upright into an inverted-U, producing a counter-rotating vortex pair drawn as oblique disks. Bottom panel: a zoomed view of the rotating column narrowing and spinning faster — stretching — until a dashed amber mesocyclone ring appears.</desc>
+        <defs>
+          <marker id="ts-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent-teal)"/></marker>
+          <marker id="ts-ah-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inflow)"/></marker>
+        </defs>
+        <!-- ===== TOP PANEL: side view ===== -->
+        <text x="20" y="26" font-size="11" fill="#7C8DB0">SIDE VIEW</text>
+        <!-- sheared wind arrows -->
+        <g class="ts-el ts-shear">
+          <line x1="70" y1="230" x2="200" y2="230" stroke="var(--accent-teal)" stroke-width="3" marker-end="url(#ts-ah)"/>
+          <text x="70" y="262" font-size="11" fill="#9AAAC2">slow (ground)</text>
+          <line x1="70" y1="150" x2="300" y2="150" stroke="var(--accent-teal)" stroke-width="3" marker-end="url(#ts-ah)"/>
+          <line x1="70" y1="70" x2="420" y2="70" stroke="var(--accent-teal)" stroke-width="3" marker-end="url(#ts-ah)"/>
+          <text x="340" y="60" font-size="11" fill="#9AAAC2">fast (aloft)</text>
+        </g>
+        <!-- horizontal vortex tubes: axes point INTO the page (⊗), perpendicular to the shear vector -->
+        <g class="ts-el ts-ribbon-h">
+          <g fill="none" stroke="var(--accent-teal)" stroke-width="2.5" opacity=".8">
+            <circle cx="130" cy="190" r="13"/><path d="M121 181l18 18M139 181l-18 18"/>
+            <circle cx="222" cy="190" r="13"/><path d="M213 181l18 18M231 181l-18 18"/>
+            <circle cx="314" cy="190" r="13"/><path d="M305 181l18 18M323 181l-18 18"/>
+            <circle cx="406" cy="190" r="13"/><path d="M397 181l18 18M415 181l-18 18"/>
+            <circle cx="498" cy="190" r="13"/><path d="M489 181l18 18M507 181l-18 18"/>
+            <circle cx="590" cy="190" r="13"/><path d="M581 181l18 18M599 181l-18 18"/>
+          </g>
+          <text x="430" y="222" font-size="11" fill="#2DD4BF">horizontal vortex tubes — axes into</text>
+          <text x="430" y="235" font-size="11" fill="#2DD4BF">the page (&otimes;), &perp; to the shear vector</text>
+        </g>
+        <!-- updraft column -->
+        <g class="ts-el ts-updraft">
+          <path d="M330 235 C320 180 322 120 335 60 L395 60 C408 120 410 180 400 235 Z" fill="var(--inflow)" opacity=".18"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#ts-ah-w)" d="M352 232 C348 170 350 110 356 66"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#ts-ah-w)" d="M382 232 C386 170 384 110 378 66"/>
+          <text x="330" y="48" font-size="11" fill="#F59E0B">updraft</text>
+        </g>
+        <!-- tilted tube: the same out-of-page tubes bowed into an inverted-U over the updraft (Klemp 1987-style) -->
+        <g class="ts-el ts-ribbon-v">
+          <path d="M322 228 C318 150 330 90 366 60 C402 90 414 150 410 228" fill="none" stroke="var(--accent-teal)" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+          <path d="M327 175 C325 160 324 145 323 128" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" marker-end="url(#ts-ah)"/>
+          <path d="M405 128 C406 145 407 160 409 175" fill="none" stroke="var(--accent-teal)" stroke-width="2.5" marker-end="url(#ts-ah)"/>
+          <text x="445" y="95" font-size="11" fill="#2DD4BF">the same tube, bowed upright — lines point</text>
+          <text x="414" y="118" font-size="11" fill="#2DD4BF">up the cyclonic leg, down the anticyclonic leg</text>
+        </g>
+        <!-- counter-rotating pair (drawn as oblique disks: rotation about VERTICAL axes) -->
+        <g class="ts-el ts-pair">
+          <path d="M298 152 a24 9 0 1 1 26 11" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" marker-end="url(#ts-ah-w)"/>
+          <text x="272" y="185" font-size="11" fill="#F2A93B">cyclonic</text>
+          <path d="M434 152 a24 9 0 1 0 -26 11" fill="none" stroke="var(--outflow)" stroke-width="2.5" marker-end="url(#ts-ah)"/>
+          <text x="380" y="185" font-size="11" fill="#60A5FA">anticyclonic</text>
+        </g>
+        <!-- ground line -->
+        <line x1="40" y1="245" x2="680" y2="245" stroke="var(--line-strong)" stroke-width="2"/>
+        <!-- ===== BOTTOM PANEL: zoom column ===== -->
+        <text x="20" y="296" font-size="11" fill="#7C8DB0">ZOOM: THE ROTATING COLUMN</text>
+        <g class="ts-el ts-stretchcol">
+          <ellipse cx="200" cy="430" rx="52" ry="100" fill="var(--inflow)" opacity=".15"/>
+          <g class="ts-spin">
+            <circle cx="200" cy="430" r="72" fill="none" stroke="var(--inflow)" stroke-width="2.5" stroke-dasharray="10 14"/>
+          </g>
+          <text x="130" y="545" font-size="11" fill="#F59E0B">column narrows, spins faster</text>
+        </g>
+        <g class="ts-el ts-angmom">
+          <text x="430" y="360" font-size="12" fill="#F2A93B">conservation of</text>
+          <text x="430" y="378" font-size="12" fill="#F2A93B">angular momentum</text>
+          <text x="430" y="404" font-size="11" fill="#9AAAC2">halve the radius &rarr; quadruple the spin</text>
+          <text x="430" y="422" font-size="11" fill="#9AAAC2">— the figure-skater effect</text>
+        </g>
+        <g class="ts-el ts-meso">
+          <g class="ts-spin">
+            <circle cx="200" cy="430" r="92" fill="none" stroke="var(--accent-amber)" stroke-width="2" stroke-dasharray="4 8" opacity=".9"/>
+          </g>
+          <text x="120" y="330" font-size="11" fill="#F2A93B">mesocyclone</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls">
+      <button class="btn-step" data-ts="prev">&larr; Prev</button>
+      <button class="btn-step primary" data-ts="next">Next &rarr;</button>
+      <button class="btn-step" data-ts="play" aria-pressed="false">&#9654; Play</button>
+      <div class="stepper-dots" role="group" aria-roledescription="stepper" aria-label="Steps"></div>
+    </div>
+    <div class="ts-readout" aria-live="polite"></div>
+    <div class="diag-footer">
+      <button class="btn-reset" data-reset>Reset</button>
+      <span class="fig-no">Fig. 13</span>
+    </div>
+    <details><summary>Describe this diagram</summary>
+      <p>Two stacked panels. Side view: three horizontal wind arrows lengthen with height (slow near the ground, fast aloft), and between them a row of crossed teal circles — horizontal vortex tubes whose axes point into the page, perpendicular to the shear vector. An orange updraft column grows up amid the tubes and bows them into an inverted-U arching over it; two flat oblique disks with spin arrows appear on its flanks — one cyclonic, one anticyclonic. Zoom panel: the rotating column narrows while its dashed spin ring whirls faster, labeled &ldquo;conservation of angular momentum&rdquo;, and finally an amber dashed ring marks the mature mesocyclone.</p>
+    </details>
+  </div>
+  <!-- T7 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 8 — 0&ndash;6 km bulk shear and storm mode (necessary, not sufficient — loop back to SRH, LCL, lapse rates, CAPE shape)</caption>
+      <thead><tr><th scope="col">0&ndash;6 km bulk shear</th><th scope="col">Expected storm mode</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Bulk shear">&lt; ~20 kt</td><td data-label="Storm mode">Single-cell / pulse storms</td></tr>
+        <tr><td data-label="Bulk shear">~20&ndash;35 kt</td><td data-label="Storm mode">Multicells</td></tr>
+        <tr><td data-label="Bulk shear">~35&ndash;45 kt</td><td data-label="Storm mode">Supercell possible (the discrete-supercell minimum is ~30&ndash;40 kt)</td></tr>
+        <tr><td data-label="Bulk shear">&gt; ~45&ndash;50 kt with a curved hodograph</td><td data-label="Storm mode"><span class="warm">Violent supercells</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sh1" id="accb-sh1">
+        <span class="acc-tag">Go deeper — advanced track</span>The vorticity tendency equation, in words
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sh1" role="region" aria-labelledby="accb-sh1" hidden>
+        <p>&part;&zeta;/&part;t = &minus;V&middot;&nabla;&zeta; (advection) + (&part;w/&part;z)&zeta; (stretching) + tilting terms. Read it: <strong>advection</strong> moves vorticity but creates none; <strong>stretching</strong> needs &part;w/&part;z &gt; 0 and only amplifies existing rotation — dominant once a mesocyclone exists, powerless to create rotation from zero; <strong>tilting</strong> is the primary <em>source</em> during initiation. &ldquo;The updraft does not create vorticity; it converts it.&rdquo; The corollary kills tornadoes: when the updraft is undercut, &part;w/&part;z &lt; 0 and stretching <em>destroys</em> vertical vorticity (&sect;7.6).</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-sh2" id="accb-sh2">
+        <span class="acc-tag">Go deeper — advanced track</span>Dynamic pressure: why storms turn right, and the suction below the meso
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-sh2" role="region" aria-labelledby="accb-sh2" hidden>
+        <p>Decompose the pressure perturbation (a Poisson problem) into buoyancy + two dynamic parts. <strong>Linear term:</strong> an updraft growing in shear lowers pressure on its downshear flank, producing a net upward pressure-gradient force there — so new growth favors the downshear side and the supercell <strong>propagates right of the shear vector</strong> on a clockwise hodograph. This is the physics behind the Bunkers deviation of &sect;6.4. <strong>Nonlinear term:</strong> the spinning mesocyclone itself carries a central pressure minimum that dynamically lifts air from below — &ldquo;sustaining the updraft independent of buoyancy alone.&rdquo; That is the dynamic suction of the Goldilocks mechanism (&sect;5.4) and the downward branch is the occlusion downdraft (&sect;5.2).</p>
+      </div>
+    </div>
+  </div>
+  <!-- Quiz Q6 (content brief Q6, topic 15) -->
+  <div class="quiz rv" data-quiz="q6">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">True or false: &ldquo;Tilting amplifies rotation, and stretching turns horizontal spin vertical.&rdquo;</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>True — that is exactly how a mesocyclone forms<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>False — the statement has the two steps reversed<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>True, but only for cyclonic rotation<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>False — reversed. <strong>Tilting</strong> <em>reorients</em> horizontal vorticity into the vertical (producing a counter-rotating pair) without amplifying it. <strong>Stretching</strong> <em>concentrates and amplifies</em> existing vertical vorticity through conservation of angular momentum — the figure-skater effect. Tilting orients; stretching magnifies.</p>
+      <p><a href="#shear">Revisit &sect;6.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <figure class="diagram photo-panel rv" id="photo-ch06">
+    <header><h4>Shear&rsquo;s signature from space</h4>
+    <p class="instr">What a storm thriving in a deeply sheared environment looks like to a satellite.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/ch06-shear.jpg" alt="Enhanced infrared satellite image at 2151 UTC 31 May 2013: the El Reno supercell&rsquo;s very cold overshooting tops in dark red punch above an anvil streaming northeast." width="1200" height="853" loading="lazy">
+        <figcaption><strong>Overshooting tops and a streaming anvil</strong> — enhanced infrared satellite image at 2151 UTC 31 May 2013: the El Reno supercell&rsquo;s very cold overshooting tops (dark red) punch above an anvil streaming downstream in strong upper-level winds. A storm venting efficiently in a deeply sheared environment (&sect;6.2) — the same day as the widest tornado on record (&sect;11.5). Image: NOAA/NWS Norman.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>An enhanced-infrared satellite view of a supercell: dark-red blobs of very cold cloud tops — overshooting tops — sit on the storm&rsquo;s southwest end while a long pale anvil streams away to the northeast across the Plains states.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Public-domain federal imagery; credit with the photo.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+</section>
+<!-- 5.3 SRH & streamwise vorticity (P4: table T4) -->
+<section class="topic" id="helicity" aria-labelledby="h-hel">
+  <h3 id="h-hel" class="rv"><span class="sec-no">6.3</span>Storm-relative helicity and streamwise vorticity</h3>
+  <aside class="plain-english pe-section" aria-label="In plain English">
+    <span class="pe-label">In plain English</span>
+    <p>Storm-relative helicity measures how much usable spin a storm ingests. Streamwise vorticity (horizontal spin aligned with the wind the moving storm feels) tilts entirely into updraft rotation; crosswise spin (across the flow) cancels.</p>
+  </aside>
+  <div class="prose rv">
+    <p>Decompose the environment&rsquo;s horizontal spin relative to the air the storm actually ingests. <strong>Streamwise vorticity</strong> is the component of horizontal spin <strong>aligned with the storm-relative wind</strong>: the parcel corkscrews around its own motion, like a well-thrown football spiral. When the updraft tilts streamwise vorticity, <em>all</em> of it becomes single-signed updraft rotation. The perpendicular component — <strong>crosswise</strong> vorticity, the end-over-end punt — tilts into an up/down couplet with no net rotation (though it still helps organize updraft/downdraft separation).</p>
+    <p><strong>Storm-relative helicity (SRH)</strong> measures how much streamwise spin the storm ingests: SRH = &minus;&int;(V &minus; c)&middot;&omega;<sub>h</sub> dz, where V is the environmental wind, <strong>c is the storm motion</strong>, and &omega;<sub>h</sub> the horizontal vorticity. The storm-relative frame is essential — the updraft feeds on the wind <em>it experiences while moving</em>. <strong>Effective SRH</strong> integrates only through layers where parcels can actually reach the updraft (CAPE ≥ ~100 J/kg, CIN ≥ ~&minus;250 J/kg — one convention among several). On the hodograph (&sect;6.4), SRH is roughly <strong>twice the signed area swept by the storm-relative wind vector</strong> — which is why long, clockwise-curved hodographs with the motion point well off the curve mean huge helicity. As guidance — climatological <em>tendencies</em>, not thresholds, varying by region, season, and dataset — 0&ndash;1 km SRH ≳ ~75&ndash;150 m&sup2;/s&sup2; and 0&ndash;3 km ≳ ~150&ndash;250 m&sup2;/s&sup2; indicate increasing tornado potential.</p>
+    <p><strong>Why the <em>near-ground</em> layers carry the skill.</strong> Trajectory analysis of nine simulated supercells (<a href="../sources.html#src-coffer-2023-llm">Coffer, Parker, Peters &amp; Wade 2023</a>) found the air entering the low-level mesocyclone (LLM, assessed at 1 km AGL) comes <strong>almost exclusively from the lowest ~200–400 m of the ambient environment</strong> — 60&ndash;90% of it with little or no forward-flank cold-pool residence — and environmental streamwise vorticity supplies <strong>up to ~90% of the LLM&rsquo;s vertical vorticity</strong> in mature strong storms. Storm-generated (baroclinic) augmentation is real but secondary in that regime, larger for forward-flank-routed parcels and in <em>weaker</em> storms. The geometry closes the loop: the median inflow <strong>ascent angle into the LLM is only ~10&deg;</strong> (Peters et al. 2023, &zeta; &asymp; &omega;<sub>s</sub>&middot;tan&phi;), so only near-ground parcels fully convert streamwise vorticity to vertical by 1 km — the dynamical reason 0&ndash;500 m SRH (&sect;4.5) and the critical angle (&sect;6.4) carry forecast skill. <strong>The evidence is mixed</strong> on how universal this is: balloon-swarm observations (Bartos et al. 2022 — 6&ndash;10&times;10<sup>&minus;3</sup> s<sup>&minus;1</sup> baroclinic generation potential along LLM-bound paths) and high-resolution SVC studies (Orf et al. 2017; Finley et al. 2023) argue storm-generated vorticity can be locally and episodically important — plausibly more so in cold-pool-rich or weak-mesocyclone regimes, and for the near-<em>surface</em> circulation that becomes the tornado. Treat the split as regime-dependent, not settled. <span class="tag tag-teal">Active research</span></p>
+    <p>Three cautions. <strong>SRH depends on storm motion</strong>: the same wind profile yields wildly different SRH for different motions, so deviating or anchoring storms can ingest far more than forecast. SRH is an <strong>environmental proxy, not a storm property</strong>: in-storm processes — cold-pool baroclinic generation, or a <strong>streamwise vorticity current (SVC)</strong> along the forward-flank boundary (frontier research) — can manufacture streamwise spin the environment never provided. And high SRH can still fail: a strong cap or crosswise-dominated inflow defeats it. Positive SRH favors cyclonic rotation (NH); antiparallel ingestion gives negative SRH and anticyclonic rotation (left-movers, Southern Hemisphere).</p>
+    <p>The mechanism, in one image: sheared inflow contains horizontal vorticity — wind speed increasing with height means a <strong>horizontal vortex tube</strong> lying across the flow (right-hand rule). If the tube lies <em>perpendicular</em> to the storm-relative inflow (crosswise), the updraft tilts equal and opposite halves — the rotation cancels. If the tube lies <em>along</em> the inflow (streamwise), the whole tube tilts into one coherent rotating updraft. Curved hodographs align the tubes with the storm-relative inflow; straight hodographs deliver mostly crosswise. After sunset the <strong>low-level jet can double 850-hPa speeds</strong>, ramping 0&ndash;1 km SRH after midnight — the nocturnal trap of &sect;8.3.</p>
+    <p><strong>EHI</strong> (Energy-Helicity Index) multiplies the fuel by the spin: (CAPE &times; SRH)/160,000, computed over 0&ndash;1 and 0&ndash;3 km. Guidance: 0&ndash;1 km EHI above ~1&ndash;2 is a significant-tornado signal; 0&ndash;3 km EHI above ~2&ndash;3 marks strong, long-lived mesocyclone potential (&sect;4.5).</p>
+  </div>
+  <!-- T4 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 9 — Streamwise vs crosswise vorticity</caption>
+      <thead><tr><th scope="col">Property</th><th scope="col">Streamwise</th><th scope="col">Crosswise</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Property">Relation to storm-relative flow</td><td data-label="Streamwise">Spin axis <strong>parallel/antiparallel</strong> to the storm-relative wind — the parcel corkscrews around its own motion (football spiral)</td><td data-label="Crosswise">Spin axis <strong>perpendicular</strong> to the storm-relative wind (end-over-end punt)</td></tr>
+        <tr><td data-label="Property">Effect when the updraft tilts it</td><td data-label="Streamwise"><strong>All</strong> of it becomes single-signed updraft rotation; helical updrafts resist entrainment and generate strong rotation-driven pressure falls</td><td data-label="Crosswise">Produces an up/down couplet — <strong>no net rotation</strong> (still helps separate updraft from downdraft)</td></tr>
+        <tr><td data-label="Property">Hodograph cue (&sect;6.4)</td><td data-label="Streamwise">Storm-relative wind nearly <strong>perpendicular to the hodograph tangent</strong>; motion point inside the curve&rsquo;s arc &rarr; large swept area (large SRH)</td><td data-label="Crosswise">Storm-relative wind <strong>along the tangent</strong>; motion point on or outside the curve; straight hodographs &rarr; symmetric splitting</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- T8 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 10 — 0&ndash;1 km SRH tier ladder (m&sup2;/s&sup2;; sources differ slightly on the rungs — a guideline ladder, not physics)</caption>
+      <thead><tr><th scope="col">0&ndash;1 km SRH</th><th scope="col">Tornado guidance</th></tr></thead>
+      <tbody>
+        <tr><td data-label="SRH">&lt; ~100</td><td data-label="Guidance">Weak — non-tornadic or brief</td></tr>
+        <tr><td data-label="SRH">~100&ndash;150</td><td data-label="Guidance">Marginal — weak tornado possible</td></tr>
+        <tr><td data-label="SRH">~150&ndash;250/300</td><td data-label="Guidance">Moderate-to-significant — EF1&ndash;EF2 likely</td></tr>
+        <tr><td data-label="SRH">~250&ndash;400</td><td data-label="Guidance">Strong</td></tr>
+        <tr><td data-label="SRH">&gt; ~400</td><td data-label="Guidance"><span class="warm">Extreme — EF3&ndash;EF5 possible</span></td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin:var(--s2) 0 0">0&ndash;3 km SRH above ~250&ndash;300 supports long-lived supercells — the 0&ndash;3 km layer represents the full mesocyclone inflow depth. ESRH is the same integral through the effective inflow layer only (&sect;4.5).</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-he1" id="accb-he1">
+        <span class="acc-tag">Go deeper — advanced track</span>The SRH integral, and what EF-rated hodographs look like
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-he1" role="region" aria-labelledby="accb-he1" hidden>
+        <p>SRH = &minus;&int;<sub>0</sub><sup>h</sup> (V&#8407; &minus; C&#8407;)&middot;&omega;&#8407;<sub>h</sub> dz — the flux of streamwise horizontal vorticity into the updraft through depth h. On the hodograph it equals <strong>twice the area swept by the storm-relative wind vector</strong> between the surface and h (&sect;6.4&rsquo;s interactive shades it live). Climatology: as EF rating rises, 0&ndash;3 km curvature increases (more SRH) <em>and</em> EF4&ndash;EF5 hodographs grow more elongated (more 0&ndash;6 km shear) — violent tornadoes enhance both ingredients simultaneously.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout why casefile rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Case file — the Super Outbreak, 27 April 2011</span>
+    <p><strong>~360 tornadoes across 21 states over 25&ndash;28 April — 199 of them on 27 April alone</strong>, a 24-hour record. Fifteen violent tornadoes struck that day: <strong>four rated EF5 and eleven EF4</strong>, with average violent paths of ~66 miles. <strong>316 people died on the 27th</strong> (~321&ndash;324 across the full outbreak, depending on attribution — <a href="../sources.html#src-johns-2013">Knabb et al. 2011</a>; <a href="../sources.html#src-knupp-2014">Knupp et al. 2014</a>). The fuel was good but not extreme — CAPE ~1,500&ndash;2,500 J/kg — while 0&ndash;1 km SRH exceeded <strong>~400 m&sup2;/s&sup2;</strong> and 0&ndash;6 km shear topped ~60 kt. Shear compensated for modest CAPE. Chapter 15 follows one storm from that day — three mesocyclones, three tornadoes, up close.</p>
+  </div>
+  <!-- Quiz Q22 -->
+  <div class="quiz rv" data-quiz="q22">
+    <span class="eyebrow">Check your understanding — LLM origins</span>
+    <p class="q">Per Coffer et al. (2023), where does most of the air — and rotation — entering a mature supercell&rsquo;s low-level mesocyclone come from?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>The lowest ~200–400 m of the ambient environment, with environmental streamwise vorticity supplying up to ~90% of LLM vertical vorticity — which is why 0&ndash;500 m SRH discriminates so well; baroclinic augmentation is real but secondary in that regime<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The forward-flank cold pool — most LLM air resides there first and picks up storm-generated spin<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The mid-levels — air subsides into the LLM from 3&ndash;6 km carrying tilted shear<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Earth&rsquo;s rotation — planetary vorticity stretched by the updraft<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Across nine simulated supercells, LLM inflow came almost exclusively from the lowest ~200–400 m of the environment (60&ndash;90% with little/no cold-pool residence), and environmental streamwise vorticity supplied up to ~90% of the LLM&rsquo;s rotation in mature strong storms — the dynamical reason 0&ndash;500 m SRH and the critical angle carry forecast skill. The nuance is regime-dependent: baroclinic/storm-generated vorticity is real and can be locally important (Bartos et al. 2022; weak-mesocyclone and cold-pool-rich regimes), so &ldquo;environment dominates&rdquo; is the strong-storm answer, not a universal one.</p>
+      <p><a href="#helicity">Revisit &sect;6.3 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 5.4 Reading the hodograph (P3: interactive iv) -->
+<section class="topic" id="hodograph" aria-labelledby="h-hodo">
+  <h3 id="h-hodo" class="rv"><span class="sec-no">6.4</span>Telling streamwise from crosswise — hodograph concepts</h3>
+  <aside class="plain-english pe-section" aria-label="In plain English">
+    <span class="pe-label">In plain English</span>
+    <p>A hodograph (the curve traced by wind arrow-tips with height) turns shear &mdash; wind changing with height &mdash; into a picture: shape reveals whether a storm ingests spin along or across its inflow. The critical angle (near-ground inflow-versus-shear angle) has two nearly interchangeable definitions.</p>
+  </aside>
+  <div class="prose rv">
+    <p>A <strong>hodograph</strong> is the curve traced by the tips of the wind vectors at successive heights, plotted in u&ndash;v space. Two constructions unlock it. The <strong>storm-relative wind</strong> at any level is the arrow from the <strong>storm-motion point</strong> to that level&rsquo;s point on the curve. And the <strong>horizontal vorticity vector</strong> is oriented <strong>90&deg; counterclockwise (left) of the local shear vector</strong> (the curve&rsquo;s tangent) — that is simply the definition of horizontal vorticity in vertically sheared flow (NH convention). So vorticity is <strong>streamwise when the storm-relative wind is parallel (or antiparallel) to the vorticity vector</strong> — equivalently, when the SR wind is <strong>perpendicular to the shear vector</strong>.</p>
+    <p>The geometry makes it visual: if the storm-motion point lies <strong>inside the arc</strong> of a curved hodograph, the SR wind crosses the curve — mostly streamwise ingestion, a large swept area, large SRH. A point <strong>on or outside</strong> the curve gives flow along the tangent — mostly crosswise. A <strong>clockwise-curving</strong> hodograph (veering winds) plus right-deviant motion keeps the vorticity aligned with the SR inflow through a deep layer — cyclonic streamwise spin favoring the <strong>right-mover</strong>; counterclockwise curvature favors the left-mover. &ldquo;Sickle-shaped&rdquo; hodographs are an outbreak signature; straight hodographs split symmetrically.</p>
+    <p>Operational displays add two conveniences. SHARPpy color-codes the trace by altitude band — <strong>red 0&ndash;3 km, green 3&ndash;6, yellow 6&ndash;9, cyan 9&ndash;12 km</strong> — with each level&rsquo;s vector starting at the previous tip (a continuous trace, not arrows from the origin). And the <strong>Bunkers right-mover</strong> estimates storm motion: the 0&ndash;6 km mean wind plus a 7.5 m/s deviation perpendicular (to the right) of the 0&ndash;6 km shear vector — an advective component (the mean wind) plus a propagation component driven by the dynamic pressure perturbations of &sect;6.2&rsquo;s Go deeper. It outperforms the older &ldquo;30R75&rdquo; rule; the left-mover mirrors it. When Bunkers fails: boundary-riding storms track parallel to the boundary (&sect;3.3), and backbuilding or training complexes break the single-storm assumption (Corfidi vectors handle those, &sect;3.3).</p>
+    <p><strong>Veering vs backing</strong> (Northern Hemisphere — the SH mirrors): <em>veering</em> (winds turning clockwise with height, marking warm advection) curves the hodograph, builds low-level SRH, and favors right-movers; <em>backing</em> favors left-movers and linear modes with reduced tornado potential. The field mnemonic is &ldquo;Veering = Violent&rdquo; — KOUN veered through the lowest 6 km. One more operational pair: the <strong>effective inflow layer</strong> (parcels with CAPE &ge; 100 J/kg <em>and</em> |CIN| &lt; 250 J/kg) defines ESRH and the effective bulk shear (inflow base to 50% of the EL height) — the primary tool for weeding out false alarms when strong low-level capping makes surface-based parameters look terrible after dark (&sect;4.5).</p>
+    <p>The <strong>critical angle</strong> zooms to the lowest levels. Two precise definitions circulate, nearly interchangeable in practice: the original (<a href="../sources.html#src-esterheld-giuliano-2008">Esterheld &amp; Giuliano 2008</a>) — angle between the <strong>10-m storm-relative inflow</strong> and the <strong>10&ndash;500 m shear vector</strong> — and the SPC mesoanalysis display — <strong>surface</strong> storm-relative wind vs the <strong>0&ndash;500 m shear vector</strong>, shown only where the effective inflow base is the ground (SBCAPE &ge; 100 J/kg, CIN &gt; &minus;250 J/kg) <span class="tag tag-ops">Ops guideline</span>. The original finding: significant-tornadic supercells <em>clustered near ~90&deg;</em> (nontornadic near ~110&deg;) <strong>in the original 67-event Oklahoma sample</strong> — near-90&deg; means nearly pure streamwise ingestion in the layer feeding the low-level mesocyclone. The hedge, stated plainly in the callout below: larger samples found <strong>no separation or reversed sign</strong>. Antiparallel counts too (that&rsquo;s anticyclonic rotation). And the hodograph is an environmental baseline: real storms modify their inflow via boundaries, cold pools, and SVCs, while storm-motion estimates (e.g., Bunkers) are approximate — deviant motion changes every derived quantity.</p>
+  </div>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed</span>
+    <p><strong>Operational use today:</strong> the SPC mesoanalysis highlights 45&ndash;135&deg; (best near 90&deg;) as a streamwise-ness snapshot — guidance, not a criterion. <strong>Evidence for:</strong></p>
+    <ul>
+      <li>Esterheld &amp; Giuliano (2008): 67 Oklahoma events — sig-tornadic supercells clustered near 90&deg;, nontornadic near ~110&deg;; 10&ndash;500 m SRH and shear discriminated better than 0&ndash;1 km versions.</li>
+      <li>Coffer &amp; Parker (2017), VORTEX2 composites: nontornadic ~140&deg; vs tornadic ~90&deg;, with 0&ndash;500 m SRH 80 vs 159 m&sup2;/s&sup2; — the geometry that decided the 9 June 2009 failure (&sect;15.5).</li>
+    </ul>
+    <p><strong>Evidence against / tension:</strong></p>
+    <ul>
+      <li>Coffer et al. (2019, 20,194 supercells) and <a href="../sources.html#src-lcl-climatology">Warren et al. (2022)</a>: critical angles moved <em>farther</em> from 90&deg; with increasing tornado rating — opposite to the operational expectation; RAP-modeled low-level wind direction strongly affects the angle.</li>
+      <li>Coniglio &amp; Parker (2020), three decades of targeted radiosondes: very little tornadic-vs-nontornadic difference in sub-500-m shear orientation.</li>
+    </ul>
+    <p class="mixed-verdict">Safest statement: an SPC operational heuristic with mixed large-sample verification — useful as a streamwise-ness snapshot, not a discriminator and never a tornado &ldquo;test.&rdquo;</p>
+  </div>
+  <!-- T9 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 11 — Four hodograph shape archetypes (shape &gt; magnitude)</caption>
+      <thead><tr><th scope="col">Shape</th><th scope="col">Storm mode &amp; tornado potential</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Shape">Straight-line</td><td data-label="Potential">Multicell / pulse; minimal tornado risk (symmetric splitting)</td></tr>
+        <tr><td data-label="Shape">Classic curved &ldquo;sickle&rdquo;</td><td data-label="Potential">Right-moving supercells; moderate&ndash;high tornado potential</td></tr>
+        <tr><td data-label="Shape">Looped / S-shaped</td><td data-label="Potential">Very large low-level curvature with strong deep shear — <span class="warm">often violent, EF3+</span>; KOUN and BMX sit here</td></tr>
+        <tr><td data-label="Shape">Weak / small</td><td data-label="Potential">Ordinary cells</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- Interactive (iv): hodograph -->
+  <div class="diagram rv" id="hodo-diagram">
+    <header><h4>The hodograph, hands-on</h4>
+    <p class="instr">Drag the teal storm-motion point (or use arrow keys / the jog pad). Watch the streamwise leg grow as you move inside the curve&rsquo;s arc — and check the critical angle.</p></header>
+    <div class="stage">
+      <svg id="hodo-svg" viewBox="0 0 600 600" role="img" aria-labelledby="ho-t ho-d">
+        <title id="ho-t">Interactive hodograph with draggable storm-motion point</title>
+        <desc id="ho-d">A curved amber hodograph from the surface to 6 km with labeled altitude dots. A draggable teal storm-motion point draws a storm-relative wind arrow to the low-level point on the curve, decomposed into a glowing teal streamwise leg and a gray crosswise leg relative to the local vorticity vector, which points 90 degrees left of the shear vector.</desc>
+        <defs>
+          <marker id="ho-ah-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent-teal)"/></marker>
+          <marker id="ho-ah-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748E"/></marker>
+          <marker id="ho-ah-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent-amber)"/></marker>
+        </defs>
+        <!-- grid -->
+        <g id="ho-grid"></g>
+        <!-- wind vectors overlay -->
+        <g id="ho-vectors" opacity="0" style="transition:opacity .25s"></g>
+        <!-- shear + vorticity overlay -->
+        <g id="ho-shear" opacity="0" style="transition:opacity .25s"></g>
+        <!-- SRH swept-area shading (N5b) -->
+        <g id="ho-srh" opacity="0" style="transition:opacity .25s"></g>
+        <!-- Bunkers / Corfidi markers (N5b) -->
+        <g id="ho-bunkers" opacity="0" style="transition:opacity .25s"></g>
+        <!-- critical-angle wedge (N13) -->
+        <g id="ho-ca"></g>
+        <!-- hodograph curve -->
+        <path id="ho-curve" d="M 322 234 C 321 222 319 214 316.5 206.5 C 314 199 308 186 305.5 179 C 300 165 278 138 261.5 129.5 C 245 121 216 100 201 91"
+              fill="none" stroke="var(--accent-amber)" stroke-width="2.5" style="transition:opacity .18s"/>
+        <g id="ho-dots" style="transition:opacity .18s"></g>
+        <!-- storm-relative wind + decomposition -->
+        <g id="ho-probe"></g>
+        <!-- storm motion point -->
+        <g id="ho-point" role="slider" tabindex="0" aria-label="Storm motion point, in knots"
+           aria-valuemin="0" aria-valuemax="50" aria-valuenow="25" aria-valuetext="">
+          <circle id="ho-hit" r="24" fill="transparent"/>
+          <circle id="ho-dot" r="9" fill="var(--bg-float)" stroke="var(--accent-teal)" stroke-width="2.5"/>
+          <circle r="3" fill="var(--accent-teal)"/>
+        </g>
+        <g id="ho-labels" style="pointer-events:none"></g>
+      </svg>
+    </div>
+    <div class="controls">
+      <button class="pill" data-hodo="vectors" role="switch" aria-checked="false"><span class="dot"></span>Wind vectors</button>
+      <button class="pill" data-hodo="shear" role="switch" aria-checked="false"><span class="dot"></span>Shear + vorticity vectors</button>
+      <div class="jog" role="group" aria-label="Nudge storm motion point">
+        <span></span><button data-jog="0,1" aria-label="Nudge up">&#9650;</button><span></span>
+        <button data-jog="-1,0" aria-label="Nudge left">&#9664;</button><span class="jog-c"></span><button data-jog="1,0" aria-label="Nudge right">&#9654;</button>
+        <span></span><button data-jog="0,-1" aria-label="Nudge down">&#9660;</button><span></span>
+      </div>
+      <div class="tabs hodo-presets" role="tablist" aria-label="Hodograph preset">
+        <button role="tab" data-preset="classic" aria-selected="true">Classic sickle</button>
+        <button role="tab" data-preset="bmx" aria-selected="false" tabindex="-1">BMX fish hook</button>
+        <button role="tab" data-preset="straight" aria-selected="false" tabindex="-1">Straight</button>
+        <button role="tab" data-preset="weak" aria-selected="false" tabindex="-1">Weak</button>
+      </div>
+      <button class="pill" data-hodo2="bunkers" role="switch" aria-checked="false"><span class="dot"></span>Bunkers RM/LM</button>
+      <button class="pill" data-hodo2="corfidi" role="switch" aria-checked="false"><span class="dot"></span>Corfidi pair</button>
+      <button class="pill" data-hodo2="srh" role="switch" aria-checked="false"><span class="dot"></span>SRH swept area</button>
+      <button class="pill" data-hodo2="ca" role="switch" aria-checked="false"><span class="dot"></span>Critical angle</button>
+      <span class="tabs" role="group" aria-label="Critical angle definition" style="display:inline-flex">
+        <button role="button" data-cadef="eg" aria-pressed="true" title="Esterheld &amp; Giuliano 2008: 10-m storm-relative wind vs the 10&ndash;500 m shear vector">E&amp;G 2008</button>
+        <button role="button" data-cadef="spc" aria-pressed="false" title="SPC mesoanalysis: surface storm-relative wind vs the 0&ndash;500 m shear vector">SPC</button>
+      </span>
+      <button class="pill" id="ho-ca-evid" aria-expanded="false" aria-controls="ho-ca-panel"><span class="dot"></span>Evidence?</button>
+    </div>
+    <div class="ca-panel" id="ho-ca-panel" hidden>
+      <strong>Mixed evidence.</strong> Sig-tor supercells clustered near 90&deg; in the original 67-event Oklahoma sample (Esterheld &amp; Giuliano 2008), and the VORTEX2 composites separated on it (Coffer &amp; Parker 2017) — but larger samples found weak, no, or reversed separation (Coffer et al. 2019, n = 20,194; Coniglio &amp; Parker 2020; Warren et al. 2022), and RAP-modeled low-level wind direction strongly affects the angle. Use as a streamwise-ness snapshot, never a tornado test. <a href="#hodograph">&sect;6.4</a> has the full callout.
+    </div>
+    <div class="readout" id="ho-readout" aria-live="polite"></div>
+    <div class="diag-footer">
+      <button class="btn-reset" data-reset>Reset</button>
+      <span class="fig-no">Fig. 14</span>
+    </div>
+    <details><summary>Describe this diagram</summary>
+      <p>A quadrant grid marked in knots, centered at the origin. An amber curve — the hodograph — rises from near the center (surface wind) and bends clockwise toward the upper left (6 km wind), with dots marking 0, 0.5, 1, 3, and 6 km. A teal draggable storm-motion point sits inside the curve&rsquo;s arc. From it, an arrow to the low-level part of the curve shows the storm-relative wind; that arrow is split into a glowing teal leg aligned with the local vorticity vector (streamwise) and a gray leg perpendicular to it (crosswise). A readout reports whether the ingestion is mostly streamwise, mixed, or mostly crosswise, plus the critical angle in degrees relative to its ~90&deg; target.</p>
+    </details>
+  </div>
+  <!-- T1 (W3): hodograph sketcher — draggable wind vectors with live SRH -->
+  <div class="diagram rv" id="hodo-sketcher">
+    <header><h4>The hodograph sketcher — draw the wind profile yourself</h4>
+    <p class="instr">Drag the 0, 1, 3 and 6 km wind tips (mouse, touch, or Tab to a tip and use the arrow keys; Shift+arrow nudges 5 kt). The storm-motion marker re-derives itself as the Bunkers right-mover on every change, and 0&ndash;1 / 0&ndash;3 km SRH and 0&ndash;6 km bulk shear recompute live against the operational guidelines (~).</p></header>
+    <div class="stage hsk-stage">
+      <noscript>
+        <div class="ns-fig">
+          <svg viewBox="0 0 600 600" role="img" aria-label="Static hodograph of a classic Oklahoma tornado-day wind profile: altitude-banded trace from the surface to 12 km with the Bunkers right-mover storm motion marked and the 0 to 1 and 0 to 3 km storm-relative helicity areas shaded."><rect width="600" height="600" fill="#0A101D"/><circle cx="300" cy="300" r="92.0" fill="none" stroke="#1B2740" stroke-width="1"/><text x="388.0" y="314" text-anchor="end" font-size="11" fill="#7C8DB0">20</text><circle cx="300" cy="300" r="184.0" fill="none" stroke="#1B2740" stroke-width="1"/><text x="480.0" y="314" text-anchor="end" font-size="11" fill="#7C8DB0">40</text><circle cx="300" cy="300" r="276.0" fill="none" stroke="#1B2740" stroke-width="1"/><text x="572.0" y="314" text-anchor="end" font-size="11" fill="#7C8DB0">60</text><line x1="300" y1="300" x2="540.0" y2="300.0" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="469.7" y2="469.7" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="300.0" y2="540.0" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="130.3" y2="469.7" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="60.0" y2="300.0" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="130.3" y2="130.3" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="300.0" y2="60.0" stroke="#141E33" stroke-width="1"/><line x1="300" y1="300" x2="469.7" y2="130.3" stroke="#141E33" stroke-width="1"/><text x="546" y="304" font-size="11" fill="#7C8DB0">kt</text><polygon points="389.5,198.0 235.6,281.6 286.2,175.8 350.6,129.8" fill="#F2A93B" opacity=".10"/><polygon points="389.5,198.0 235.6,281.6 286.2,175.8" fill="#F87171" opacity=".18"/><line x1="235.6" y1="281.6" x2="286.2" y2="175.8" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><line x1="286.2" y1="175.8" x2="350.6" y2="129.8" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><line x1="350.6" y1="129.8" x2="428.8" y2="106.8" stroke="#34D399" stroke-width="3" stroke-linecap="round"/><line x1="428.8" y1="106.8" x2="475.7" y2="93.0" stroke="#F2A93B" stroke-width="3" stroke-linecap="round"/><line x1="475.7" y1="93.0" x2="514.8" y2="81.5" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/><circle cx="235.6" cy="281.6" r="7" fill="#0A101D" stroke="#F87171" stroke-width="2.5"/><text x="246.6" y="285.6" font-size="11" fill="#F87171" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">0 km</text><circle cx="286.2" cy="175.8" r="7" fill="#0A101D" stroke="#F87171" stroke-width="2.5"/><text x="297.2" y="179.8" font-size="11" fill="#F87171" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">1 km</text><circle cx="350.6" cy="129.8" r="7" fill="#0A101D" stroke="#F87171" stroke-width="2.5"/><text x="361.6" y="133.8" font-size="11" fill="#F87171" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">3 km</text><circle cx="428.8" cy="106.8" r="7" fill="#0A101D" stroke="#34D399" stroke-width="2.5"/><text x="439.8" y="110.8" font-size="11" fill="#34D399" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">6 km</text><circle cx="475.7" cy="93.0" r="7" fill="#0A101D" stroke="#F2A93B" stroke-width="2.5"/><text x="486.7" y="97.0" font-size="11" fill="#F2A93B" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">9 km</text><circle cx="514.8" cy="81.5" r="7" fill="#0A101D" stroke="#38BDF8" stroke-width="2.5"/><text x="525.8" y="85.5" font-size="11" fill="#38BDF8" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">12 km</text><circle cx="389.5" cy="198.0" r="6" fill="none" stroke="#2DD4BF" stroke-width="2"/><text x="399.5" y="214.0" font-size="11" fill="#2DD4BF" style="paint-order:stroke" stroke="#0A101D" stroke-width="3.5" stroke-linejoin="round">RM (Bunkers)</text><text x="20" y="26" font-size="13" fill="#C7D3E8">Classic OK tornado day (synthetic, ~) — static preview</text></svg>
+          <p><strong>Static preview (JavaScript is off).</strong> The interactive sketcher lets you drag the 0, 1, 3 and 6 km wind vectors and recomputes the Bunkers right-mover storm motion, 0&ndash;1 and 0&ndash;3 km storm-relative helicity (SRH, twice the shaded swept areas), and 0&ndash;6 km bulk shear live. On this classic tornado-day profile the sketcher reads 0&ndash;1 km SRH &asymp; 150 m&sup2;/s&sup2;, 0&ndash;3 km &asymp; 230, and 0&ndash;6 km shear &asymp; 57 kt — the strongly favorable geometry of &sect;6.3&ndash;6.4.</p>
+        </div>
+      </noscript>
+    </div>
+    <div class="controls hsk-controls"></div>
+    <div class="readout hsk-readout" aria-live="polite">Pick a preset or drag the wind tips: 0&ndash;1 km SRH, 0&ndash;3 km SRH, and 0&ndash;6 km bulk shear recompute live, with a guideline verdict. (The dragging itself needs JavaScript.)</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A quadrant grid marked in knots, centered at the origin. A wind-profile trace connects the tips of the wind vectors at 0, 1, 3, 6, 9 and 12 km, color-banded SHARPpy-style — red below 3 km, green 3&ndash;6, yellow 6&ndash;9, cyan 9&ndash;12. The lowest four tips are draggable handles. A teal ring marks the Bunkers right-mover storm motion, recomputed from the current vectors; red and amber shaded polygons show the storm-relative swept areas that give the 0&ndash;1 and 0&ndash;3 km SRH. A readout reports both SRH values, the 0&ndash;6 km bulk shear, and a verdict chip (marginal / favorable / strongly favorable) with a one-sentence reason tied to the site&rsquo;s operational guidelines.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Storm motion: Bunkers right-mover, recomputed live (0&ndash;6 km mean wind + 7.5 m/s to the right of the 0&ndash;6 km shear vector, &sect;6.4). SRH = twice the signed area swept by the storm-relative wind, integrated by trapezoids over the straight 0&ndash;1&ndash;3&ndash;6 km segments (m&sup2;/s&sup2;); the 9 and 12 km tips extend the 3&ndash;6 km shear (~). Synthetic profiles, ~.</span>
+      <span class="photo-no">Tool</span>
+    </div>
+  </div>
+</section>
+<!-- CHAPTER 6 — PUTTING IT ALL TOGETHER (synthesis) -->
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#two-ingredients">6.1 What initiates convection vs what creates a mesocyclone</a></li>
+    <li><a href="#shear">6.2 Vertical wind shear, tilting, and stretching</a></li>
+    <li><a href="#helicity">6.3 Storm-relative helicity and streamwise vorticity</a></li>
+    <li><a href="#hodograph">6.4 Telling streamwise from crosswise — hodograph concepts</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>Initiation (thermodynamics) and mesocyclogenesis (kinematics) are separate gates — big CAPE alone does not make tornado days.</li>
+  <li>Vertical wind shear is horizontal vorticity; the updraft tilts it upright, then stretching amplifies it.</li>
+  <li>Tilting reorients but does not amplify; stretching magnifies but creates nothing — the two steps are distinct.</li>
+  <li>Storm-relative helicity measures how much streamwise spin a moving storm ingests; it depends on storm motion.</li>
+  <li>Air entering the low-level mesocyclone comes almost exclusively from the lowest ~200–400 m of the environment.</li>
+  <li>Clockwise-curving hodographs favor right-movers; the critical angle is an operational heuristic with mixed verification.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q6 — B. False — the statement has the two steps reversed &middot; q22 — A. The lowest ~200–400 m of the ambient environment, with environmental streamwise vorticity supplying up to…</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch05.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;5 &middot; The Cold Side</span></a><a class="next" href="ch07.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;7 &middot; Tornadogenesis: The Research Frontier</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch active" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

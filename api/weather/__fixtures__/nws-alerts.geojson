@@ -1,0 +1,865 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0-KEEPALIVE-36300",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0-KEEPALIVE-36300",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0-KEEPALIVE-36300",
+    "areaDesc": "Montgomery",
+    "geocode": {
+     "SAME": [
+      "024031"
+     ],
+     "UGC": [
+      "MDC031"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/MDC031"
+    ],
+    "references": [],
+    "sent": "2026-08-02T23:36:19+00:00",
+    "effective": "2026-08-02T23:36:19+00:00",
+    "onset": null,
+    "expires": "2026-08-02T23:46:19+00:00",
+    "ends": null,
+    "status": "Test",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Unknown",
+    "certainty": "Unknown",
+    "urgency": "Unknown",
+    "event": "Test Message",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS",
+    "headline": null,
+    "description": "Monitoring message only. Please disregard.",
+    "instruction": "Monitoring message only. Please disregard.",
+    "response": "None",
+    "note": "This is only a test for monitoring of vital dissemination systems.",
+    "parameters": {
+     "AWIPSidentifier": [
+      "KEPWBC"
+     ],
+     "WMOidentifier": [
+      "NZUS91 KWBC 022336"
+     ],
+     "BLOCKCHANNEL": [
+      "CMAS",
+      "EAS",
+      "NWEM"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "TST"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7d29f7649fad83be90b1701dc43492620f4898f2.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -79.53,
+       41.71
+      ],
+      [
+       -79.34,
+       41.76
+      ],
+      [
+       -79.3,
+       41.63
+      ],
+      [
+       -79.6,
+       41.63
+      ],
+      [
+       -79.53,
+       41.71
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.7d29f7649fad83be90b1701dc43492620f4898f2.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.7d29f7649fad83be90b1701dc43492620f4898f2.001.1",
+    "areaDesc": "Warren, PA",
+    "geocode": {
+     "SAME": [
+      "042123"
+     ],
+     "UGC": [
+      "PAC123"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/PAC123"
+    ],
+    "references": [],
+    "sent": "2026-08-02T19:23:00-04:00",
+    "effective": "2026-08-02T19:23:00-04:00",
+    "onset": "2026-08-02T19:23:00-04:00",
+    "expires": "2026-08-02T20:00:00-04:00",
+    "ends": "2026-08-02T20:00:00-04:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS State College PA",
+    "headline": "Tornado Warning issued August 2 at 7:23PM EDT until August 2 at 8:00PM EDT by NWS State College PA",
+    "description": "TORCTP\n\nThe National Weather Service in State College PA has issued a\n\n* Tornado Warning for...\nSouthwestern Warren County in north central Pennsylvania...\n\n* Until 800 PM EDT.\n\n* At 722 PM EDT, a severe thunderstorm capable of producing a tornado\nwas located over Enterprise, moving east at 20 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed.\nDamage to roofs, windows, and vehicles will occur.  Tree\ndamage is likely.\n\n* This tornadic thunderstorm will remain over mainly rural areas of\nsouthwestern Warren County, including the following locations...\nTidioute.",
+    "instruction": "TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows. If you are outdoors, in a\nmobile home, or in a vehicle, move to the closest substantial shelter\nand protect yourself from flying debris.",
+    "response": "Shelter",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "TORCTP"
+     ],
+     "WMOidentifier": [
+      "WFUS51 KCTP 022323"
+     ],
+     "eventMotionDescription": [
+      "2026-08-02T23:22:00-00:00...storm...252DEG...18KT...41.65,-79.52"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.NEW.KCTP.TO.W.0025.260802T2323Z-260803T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-08-02T20:00:00-04:00"
+     ],
+     "WEAHandling": [
+      "Imminent Threat"
+     ],
+     "CMAMtext": [
+      "NWS: TORNADO WARNING in this area til 8:00 PM EDT. Take shelter now. Check media."
+     ],
+     "CMAMlongtext": [
+      "National Weather Service: TORNADO WARNING in this area until 8:00 PM EDT. Take shelter now in a basement or an interior room on the lowest floor of a sturdy building. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris. Check media."
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "TOR"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.775c75493869b89c3affe32e6b2d2a0b40c37821.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -109.05,
+       33.21
+      ],
+      [
+       -108.66,
+       33.21
+      ],
+      [
+       -108.48,
+       33.2
+      ],
+      [
+       -108.62,
+       32.78
+      ],
+      [
+       -109.05,
+       32.78
+      ],
+      [
+       -109.05,
+       33.21
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.775c75493869b89c3affe32e6b2d2a0b40c37821.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.775c75493869b89c3affe32e6b2d2a0b40c37821.001.1",
+    "areaDesc": "Upper Gila River Valley; Southwest Desert/Lower Gila River Valley; Southern Gila Region Highlands/Black Range",
+    "geocode": {
+     "SAME": [
+      "035017",
+      "035023",
+      "035051"
+     ],
+     "UGC": [
+      "NMZ401",
+      "NMZ404",
+      "NMZ426"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/NMZ401",
+     "https://api.weather.gov/zones/forecast/NMZ404",
+     "https://api.weather.gov/zones/forecast/NMZ426"
+    ],
+    "references": [],
+    "sent": "2026-08-02T17:36:00-06:00",
+    "effective": "2026-08-02T17:36:00-06:00",
+    "onset": "2026-08-02T17:36:00-06:00",
+    "expires": "2026-08-02T18:15:00-06:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS El Paso Tx/Santa Teresa NM",
+    "headline": "Special Weather Statement issued August 2 at 5:36PM MDT by NWS El Paso Tx/Santa Teresa NM",
+    "description": "At 535 PM MDT, Doppler radar was tracking a cluster of strong\nthunderstorms 7 miles north of Buckhorn, moving southwest at 30 mph.\n\nHAZARD...Wind gusts of 50 to 55 mph and pea size hail.\n\nSOURCE...Radar indicated.\n\nIMPACT...Gusty winds could knock down tree limbs and blow around\nunsecured objects. Minor hail damage to vegetation is\npossible.\n\nLocations impacted include...\nCliff, Mule Creek, Buckhorn, Riverside, Gila, Aldo Leopold Vista,\nMogollon Box Day Use Area, and Brushy Mountain.",
+    "instruction": "If outdoors, consider seeking shelter inside a building.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSEPZ"
+     ],
+     "WMOidentifier": [
+      "WWUS84 KEPZ 022336"
+     ],
+     "NWSheadline": [
+      "STRONG THUNDERSTORMS WILL IMPACT NORTHWESTERN GRANT COUNTY THROUGH 615 PM MDT"
+     ],
+     "eventMotionDescription": [
+      "2026-08-02T23:35:00-00:00...storm...031DEG...26KT...33.14,-108.71"
+     ],
+     "maxWindGust": [
+      "55 MPH"
+     ],
+     "maxHailSize": [
+      "0.25"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.002.1",
+    "areaDesc": "Central and Southeast Phillips; Petroleum; Garfield",
+    "geocode": {
+     "SAME": [
+      "030071",
+      "030069",
+      "030033"
+     ],
+     "UGC": [
+      "MTZ016",
+      "MTZ021",
+      "MTZ022"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ016",
+     "https://api.weather.gov/zones/forecast/MTZ021",
+     "https://api.weather.gov/zones/forecast/MTZ022"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d34cd7520cfb6c881a244a06186baa983dcd1053.003.2",
+      "identifier": "urn:oid:2.49.0.1.840.0.d34cd7520cfb6c881a244a06186baa983dcd1053.003.2",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T11:40:00-06:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.003.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.003.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T13:10:00-06:00"
+     }
+    ],
+    "sent": "2026-08-02T17:36:00-06:00",
+    "effective": "2026-08-02T17:36:00-06:00",
+    "onset": "2026-08-02T17:36:00-06:00",
+    "expires": "2026-08-02T18:45:00-06:00",
+    "ends": "2026-08-02T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Lake Wind Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Glasgow MT",
+    "headline": "Lake Wind Advisory issued August 2 at 5:36PM MDT until August 2 at 6:00PM MDT by NWS Glasgow MT",
+    "description": "The threat has ended. Breezy conditions will remain through the\nevening, but no longer pose a significant threat.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWGGW"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KGGW 022336"
+     ],
+     "NWSheadline": [
+      "LAKE WIND ADVISORY WILL EXPIRE AT 6 PM MDT THIS EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXP.KGGW.LW.Y.0034.000000T0000Z-260803T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-08-02T18:00:00-06:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a810ccbf851156b5f1eff6e9cc6340551649d7ed.001.2,2026-08-02T01:05:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2e3054fbd675aef87cfc66f55cade2b537e6144a.001.2,2026-08-01T11:47:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b11673a5d4cb0c7a771e64092632ce7dd13d8dc8.001.2,2026-07-31T23:57:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.dcf5b211e4676ac0f42aba30f5e5564fb7eee79e.001.3,2026-07-31T11:20:00-06:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "LWY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.001.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.001.2",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.001.2",
+    "areaDesc": "Central and Southern Valley; McCone",
+    "geocode": {
+     "SAME": [
+      "030105",
+      "030055"
+     ],
+     "UGC": [
+      "MTZ017",
+      "MTZ023"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ017",
+     "https://api.weather.gov/zones/forecast/MTZ023"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T13:10:00-06:00"
+     }
+    ],
+    "sent": "2026-08-02T17:36:00-06:00",
+    "effective": "2026-08-02T17:36:00-06:00",
+    "onset": "2026-08-02T17:36:00-06:00",
+    "expires": "2026-08-02T18:45:00-06:00",
+    "ends": "2026-08-02T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Dense Smoke Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Glasgow MT",
+    "headline": "Dense Smoke Advisory issued August 2 at 5:36PM MDT until August 2 at 6:00PM MDT by NWS Glasgow MT",
+    "description": "The threat has ended. For the Dense Smoke Advisory, areas of reduced\nvisibility and low air quality will remain through the evening, but\nno longer pose a significant threat. For the Lake Wind Advisory,\nbreezy conditions will remain through the evening, but no longer pose\na significant threat.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWGGW"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KGGW 022336"
+     ],
+     "NWSheadline": [
+      "LAKE WIND ADVISORY WILL EXPIRE AT 6 PM MDT THIS EVENING... ...DENSE SMOKE ADVISORY WILL EXPIRE AT 6 PM MDT THIS EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXP.KGGW.SM.Y.0001.000000T0000Z-260803T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-08-02T18:00:00-06:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SMY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.001.1",
+    "areaDesc": "Central and Southern Valley; McCone",
+    "geocode": {
+     "SAME": [
+      "030105",
+      "030055"
+     ],
+     "UGC": [
+      "MTZ017",
+      "MTZ023"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ017",
+     "https://api.weather.gov/zones/forecast/MTZ023"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d34cd7520cfb6c881a244a06186baa983dcd1053.001.2",
+      "identifier": "urn:oid:2.49.0.1.840.0.d34cd7520cfb6c881a244a06186baa983dcd1053.001.2",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T11:40:00-06:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.d34cd7520cfb6c881a244a06186baa983dcd1053.003.2",
+      "identifier": "urn:oid:2.49.0.1.840.0.d34cd7520cfb6c881a244a06186baa983dcd1053.003.2",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T11:40:00-06:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.001.2",
+      "identifier": "urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.001.2",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T13:10:00-06:00"
+     }
+    ],
+    "sent": "2026-08-02T17:36:00-06:00",
+    "effective": "2026-08-02T17:36:00-06:00",
+    "onset": "2026-08-02T17:36:00-06:00",
+    "expires": "2026-08-02T18:45:00-06:00",
+    "ends": "2026-08-02T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Lake Wind Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Glasgow MT",
+    "headline": "Lake Wind Advisory issued August 2 at 5:36PM MDT until August 2 at 6:00PM MDT by NWS Glasgow MT",
+    "description": "The threat has ended. For the Dense Smoke Advisory, areas of reduced\nvisibility and low air quality will remain through the evening, but\nno longer pose a significant threat. For the Lake Wind Advisory,\nbreezy conditions will remain through the evening, but no longer pose\na significant threat.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWGGW"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KGGW 022336"
+     ],
+     "NWSheadline": [
+      "LAKE WIND ADVISORY WILL EXPIRE AT 6 PM MDT THIS EVENING... ...DENSE SMOKE ADVISORY WILL EXPIRE AT 6 PM MDT THIS EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXP.KGGW.LW.Y.0034.000000T0000Z-260803T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-08-02T18:00:00-06:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a810ccbf851156b5f1eff6e9cc6340551649d7ed.002.2,2026-08-02T01:05:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a810ccbf851156b5f1eff6e9cc6340551649d7ed.001.2,2026-08-02T01:05:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2e3054fbd675aef87cfc66f55cade2b537e6144a.002.2,2026-08-01T11:47:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.2e3054fbd675aef87cfc66f55cade2b537e6144a.001.2,2026-08-01T11:47:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b11673a5d4cb0c7a771e64092632ce7dd13d8dc8.002.2,2026-07-31T23:57:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b11673a5d4cb0c7a771e64092632ce7dd13d8dc8.001.2,2026-07-31T23:57:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.dcf5b211e4676ac0f42aba30f5e5564fb7eee79e.002.3,2026-07-31T11:20:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.dcf5b211e4676ac0f42aba30f5e5564fb7eee79e.001.3,2026-07-31T11:20:00-06:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "LWY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.003.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.003.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.8ca3b4ec66bbe20bc6ccc39f3479e3a81801382a.003.1",
+    "areaDesc": "Western Roosevelt; Richland; Dawson; Wibaux; Northern Phillips; Northern Valley; Eastern Roosevelt",
+    "geocode": {
+     "SAME": [
+      "030085",
+      "030083",
+      "030021",
+      "030109",
+      "030071",
+      "030105"
+     ],
+     "UGC": [
+      "MTZ020",
+      "MTZ024",
+      "MTZ025",
+      "MTZ027",
+      "MTZ059",
+      "MTZ061",
+      "MTZ062"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/MTZ020",
+     "https://api.weather.gov/zones/forecast/MTZ024",
+     "https://api.weather.gov/zones/forecast/MTZ025",
+     "https://api.weather.gov/zones/forecast/MTZ027",
+     "https://api.weather.gov/zones/forecast/MTZ059",
+     "https://api.weather.gov/zones/forecast/MTZ061",
+     "https://api.weather.gov/zones/forecast/MTZ062"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.8558c1edb0d25f7a922db77d4beb6df77339085d.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T13:10:00-06:00"
+     }
+    ],
+    "sent": "2026-08-02T17:36:00-06:00",
+    "effective": "2026-08-02T17:36:00-06:00",
+    "onset": "2026-08-02T17:36:00-06:00",
+    "expires": "2026-08-02T18:45:00-06:00",
+    "ends": "2026-08-02T18:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Dense Smoke Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Glasgow MT",
+    "headline": "Dense Smoke Advisory issued August 2 at 5:36PM MDT until August 2 at 6:00PM MDT by NWS Glasgow MT",
+    "description": "The threat has ended. Areas of reduced visibility and low air quality\nwill remain through the evening, but no longer pose a significant\nthreat.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "NPWGGW"
+     ],
+     "WMOidentifier": [
+      "WWUS75 KGGW 022336"
+     ],
+     "NWSheadline": [
+      "DENSE SMOKE ADVISORY WILL EXPIRE AT 6 PM MDT THIS EVENING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXP.KGGW.SM.Y.0001.000000T0000Z-260803T0000Z/"
+     ],
+     "eventEndingTime": [
+      "2026-08-02T18:00:00-06:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SMY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bb642daad43c92b78f0939c2b89e4515e8a18129.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.86,
+       41.6
+      ],
+      [
+       -76.52,
+       41.87
+      ],
+      [
+       -76.35,
+       42
+      ],
+      [
+       -76.15,
+       42
+      ],
+      [
+       -76.14,
+       41.95
+      ],
+      [
+       -76.13,
+       41.78
+      ],
+      [
+       -76.12,
+       41.65
+      ],
+      [
+       -76.15,
+       41.65
+      ],
+      [
+       -76.2,
+       41.65
+      ],
+      [
+       -76.2,
+       41.64
+      ],
+      [
+       -76.2,
+       41.63
+      ],
+      [
+       -76.21,
+       41.61
+      ],
+      [
+       -76.22,
+       41.55
+      ],
+      [
+       -76.23,
+       41.54
+      ],
+      [
+       -76.75,
+       41.58
+      ],
+      [
+       -76.79,
+       41.59
+      ],
+      [
+       -76.86,
+       41.6
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.bb642daad43c92b78f0939c2b89e4515e8a18129.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.bb642daad43c92b78f0939c2b89e4515e8a18129.001.1",
+    "areaDesc": "Bradford, PA",
+    "geocode": {
+     "SAME": [
+      "042015"
+     ],
+     "UGC": [
+      "PAC015"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/PAC015"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.08b38e9dd67110d574041a828aac76107c4e78ff.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.08b38e9dd67110d574041a828aac76107c4e78ff.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-08-02T17:19:00-04:00"
+     }
+    ],
+    "sent": "2026-08-02T19:34:00-04:00",
+    "effective": "2026-08-02T19:34:00-04:00",
+    "onset": "2026-08-02T19:34:00-04:00",
+    "expires": "2026-08-02T21:15:00-04:00",
+    "ends": "2026-08-02T21:15:00-04:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Immediate",
+    "event": "Flash Flood Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Binghamton NY",
+    "headline": "Flash Flood Warning issued August 2 at 7:34PM EDT until August 2 at 9:15PM EDT by NWS Binghamton NY",
+    "description": "FFWBGM\n\nThe National Weather Service in Binghamton has extended the\n\n* Flash Flood Warning for...\nBradford County in northeastern Pennsylvania...\n\n* Until 915 PM EDT.\n\n* At 734 PM EDT, Doppler radar indicated heavy rain across\nsoutheastern Bradford County. Between 1.5 and 2.5 inches of rain\nhas already fallen and another round of intense rainfall is now\npushing into the area. Flash flooding is ongoing or expected to\nbegin shortly.\n\nHAZARD...Life threatening flash flooding. Heavy rain producing\nflash flooding.\n\nSOURCE...Radar indicated.\n\nIMPACT...Life threatening flash flooding of creeks and streams,\nurban areas, highways, streets and underpasses.\n\n* Some locations that will experience flash flooding include...\nTowanda, Wyalusing, Wysox, Ulster, North Towanda, Windham, Herrick,\nRome, New Albany, Le Raysville, Overton, Burlington, Monroeton,\nSouth Branch, Franklindale, Herrickville, Camptown, Sugar Run,\nBrushville and Rushville.",
+    "instruction": "Turn around, don't drown when encountering flooded roads. Most flood\ndeaths occur in vehicles.\n\nPlease report observed flooding to local emergency services or law\nenforcement and request they pass this information to the National\nWeather Service when you can do so safely.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "FFWBGM"
+     ],
+     "WMOidentifier": [
+      "WGUS51 KBGM 022334"
+     ],
+     "flashFloodDetection": [
+      "RADAR INDICATED"
+     ],
+     "flashFloodDamageThreat": [
+      "CONSIDERABLE"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.EXT.KBGM.FF.W.0033.000000T0000Z-260803T0115Z/"
+     ],
+     "eventEndingTime": [
+      "2026-08-02T21:15:00-04:00"
+     ],
+     "WEAHandling": [
+      "Imminent Threat"
+     ],
+     "CMAMtext": [
+      "NWS: FLASH FLOOD WARNING this area til 9:15 PM EDT. Avoid flooded areas."
+     ],
+     "CMAMlongtext": [
+      "National Weather Service: A FLASH FLOOD WARNING is in effect for this area until 9:15 PM EDT. This is a dangerous and life-threatening situation. Do not attempt to travel unless you are fleeing an area subject to flooding or under an evacuation order."
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "FFW"
+     ],
+     "NationalWeatherService": [
+      "FFW"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A supercell is a heat engine: warm inflow fuels the updraft, cold outflow spreads beneath — and the balance decides tornado potential.">
+<meta property="og:title" content="Chapter 2: Breathing In, Breathing Out — Inside a Tornado">
+<meta property="og:description" content="A supercell is a heat engine: warm inflow fuels the updraft, cold outflow spreads beneath — and the balance decides tornado potential.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 2: Breathing In, Breathing Out — Inside a Tornado">
+<meta name="twitter:description" content="A supercell is a heat engine: warm inflow fuels the updraft, cold outflow spreads beneath — and the balance decides tornado potential.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 2: Breathing In, Breathing Out — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 2/15">Ch 2 · Breathing In, Breathing Out</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;2 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch active" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track1">Track I &mdash; The Storm</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;2</span></nav><div class="chapter-band has-img" id="ch2" style="--band-img:url(../assets/img/anat-striated.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">02</span>
+    <span class="kicker">Chapter&nbsp;2 / 15 <span class="read-time">&middot; ~15 min read</span></span>
+    <h2>Breathing In, Breathing Out</h2>
+    <p class="intro">A supercell is a heat engine with an intake and an exhaust: warm, moist inflow feeds the updraft while rain-cooled outflow spreads away from downdrafts. The contest between the two decides the storm&rsquo;s health — and its tornado potential.</p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>A supercell is a heat engine: warm, moist air flows in as fuel, and cold, rain-chilled air spreads out as exhaust. Too much exhaust chokes the updraft, but a little cold air actually helps build rotation near the ground. Tornadoes favor the in-between balance &mdash; and the balance can flip within minutes.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-25">HP / LP</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#balance">2.1 The contest</a><a href="#diagnosing">2.2 Reading it</a><a href="#airflow">2.3 Airflow</a>
+    </div></nav>
+<!-- 2.1 Inflow vs outflow dominance (interactive iii + table T1) -->
+<section class="topic" id="balance" aria-labelledby="h-balance">
+  <h3 id="h-balance" class="rv"><span class="sec-no">2.1</span>Inflow vs outflow dominance — why balance matters</h3>
+  <div class="prose rv">
+    <p>A supercell is a continuous contest between <strong class="warm" style="color:var(--inflow)">warm, moist inflow</strong> — the updraft&rsquo;s fuel — and <strong class="cold" style="color:var(--outflow)">rain-cooled outflow</strong>, the cold exhaust of its downdrafts. When the storm is <strong>inflow-dominant</strong>, the updraft ingests undisturbed warm air faster than cold air can spread beneath it; the storm stays surface-based and healthy. When it is <strong>outflow-dominant</strong>, dense cold air spreads faster than the updraft can process it, undercutting and choking the updraft.</p>
+    <p>Why does outflow choke the engine? Because outflow air is <strong>negatively buoyant</strong> (<a href="ch05.html#cold-pools">&sect;5.3</a>). Buoyancy is the force that converts into vertical acceleration: air that is several degrees colder than its surroundings <em>resists being lifted</em>, no matter how much spin it carries. If the cold pool surges ahead, the gust front races out from under the storm, the updraft loses its warm footing, and the low-level circulation is displaced from the mesocyclone&rsquo;s dynamic lifting — tornadogenesis fails, or an existing tornado occludes and dies.</p>
+    <p>Yet &ldquo;outflow = bad&rdquo; is wrong. A <em>little</em> outflow creates surface convergence lines and temperature gradients that <strong>generate horizontal spin baroclinically</strong> and give the updraft something to stretch (<a href="ch05.html#goldilocks">&sect;5.4</a>). Tornadoes are favored in neither extreme but in a <strong>balanced &ldquo;Goldilocks&rdquo; state</strong>: enough outflow to manufacture rotation-rich boundaries, not so much (or so cold) that the circulation is cut off from warm fuel. And dominance is <strong>transient</strong> — supercells pulse between states within minutes.</p>
+    <p>Which way the balance tips is set partly <em>aloft</em>: the <a href="../sources.html#src-rasmussen-straka-1998"><strong>mid-level (4&ndash;6 km) storm-relative wind</strong></a> decides where the precipitation lands. Above ~20&ndash;30 kt it carries hydrometeors far downstream of the updraft — classic/LP character, less loading on the updraft, more intense low-level rotation. Below ~15 kt the rain falls back into the updraft — HP character, more loading, weaker tornado potential, more flash-flood risk (&sect;2.3, &sect;4.7).</p>
+    <p>That makes the classic/HP/LP spectrum <strong>tornadogenesis-relevant, not just cosmetic</strong>. Classic storms keep their RFD buoyancy most often inside the Goldilocks window (&sect;5.4; <a href="../sources.html#src-markowski-2002-rfd">Markowski et al. 2002</a>). HP storms&rsquo; heavy loading and latent cooling trend the RFD more negatively buoyant <em>and</em> wrap the tornado in rain — a visibility hazard (&sect;2.2) — but &ldquo;HP = less tornadic&rdquo; is a tendency, not a rule: HP supercells produce many significant tornadoes (<a href="../sources.html#src-rasmussen-straka-1998">Moller et al. 1994</a>). LP storms&rsquo; weak RFDs mean few tornadoes, and those more often non-mesocyclonic in character (the landspout route: <a href="ch10.html#landspouts">&sect;10.2</a>). The microphysics of &sect;5.3 largely <em>sets</em> the CL/HP/LP character — same engine, different exhaust.</p>
+  </div>
+  <!-- Interactive (iii): three-state flow toggle -->
+  <div class="diagram rv" id="flow-diagram">
+    <header><h4>Three states of the same storm (plan view)</h4>
+    <p class="instr">Switch between inflow-dominant, balanced, and outflow-dominant states. Watch the balance meter and the gust front.</p></header>
+    <div class="stage">
+      <svg viewBox="0 0 720 480" role="img" aria-labelledby="flow-t flow-d">
+        <title id="flow-t">Plan-view comparison of inflow-dominant, balanced, and outflow-dominant supercells</title>
+        <desc id="flow-d">Top-down schematic storm. Warm orange arrows show inflow streamlines, cold blue arrows show outflow. The updraft core, cold pool, and gust front change between the three states.</desc>
+        <defs>
+          <marker id="flow-ah-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inflow)"/></marker>
+          <marker id="flow-ah-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--outflow)"/></marker>
+          <radialGradient id="flow-up" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F59E0B" stop-opacity=".55"/><stop offset="100%" stop-color="#F59E0B" stop-opacity=".05"/></radialGradient>
+        </defs>
+        <!-- compass + motion (common) -->
+        <g class="layer">
+          <path d="M380 470 L500 470" stroke="var(--text-faint)" stroke-width="2" marker-end="url(#flow-ah-c)" opacity=".6"/>
+          <text x="512" y="474" font-size="11" fill="#7C8DB0">storm motion &rarr;</text>
+        </g>
+        <!-- STATE: inflow-dominant -->
+        <g class="xfade flow-state off" data-state="inflow">
+          <circle cx="400" cy="230" r="78" fill="url(#flow-up)"/>
+          <circle cx="400" cy="230" r="78" fill="none" stroke="var(--inflow)" stroke-width="2" stroke-dasharray="4 6"/>
+          <text x="400" y="234" text-anchor="middle" font-size="12" fill="#F59E0B">strong low-level updraft</text>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M680 120 C580 150 500 180 470 210"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M690 230 C600 235 520 235 490 232"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M670 350 C580 320 510 280 470 255"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M520 440 C480 380 440 320 425 300"/>
+          <path d="M120 90 C90 220 95 330 130 430" fill="none" stroke="var(--outflow)" stroke-width="2" stroke-dasharray="8 8" opacity=".5"/>
+          <text x="96" y="70" font-size="11" fill="#60A5FA" opacity=".8">thin, distant outflow boundary</text>
+          <text x="712" y="420" text-anchor="end" font-size="11" fill="#F59E0B">warm, buoyant air near the storm</text>
+        </g>
+        <!-- STATE: balanced -->
+        <g class="xfade flow-state" data-state="balanced">
+          <ellipse cx="330" cy="240" rx="150" ry="130" fill="var(--outflow)" opacity=".12"/>
+          <circle cx="400" cy="230" r="58" fill="url(#flow-up)"/>
+          <circle cx="400" cy="230" r="58" fill="none" stroke="var(--inflow)" stroke-width="2" stroke-dasharray="4 6"/>
+          <text x="400" y="234" text-anchor="middle" font-size="12" fill="#F59E0B">updraft</text>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M670 140 C580 165 500 190 460 212"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M660 330 C575 305 505 272 462 250"/>
+          <path class="flow-arrow cold-arrow" marker-end="url(#flow-ah-c)" d="M240 150 C300 180 340 200 355 215"/>
+          <path class="flow-arrow cold-arrow" marker-end="url(#flow-ah-c)" d="M235 330 C295 300 335 270 352 252"/>
+          <path d="M255 90 C225 220 230 330 262 430" fill="none" stroke="var(--outflow)" stroke-width="2.5" stroke-dasharray="8 8"/>
+          <text x="170" y="70" font-size="11" fill="#60A5FA">gust front nearby — feeding convergence</text>
+        </g>
+        <!-- STATE: outflow-dominant -->
+        <g class="xfade flow-state off" data-state="outflow">
+          <ellipse cx="360" cy="245" rx="260" ry="180" fill="var(--outflow)" opacity=".22"/>
+          <ellipse cx="450" cy="205" rx="32" ry="44" fill="url(#flow-up)" transform="rotate(-18 450 205)"/>
+          <ellipse cx="450" cy="205" rx="32" ry="44" fill="none" stroke="var(--inflow)" stroke-width="2" stroke-dasharray="4 6" transform="rotate(-18 450 205)"/>
+          <text x="452" y="150" text-anchor="middle" font-size="12" fill="#F59E0B">updraft tilted, cut off</text>
+          <path class="flow-arrow cold-arrow" marker-end="url(#flow-ah-c)" d="M430 250 C360 260 280 275 200 300"/>
+          <path class="flow-arrow cold-arrow" marker-end="url(#flow-ah-c)" d="M440 290 C380 330 300 370 220 400"/>
+          <path class="flow-arrow cold-arrow" marker-end="url(#flow-ah-c)" d="M420 210 C340 200 260 190 180 185"/>
+          <path class="flow-arrow warm-arrow" marker-end="url(#flow-ah-w)" d="M690 150 C620 170 560 185 505 195" opacity=".55"/>
+          <path d="M560 90 C535 220 540 330 570 430" fill="none" stroke="var(--outflow)" stroke-width="3" stroke-dasharray="8 8"/>
+          <text x="500" y="70" font-size="11" fill="#60A5FA">gust front surging far ahead</text>
+          <text x="120" y="452" font-size="11" fill="#60A5FA">cold pool spreading beneath the storm</text>
+        </g>
+      </svg>
+    </div>
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="Storm flow state">
+        <button role="tab" id="tab-inflow" aria-selected="false" aria-controls="flow-panel" tabindex="-1" data-state="inflow">Inflow-dominant</button>
+        <button role="tab" id="tab-balanced" aria-selected="true" aria-controls="flow-panel" tabindex="0" data-state="balanced">Balanced</button>
+        <button role="tab" id="tab-outflow" aria-selected="false" aria-controls="flow-panel" tabindex="-1" data-state="outflow">Outflow-dominant</button>
+      </div>
+      <span class="fav-badge" id="flow-badge">&#9733; Goldilocks state — tornadogenesis favored</span>
+    </div>
+    <div class="meter" aria-hidden="true">
+      <div class="track"><div class="needle" id="flow-needle"></div></div>
+      <div class="lbls"><span>inflow-dominant</span><span class="mid">balanced</span><span>outflow-dominant</span></div>
+    </div>
+    <div class="readout" id="flow-panel" role="tabpanel" aria-live="polite" aria-labelledby="tab-balanced"></div>
+    <div class="diag-footer">
+      <button class="btn-reset" data-reset>Reset</button>
+      <span class="fig-no">Fig. 3</span>
+    </div>
+    <details><summary>Describe this diagram</summary>
+      <p>A top-down schematic of a supercell with three switchable states. Inflow-dominant: a large, bright warm updraft core with orange inflow streamlines converging from the front-right; the cold outflow boundary lies far away. Balanced: a moderate updraft with warm inflow still arriving and a nearby gust front whose cool outflow feeds convergence at the updraft&rsquo;s edge. Outflow-dominant: a large shaded cold pool spreads beneath and ahead of the storm, blue outflow arrows race outward, the gust front has surged far ahead, and the updraft core has shrunk and tilted, detached from its warm fuel.</p>
+    </details>
+  </div>
+  <!-- T1 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 3 — Inflow-dominant vs outflow-dominant supercells</caption>
+      <thead><tr><th scope="col">Property</th><th scope="col">Inflow-dominant</th><th scope="col">Outflow-dominant</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Property">Low-level updraft</td><td data-label="Inflow-dominant">Ingests undisturbed warm air faster than cold air spreads; stays surface-based and intense</td><td data-label="Outflow-dominant">Undercut by the spreading cold pool; loses its warm footing, becomes elevated and choked</td></tr>
+        <tr><td data-label="Property">Near-storm air</td><td data-label="Inflow-dominant"><span class="warm">Warm, moist, buoyant</span> — ready to rise</td><td data-label="Outflow-dominant"><span class="cold">Rain-cooled, dense, negatively buoyant</span> — resists lifting</td></tr>
+        <tr><td data-label="Property">Gust front position</td><td data-label="Inflow-dominant">Held close to (or beneath) the updraft</td><td data-label="Outflow-dominant">Surges out ahead of the storm, away from the updraft</td></tr>
+        <tr><td data-label="Property">Tornado likelihood</td><td data-label="Inflow-dominant">Often low — may lack near-surface circulation despite a beautiful striated structure</td><td data-label="Outflow-dominant">Low — circulation is displaced from the mesocyclone&rsquo;s dynamic lifting; <strong>the balanced state between these extremes is favored</strong></td></tr>
+        <tr><td data-label="Property">CL / HP / LP link</td><td data-label="Inflow-dominant">Classic/LP character — RFD buoyancy more often in the Goldilocks window (&sect;5.4)</td><td data-label="Outflow-dominant">HP character — loading + latent cooling trend the RFD colder; rain-wrapped visibility hazard (a tendency, not a rule)</td></tr>
+        <tr><td data-label="Property">Mid-level (4&ndash;6 km) storm-relative wind</td><td data-label="Inflow-dominant">&gt; ~20&ndash;30 kt — precipitation carried far downstream; classic/LP character (&sect;2.3)</td><td data-label="Outflow-dominant">&lt; ~15 kt — precipitation falls into the updraft; HP character, flood risk</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-b1" id="accb-b1">
+        <span class="acc-tag">Go deeper — advanced track</span>The Storm Slinky: updraft tilt with height
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-b1" role="region" aria-labelledby="accb-b1" hidden>
+        <p>Picture the updraft as a stretched Slinky leaning through the shear. Tilted <em>into</em> the shear (upwind), updraft and rotation stay vertically aligned — classic/LP character, higher tornado potential. Tilted <em>with</em> the shear (downwind), the column leans over its own rain — HP character: more loading, more wrapping, weaker low-level rotation. Same CAPE, same shear magnitude — different posture, different storm.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout why rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Why it matters</span>
+    <p>Think campfire: warm inflow is dry wood, cold outflow is water. A splash can flare the flames — the cold pool&rsquo;s own temperature gradients create some of the near-surface spin a tornado amplifies — but dousing kills it. This is why storm watchers care less about &ldquo;is there outflow?&rdquo; than about the <em>balance</em>, and why the Goldilocks problem of &sect;5.4 is an active research frontier.</p>
+  </div>
+</section>
+<!-- 2.2 Diagnosing dominance (P5: 4-step reveal) -->
+<section class="topic" id="diagnosing" aria-labelledby="h-diagnosing">
+  <h3 id="h-diagnosing" class="rv"><span class="sec-no">2.2</span>Reading the balance in the field</h3>
+  <div class="prose rv">
+    <p>Every visual cue is physics made visible. <strong>Striations</strong> — laminar, stacked-plate bands wrapping the tower — trace streamlines of smooth rotating ascent. A <strong>beaver tail</strong> (inflow band) is cloud base being pulled into the updraft along a convergence boundary: a visible inflow streamline. A <strong>shelf cloud</strong> is the visible top of the cold pool&rsquo;s nose, where warm air is forced up over the density current. <strong>Outflow dust</strong> is dense air spreading away from the updraft. Rain wrapping around the circulation is the rear-flank downdraft occluding (&sect;5.2). Caution: light, haze, and observer position can fake or hide cues; radar velocity is the more objective discriminator.</p>
+  </div>
+  <div class="steps rv" data-steps>
+    <div class="step" data-step>
+      <span class="step-no">Step 1</span>
+      <h4>Check the updraft base — inflow-dominant cues</h4>
+      <p>A crisp, hard <strong>rain-free updraft base</strong>; laminar <strong>striations</strong> wrapping the tower; a <strong>beaver tail</strong> streaming from the forward flank into the base; a well-defined <strong>wall cloud</strong> with visible rising motion; warm, moist wind accelerating at your back. (Remember: a rain-free base with a wall cloud is also the classic <em>tornadic</em> look — healthy inflow, not an all-clear.)</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">Step 2</span>
+      <h4>Look for exhaust — outflow-dominant cues</h4>
+      <p><strong>Outflow dust</strong> rolling out ahead or beneath the storm (moving, not rotating); a <strong>shelf cloud (arcus)</strong> surging away from the rain core; a ragged, scuddy, disintegrating base; a cold wind shift <em>toward</em> you; the gust front visibly racing ahead of the updraft. A shelf cloud means outflow — not necessarily a dying storm: HP supercells stay tornadic with shelf-like features.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">Step 3</span>
+      <h4>Watch for transition — occlusion cues</h4>
+      <p><strong>Rain wrapping around into the circulation</strong>; the wall cloud becoming rain-wrapped; a new lowering forming at the new inflow/outflow interface while the old one chokes. The storm is reconfiguring — this is the cyclic process of &sect;5.2 happening in front of you.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">Step 4</span>
+      <h4>Confirm on radar</h4>
+      <p>Is the <strong>hook echo</strong> sharpening or filling? Is a reflectivity core descending into the rear flank? Any <strong>TDS</strong>? And watch <strong>cell motion</strong>: a storm anchoring on its updraft is processing its outflow; a gust front surging far ahead on velocity data means it is going outflow-dominant. Beaver tails occur on non-tornadic supercells too — healthy inflow, not an imminent-tornado signal.</p>
+    </div>
+    <div class="steps-controls">
+      <button class="btn-step primary" data-steps-next>Next step &rarr;</button>
+      <button class="btn-step" data-steps-all>Show all</button>
+    </div>
+  </div>
+  <!-- T6 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 4 — Shelf cloud vs wall cloud: the two most commonly confused lowerings</caption>
+      <thead><tr><th scope="col">Cue</th><th scope="col">Shelf cloud (outflow)</th><th scope="col">Wall cloud (inflow)</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Cue">Air it rides on</td><td data-label="Shelf cloud">Cold outflow — the gust front&rsquo;s leading edge</td><td data-label="Wall cloud">Warm, moist inflow — beneath the updraft base</td></tr>
+        <tr><td data-label="Cue">What you feel</td><td data-label="Shelf cloud">A cold, gusty wind shift arriving <em>toward</em> you</td><td data-label="Wall cloud">Warm, moist wind flowing <em>away</em>, into the storm</td></tr>
+        <tr><td data-label="Cue">Motion &amp; shape</td><td data-label="Shelf cloud">Horizontal, laminar wedge surging ahead of the rain</td><td data-label="Wall cloud">Localized ~1&ndash;2 mi lowering, often with persistent rotation</td></tr>
+        <tr><td data-label="Cue">Primary threat</td><td data-label="Shelf cloud">Damaging straight-line winds; brief gust-front tornadoes</td><td data-label="Wall cloud">The mesocyclonic tornado itself — rotation often precedes it by ~10&ndash;30 min</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout misconception rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>The Bear&rsquo;s Cage — a safety rule, not trivia</span>
+    <p>HP supercells wrap the tornado in rain and hail: it stays <strong>invisible until you are inside it</strong>. Never drive into the precipitation core to &ldquo;get a look,&rdquo; and if you must escape, move <strong>laterally — perpendicular to the storm&rsquo;s motion</strong> — not along its path. <a href="../sources.html#src-noaa-service-assessments">El Reno 2013 killed four storm chasers</a> this way (&sect;1.3).</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-d1" id="accb-d1">
+        <span class="acc-tag">Go deeper — advanced track</span>Field decision flowchart
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-d1" role="region" aria-labelledby="accb-d1" hidden>
+        <p>Five questions, in order: (1) Is the updraft <strong>base visible</strong>? If not, you are in the cage — reposition. (2) A <strong>persistent lowering</strong> at the base? Scud comes and goes; wall clouds persist. (3) Is it <strong>rotating</strong>? (4) An <strong>RFD clear slot</strong> cutting in behind? That is the wrap of &sect;5.2 arriving. (5) How is the feature moving <em>relative to you</em>: left-to-right — watch; <strong>stationary-or-growing — take evasive action, it is coming at you</strong>; right-to-left — it has passed; watch for the next cycle.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout why casefile rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Case file — Tri-State, 18 March 1925</span>
+    <p>An F5 on the ground for <strong>219 miles and ~3.5 hours</strong>, moving at times faster than 70 mph, killing <strong>695 people</strong> — the deadliest US tornado. <a href="../sources.html#src-johns-2013">Reconstructed 0&ndash;6 km shear exceeded 60 kt</a>. Survivors described not a funnel but a <strong>&ldquo;boiling black wall of fog&rdquo;</strong> — the very-low-LCL visual trap: when cloud base sits near the ground there may be no silhouette to see. In low-LCL environments, <strong>radar is the only warning mechanism</strong> (modern average lead time: <a href="../sources.html#src-brooks-2004-verification">~13 min</a>). All the case files reunite in <a href="ch15.html#cordova-lessons">&sect;15.6</a>.</p>
+  </div>
+  <!-- Quiz Q3 (content brief Q2, topics 2/10) -->
+  <div class="quiz rv" data-quiz="q3">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">A Northern Hemisphere right-moving supercell is traveling due <strong>north</strong>. Where should a spotter look for the wall cloud and a potential tornado?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Southwest — the rear flank is always in the southwest<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>In the heaviest rain core, ahead of the storm to the north<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>On the trailing (rear-flank) side relative to motion — roughly south/southeast, near the hook echo<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>&ldquo;Southwest rear flank&rdquo; is only a mnemonic for <em>east-moving</em> storms. The physics pins the mesocyclone to the <strong>trailing flank relative to whatever direction the storm moves</strong> — for a north-moving storm that is roughly south/southeast, near the hook echo, not in the forward-flank rain core.</p>
+      <p><a href="ch01.html#location">Revisit &sect;1.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 2.3 Airflow through a supercell (P3: interactive i) -->
+<section class="topic" id="airflow" aria-labelledby="h-airflow">
+  <h3 id="h-airflow" class="rv"><span class="sec-no">2.3</span>Airflow through a supercell</h3>
+  <div class="prose rv">
+    <p>Follow one parcel of air. In a Northern Hemisphere right-mover, warm, moist <strong>low-level inflow</strong> approaches from the storm&rsquo;s front-right quadrant, enters at the <strong>rear-flank rain-free base</strong>, and rises through the main <strong>updraft</strong> — a <em>front-to-rear ascending airstream in the storm-relative frame</em> — exiting rearward aloft. A 50&ndash;70 m/s core can punch the tropopause by sheer inertia (the <strong>overshooting top</strong>), and the upper flow spreads as the <strong>anvil</strong>, blown downshear. Two downdrafts complete the circuit: the <strong>forward-flank downdraft (FFD)</strong> in the heavy rain/hail core ahead of the updraft, and the <strong>rear-flank downdraft (RFD)</strong> wrapping in behind — driven partly by precipitation and partly by rotation-induced pressure forces (&sect;5.2).</p>
+    <p>Two clarifications prevent most confusion. First, &ldquo;front-to-rear&rdquo; is <strong>storm-relative</strong>: air streams <em>through</em> the moving storm, like an assembly line viewed from a moving walkway. In the ground-relative frame, cloud-top air races downshear with the anvil. Same air, processed once — the low-level inflow and the anvil outflow are the same parcel at different times. Second, the RFD is <em>not</em> simply &ldquo;rain pushing air down&rdquo; — a dynamic occlusion downdraft can descend through nearly rain-free air (&sect;5.2). Left-moving and Southern Hemisphere supercells mirror all of this.</p>
+    <p>Three details sharpen the picture. A <strong>persistent overshooting top is the most reliable real-time indicator of an intense, sustained updraft</strong> — buoyancy accelerations above ~1 m/s&sup2; in the strongest cores can suspend baseball-size hail aloft for tens of minutes, and ascent can exceed ~100 mph. The <strong>FFD boundary enhances low-level shear and can focus tornadogenesis</strong> — the forward flank is not just a rain shaft. Its boundary family (FFDB/FFCB/LFCB; <a href="../sources.html#src-beck-weiss-2013">Beck &amp; Weiss 2013</a>) can also host a <strong>streamwise vorticity current</strong> feeding the low-level mesocyclone (&sect;7.3) — toggle the SVC layer on the diagram below. And the updraft&rsquo;s burden has a name: hydrometeor loading plus entrainment is the <strong>F<sub>drag</sub></strong> term opposing buoyancy — which is why the 4&ndash;6 km storm-relative wind of &sect;2.1 matters so much. Inflow notch plus BWER on radar (&sect;1.2) and a rotating wall cloud that often precedes the tornado by ~10&ndash;30 minutes complete the anatomy.</p>
+  </div>
+  <!-- Interactive (i): cross-section (JS-built SVG, reused in §8.1) -->
+  <div class="diagram rv" id="cs-diagram-1" data-crosssection="cs1">
+    <header><h4>Anatomy of a supercell, in cross-section</h4>
+    <p class="instr">Tap the teal hotspots to isolate each feature, or toggle &ldquo;Trace the air&rdquo; to follow a single parcel through the storm.</p></header>
+    <div class="stage cs-stage"></div>
+    <div class="controls cs-controls"></div>
+    <div class="readout cs-readout" aria-live="polite">Six features to explore: updraft, mesocyclone, rear-flank downdraft, precipitation core / FFD, anvil &amp; overshoot, and the gust front.</div>
+    <div class="diag-footer">
+      <button class="btn-reset" data-reset>Reset</button>
+      <span class="fig-no">Fig. 4</span>
+    </div>
+    <details><summary>Describe this diagram</summary>
+      <p>A side-view cross-section of a supercell thunderstorm moving to the right. On the right, warm moist air streams in at low levels, passes a small wall cloud, and rises in a broad orange updraft column that punches above the tropopause as an overshooting top; aloft, the outflow spreads as an anvil blown downshear to the right, with a smaller rearward spread to the left. A dashed amber ring around the mid-levels of the updraft marks the mesocyclone. Ahead of the updraft (to the right), a stippled blue precipitation core with heavy rain and hail hosts the forward-flank downdraft. Behind it (to the left), cold blue arrows of the rear-flank downdraft wrap down and around the circulation, spreading at the surface as a cold pool whose leading edge is the gust front. Animated dashed arrows trace the airflow; a toggle switches to a single animated parcel dot following the inflow&ndash;updraft&ndash;anvil trajectory.</p>
+    </details>
+  </div>
+  <figure class="diagram photo-panel fig-gallery fig-wide rv" id="gal-anatomy">
+    <header><h4>The diagram, in real photographs</h4>
+    <p class="instr">Five features from the cross-section above, photographed in the field — each caption names the labeled feature it matches. Pick a thumbnail (arrow keys work once one is focused), use the on-photo arrows, or swipe the photo. The caption and credit stay visible below the main view; the full-screen button opens a lightbox — Escape closes it and focus returns here. Without JavaScript, every photo stacks below in full.</p></header>
+    <div class="fgal-static photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/anat-wallcloud.jpg" alt="A wall cloud near Natchitoches, Louisiana: a localized, lowered, ragged pendant beneath the flat rain-free base of a thunderstorm." width="800" height="598" loading="lazy">
+        <figcaption><strong>Wall cloud.</strong> A localized, lowered, often slowly rotating pendant beneath the rain-free updraft base (Natchitoches, LA) — the base drops visibly below the surrounding flat deck on the inflow side. This is the small lowering on the diagram&rsquo;s inflow side: where tornadoes form (&sect;7.1). Image: NOAA/NSSL.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/anat-tailcloud.jpg" alt="A tail cloud streaming into a wall cloud: a low, horizontal, ragged band of cloud running from the rain area at right into the lowered wall cloud at left." width="1200" height="797" loading="lazy">
+        <figcaption><strong>Tail cloud.</strong> A low, ragged, horizontal cloud band running from the precipitation core (right) into the wall cloud (left). On the diagram it lies along the inflow stream — it traces the air feeding the mesocyclone. Image: NOAA/NSSL (NOAA Photo Library, image nssl0108).</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/anat-beaverstail.jpg" alt="A beaver&rsquo;s tail inflow band in Kansas: a broad, flat, low shelf of cloud stretched along the inflow side, pointing toward the dark storm base it feeds." width="1200" height="798" loading="lazy">
+        <figcaption><strong>Beaver&rsquo;s tail.</strong> A broad, flat, low inflow band stretched along the inflow side, pointing toward the storm it feeds (Kansas) — separate from, and lower than, the main base. It marks the diagram&rsquo;s warm inflow conveyor into the updraft. Image: GerritR / CC BY-SA 4.0 via Wikimedia Commons.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/anat-flankingline.jpg" alt="A flanking line in Kansas: a staircase of bright cumulus towers of increasing height merging into the dark main updraft tower of a supercell." width="1200" height="798" loading="lazy">
+        <figcaption><strong>Flanking line.</strong> A staircase of cumulus towers stepping up from the rear-flank side into the main storm tower (Kansas). On the diagram these are the new cells building along the trailing side — they sustain and steer the supercell (&sect;3.3). Image: GerritR / CC BY-SA 4.0 via Wikimedia Commons.</figcaption>
+      </figure>
+      <figure class="photo-item">
+        <img src="../assets/img/anat-striated.jpg" alt="A striated supercell updraft in Kansas in 2019: smooth, plate-like laminar cloud bands wrapping partway around the rotating storm column, sunlit on the right side." width="1200" height="800" loading="lazy">
+        <figcaption><strong>Striated updraft.</strong> Smooth, laminar &ldquo;stacked-plates&rdquo; bands wrapping partway around the column (Kansas, 2019) — layered plates instead of a cauliflower texture. This is the diagram&rsquo;s orange updraft column wearing its rotation on the outside: visible evidence of the mesocyclone. Image: NOAA/NSSL (photo by Mike Coniglio).</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>Five field photographs matched to the labeled features of the cross-section diagram: a lowered wall cloud under the rain-free base; a tail cloud band streaming into it from the rain side; a broad, flat beaver&rsquo;s-tail inflow band; a flanking line of cumulus towers stepping into the main storm; and a striated, stacked-plates updraft showing the storm&rsquo;s rotation. Without JavaScript all five stack in a grid.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Matched to the cross-section above (&sect;2.3, Fig. 4). Credits with each photo; the Creative Commons frames carry their author and license.</span>
+      <span class="photo-no">Gallery</span>
+    </div>
+  </figure>
+  <div class="callout why rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Key terms</span>
+    <p><strong>Updraft:</strong> the storm&rsquo;s rising core, driven by buoyancy plus dynamic suction from the mesocyclone&rsquo;s rotation-induced low pressure. <strong>Downdrafts (FFD/RFD):</strong> sinking air cooled and dragged down by precipitation (FFD), plus — for the RFD — dynamical pressure forces that push air down even with little rain. <strong>Duration:</strong> because the updraft is persistent and self-reinforcing, a supercell can run for hours; an ordinary single-cell storm, whose downdraft falls back through its updraft, dies in ~30&ndash;45 minutes.</p>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#balance">2.1 Inflow vs outflow dominance — why balance matters</a></li>
+    <li><a href="#diagnosing">2.2 Reading the balance in the field</a></li>
+    <li><a href="#airflow">2.3 Airflow through a supercell</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>A supercell is a heat engine: warm, moist inflow is fuel; rain-cooled outflow is exhaust.</li>
+  <li>Outflow-dominant storms are undercut by their own cold air; inflow-dominant storms stay surface-based and healthy.</li>
+  <li>Tornadoes favor a balanced “Goldilocks” state — some outflow to build boundaries, not enough to choke the updraft.</li>
+  <li>Mid-level storm-relative wind sets where rain falls, shaping classic, HP, and LP supercell character.</li>
+  <li>HP supercells wrap tornadoes in rain — the “Bear's Cage” trap that killed four chasers at El Reno 2013.</li>
+  <li>The inflow-to-anvil parcel stream is one airstream, viewed storm-relative; the balance can flip within minutes.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q3 — C. On the trailing (rear-flank) side relative to motion — roughly south/southeast, near the hook echo</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch01.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;1 &middot; The Spinning Heart</span></a><a class="next" href="ch03.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;3 &middot; Fueling the Engine</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch active" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="From outlook to warning polygon: a probabilistic system with a public false-alarm debate, thirteen-minute average lead times, and hard physical limits.">
+<meta property="og:title" content="Chapter 13: Forecast to Warning — Inside a Tornado">
+<meta property="og:description" content="From outlook to warning polygon: a probabilistic system with a public false-alarm debate, thirteen-minute average lead times, and hard physical limits.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 13: Forecast to Warning — Inside a Tornado">
+<meta name="twitter:description" content="From outlook to warning polygon: a probabilistic system with a public false-alarm debate, thirteen-minute average lead times, and hard physical limits.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 13: Forecast to Warning — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 13/15">Ch 13 · Forecast to Warning</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;13 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch active" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track2">Track II &mdash; The Tornado</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;13</span></nav><div class="chapter-band has-img" id="ch13" style="--band-img:url(../assets/img/ch13-warning.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">13</span>
+    <span class="kicker">Chapter&nbsp;13 / 15 <span class="read-time">&middot; ~15 min read</span></span>
+    <h2>Forecast to Warning</h2>
+    <p class="intro">A tornado warning is the end of a conveyor belt that starts days earlier in Norman, Oklahoma — outlooks, discussions, watches, then the polygon on your phone. The system is honest about its uncertainty: probabilities all the way down, a false-alarm rate it argues about in public, and hard physical limits it cannot yet beat. <em>Chapter 4 (parameters) and <a href="ch01.html#radar">&sect;1.3</a> (radar) are the useful background.</em></p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>A tornado warning is the last rung of a ladder that starts days earlier: outlooks, discussions, watches, then the warning polygon. The system speaks in probabilities because certainty isn&rsquo;t available &mdash; about seven of ten warnings verify no tornado, and average lead time (minutes from warning to tornado) has hovered near thirteen minutes for a decade — by the official count, just below it.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-68">POD</a>, <a href="../glossary.html#gterm-69">FAR</a>, <a href="../glossary.html#gterm-70">lead time</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span>
+      <a href="#product-ladder">13.1 The product ladder</a><a href="#prob-forecast">13.2 Why probabilities</a><a href="#warning-numbers">13.3 The warning numbers</a><a href="#false-alarms">13.4 False alarms</a><a href="#impact-warnings">13.5 Impact-based warnings</a><a href="#nowcast-limits">13.6 Nowcasting&rsquo;s limits</a>
+    </div></nav>
+<!-- 13.1 Product ladder (P3: N27 + table) -->
+<section class="topic" id="product-ladder" aria-labelledby="h-ladder">
+  <h3 id="h-ladder" class="rv"><span class="sec-no">13.1</span>Outlook to warning: the product ladder</h3>
+  <div class="prose rv">
+    <p><strong>Authority, exactly:</strong> the Storm Prediction Center (SPC, Norman OK) issues <strong>all</strong> convective outlooks, mesoscale discussions, and <strong>watches</strong> for the contiguous US; <strong>all warnings are issued by local Weather Forecast Offices (122 of them) — never the SPC</strong> <span class="tag tag-ops">Ops guideline</span>. SPC forecasts; your local office warns.</p>
+    <p><strong>Convective Outlooks</strong> <span class="tag tag-ops">Ops guideline</span>: Day 1 issues five times daily (0600, 1300, 1630, 2000, 0100 UTC); Day 2 twice; Day 3 daily; Days 4&ndash;8 probabilistic only. Categorical tiers run <strong>MRGL / SLGT / ENH / MDT / HIGH</strong> (five tiers since October 2014). Tornado probability contours: <strong>2/5/10/15/30/45/60%</strong> — the probability of a tornado within 25 miles of a point; <strong>hatched</strong> means &ge;10% probability of <em>significant</em> severe (EF2+ tornado, &ge;2&Prime; hail, &ge;65-kt gusts). Plain-language &ldquo;PWO&rdquo; outlooks accompany HIGH/MDT tornado-driven days. <strong>Mesoscale Discussions</strong> are event-driven, focused on the next ~6 h with emphasis on 1&ndash;3 h, carrying watch-confidence tiers (WATCH UNLIKELY 5/20%, POSSIBLE 40/60%, LIKELY 80/95%, NEEDED SOON 95%).</p>
+    <p><strong>Watches:</strong> SPC coordinates with the local offices; several counties, typically <strong>~4&ndash;8 h</strong> (up to 12). The probability minimums: a Tornado Watch means <strong>30% probability of &ge;2 tornadoes</strong>; a <strong>PDS Tornado Watch</strong> (&ldquo;particularly dangerous situation&rdquo;) means <strong>80% probability of &ge;1 EF2&ndash;EF5 tornado</strong>; the PDS wording itself is ultimately subjective — &ldquo;no hard criteria&rdquo; — with a verification goal that ~3 of 4 PDS tornado watches verify with multiple intense tornadoes. Volume: several hundred watches per year, ~500+ nearly every year since 1985. <strong>Warnings:</strong> WFO-issued on <strong>radar indication and/or reliable reports</strong>; storm-based <strong>polygons since 1 October 2007</strong>; valid <strong>15&ndash;45 min</strong>. Note the deliberately low tornado-warning criterion — structural false alarms by design (<a href="#false-alarms">&sect;13.4</a>).</p>
+  </div>
+  <!-- N27: warning-hierarchy flow -->
+  <div class="diagram rv" id="ladder-diagram">
+    <header><h4>The conveyor belt, with its thresholds</h4>
+    <p class="instr">Step through the four rungs — each lights its node and fills in the verified numbers. The PDS toggle highlights the high-end watch criteria.</p></header>
+    <div class="stage ladder-stage">
+      <svg viewBox="0 0 1000 340" role="img" aria-label="Four nodes left to right with shrinking lead horizons — Outlook (days), Mesoscale Discussion (hours), Watch (4 to 8 hours), Warning (15 to 45 minutes) — each labeled with its issuer, with arrows showing the trigger to advance, and a delivery layer below for wireless alerts, sirens, and weather radio.">
+        <rect width="1000" height="340" fill="#0A101D"/>
+        <g class="ld-node" data-n="0">
+          <rect x="24" y="60" width="200" height="120" rx="12" fill="#101828" stroke="#243349" stroke-width="2"/>
+          <text x="124" y="92" font-size="15" fill="#E8EEF6" text-anchor="middle" font-weight="bold">Outlook</text>
+          <text x="124" y="114" font-size="11" fill="#9AAAC2" text-anchor="middle">days ahead</text>
+          <text x="124" y="150" font-size="11" fill="#F2A93B" text-anchor="middle">issuer: SPC</text>
+        </g>
+        <g class="ld-arrow"><path d="M232 120 h44" stroke="#64748E" stroke-width="2" fill="none" marker-end="url(#ld-arr)"/><text x="254" y="108" font-size="11" fill="#7C8DB0" text-anchor="middle">confidence &uarr;</text></g>
+        <g class="ld-node" data-n="1">
+          <rect x="284" y="60" width="200" height="120" rx="12" fill="#101828" stroke="#243349" stroke-width="2"/>
+          <text x="384" y="92" font-size="15" fill="#E8EEF6" text-anchor="middle" font-weight="bold">Mesoscale Disc.</text>
+          <text x="384" y="114" font-size="11" fill="#9AAAC2" text-anchor="middle">next ~6 h, esp. 1&ndash;3 h</text>
+          <text x="384" y="150" font-size="11" fill="#F2A93B" text-anchor="middle">issuer: SPC</text>
+        </g>
+        <g class="ld-arrow"><path d="M492 120 h44" stroke="#64748E" stroke-width="2" fill="none" marker-end="url(#ld-arr)"/><text x="514" y="108" font-size="11" fill="#7C8DB0" text-anchor="middle">watch needed</text></g>
+        <g class="ld-node" data-n="2">
+          <rect x="544" y="60" width="200" height="120" rx="12" fill="#101828" stroke="#243349" stroke-width="2"/>
+          <text x="644" y="92" font-size="15" fill="#E8EEF6" text-anchor="middle" font-weight="bold">Watch</text>
+          <text x="644" y="114" font-size="11" fill="#9AAAC2" text-anchor="middle">~4&ndash;8 h, counties</text>
+          <text x="644" y="150" font-size="11" fill="#F2A93B" text-anchor="middle">SPC + WFO coordination</text>
+          <text class="ld-pds-lbl" x="644" y="168" font-size="11" fill="#F87171" text-anchor="middle" opacity="0">PDS: 80% of &ge;1 EF2+</text>
+        </g>
+        <g class="ld-arrow"><path d="M752 120 h44" stroke="#64748E" stroke-width="2" fill="none" marker-end="url(#ld-arr)"/><text x="774" y="108" font-size="11" fill="#7C8DB0" text-anchor="middle">radar / reports</text></g>
+        <g class="ld-node" data-n="3">
+          <rect x="804" y="60" width="180" height="120" rx="12" fill="#101828" stroke="#243349" stroke-width="2"/>
+          <text x="894" y="92" font-size="15" fill="#E8EEF6" text-anchor="middle" font-weight="bold">Warning</text>
+          <text x="894" y="114" font-size="11" fill="#9AAAC2" text-anchor="middle">15&ndash;45 min, polygon</text>
+          <text x="894" y="150" font-size="11" fill="#F2A93B" text-anchor="middle">local WFO &times;122</text>
+        </g>
+        <g>
+          <rect x="284" y="230" width="460" height="64" rx="12" fill="#101828" stroke="#33455F" stroke-dasharray="5 4"/>
+          <text x="514" y="256" font-size="11.5" fill="#9AAAC2" text-anchor="middle">delivery layer: Wireless Emergency Alerts · sirens · NOAA Weather Radio</text>
+          <text x="514" y="276" font-size="11" fill="#7C8DB0" text-anchor="middle">all tornado warnings trigger geo-targeted WEA (&sect;13.5)</text>
+        </g>
+        <path d="M894 180 v50 h-150" stroke="#64748E" stroke-width="1.4" fill="none" stroke-dasharray="4 4"/>
+        <defs><marker id="ld-arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#64748E"/></marker></defs>
+      </svg>
+    </div>
+    <div class="controls ladder-controls"></div>
+    <div class="readout ladder-readout" aria-live="polite"></div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p>A horizontal flow of four cards with shrinking time horizons: the convective outlook issued days ahead by the SPC; the mesoscale discussion covering the next six hours; the watch covering counties for four to eight hours, coordinated between SPC and local offices; and the warning polygon, lasting 15 to 45 minutes, issued only by one of the 122 local forecast offices. Below, a dashed box marks the delivery layer — wireless emergency alerts, sirens, and weather radio.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Products and thresholds: NWSI 10-511/10-512; SPC products documentation. Authority: SPC forecasts; local offices warn.</span>
+      <span class="fig-no">Fig. 27</span>
+    </div>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 24 — The product ladder (SPC = Storm Prediction Center; WFO = local forecast office)</caption>
+      <thead><tr><th scope="col">Product</th><th scope="col">Issuer</th><th scope="col">Lead horizon</th><th scope="col">Key thresholds</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Product">Convective Outlook</td><td data-label="Issuer">SPC</td><td data-label="Horizon">Days 1&ndash;8 (Day 1 &times;5/day)</td><td data-label="Thresholds">MRGL&ndash;HIGH; tornado contours 2&ndash;60%; hatched = &ge;10% sig</td></tr>
+        <tr><td data-label="Product">Mesoscale Discussion</td><td data-label="Issuer">SPC</td><td data-label="Horizon">Next ~6 h (emphasis 1&ndash;3 h)</td><td data-label="Thresholds">Watch tiers 5/20/40/60/80/95%</td></tr>
+        <tr><td data-label="Product">Tornado Watch</td><td data-label="Issuer">SPC + WFO coordination</td><td data-label="Horizon">~4&ndash;8 h (to 12)</td><td data-label="Thresholds">30% of &ge;2 tornadoes; <strong>PDS: 80% of &ge;1 EF2&ndash;EF5</strong></td></tr>
+        <tr><td data-label="Product">Tornado Warning</td><td data-label="Issuer"><strong>Local WFO (&times;122)</strong></td><td data-label="Horizon">15&ndash;45 min polygon</td><td data-label="Thresholds">Radar indication and/or reliable reports; goals POD &ge;72% / lead &ge;13 min / FAR ~71&ndash;74% by FY</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- Quiz Q31 -->
+  <div class="quiz rv" data-quiz="q31">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">A PDS Tornado Watch just covered your county. Who issued it, and what does PDS formally require?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Your local WFO — and PDS means a tornado is confirmed<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>The SPC (in coordination with local WFOs) — PDS requires &ge;80% probability of &ge;1 EF2&ndash;EF5 tornado; warnings still come only from your local WFO<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The SPC — and the SPC will also issue the warnings that follow<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The National Hurricane Center — PDS is a hurricane product<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Watches are SPC products (coordinated with the affected offices); warnings are local-WFO products, always. A &ldquo;Particularly Dangerous Situation&rdquo; tornado watch carries the 80%-of-&ge;1-EF2+ probability minimum, though the wording decision itself is subjective — the verification goal is that ~3 of 4 PDS tornado watches verify with multiple intense tornadoes (&sect;13.1).</p>
+      <p><a href="#product-ladder">Revisit &sect;13.1 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <figure class="diagram photo-panel rv" id="photo-ch13">
+    <header><h4>Warnings as polygons, not counties</h4>
+    <p class="instr">What the bottom rung of the product ladder looks like on a violent day.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/ch13-warning.jpg" alt="Map of the Oklahoma City area overlaid with red tornado-warning and yellow severe-thunderstorm-warning polygons and local storm reports for 20-21 May 2013." width="900" height="900" loading="lazy">
+        <figcaption><strong>Storm-based warning polygons</strong> — tornado (red) and severe-thunderstorm (yellow) polygons issued by NWS Norman, overlaid with local storm reports for the 20&ndash;21 May 2013 outbreak, the day of the Moore EF5. Polygons replaced county-wide warnings in 2007: only people inside the shape are warned (&sect;13.1). Image: NOAA/NWS Norman.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>A map of the Oklahoma City metro area covered with overlapping warning shapes: red tornado-warning polygons and yellow severe-thunderstorm-warning polygons, with small storm-report icons scattered along the storm tracks of 20-21 May 2013.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Public-domain federal imagery; credit with the photo.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+</section>
+<!-- 13.2 Probabilities (P2) -->
+<section class="topic" id="prob-forecast" aria-labelledby="h-prob">
+  <h3 id="h-prob" class="rv"><span class="sec-no">13.2</span>Why probabilities, and the machines behind them</h3>
+  <div class="prose rv">
+    <p>Why probabilities at all? Tornadoes are rare, small-scale events conditioned on environments that are <strong>necessary but not sufficient</strong> — even in extreme environments, most storms never produce a tornado (SPC FAQ; &sect;7.1). A probability (&ldquo;10% within 25 miles of a point&rdquo;) is the honest statement of likelihood. The underlying trade-off is signal detection: probability of detection versus false-alarm ratio is an intrinsic exchange, not a forecaster failure (Brooks 2004, <em>BAMS</em>).</p>
+    <p>The guidance is increasingly probabilistic too. <strong>HREF</strong> — NCEP&rsquo;s operational convection-allowing ensemble (~3-km members) — is the short-range probabilistic backbone (<a href="../sources.html#src-heinselman-2024-wofs">Roberts et al. 2019/2020</a>). <strong>WoFS (Warn-on-Forecast System, NSSL, experimental)</strong>: a 3-km, 18-member, rapidly updating storm-scale ensemble, assimilating radar and satellite every 15 minutes and issuing 0&ndash;6 h forecasts every 30 minutes, tested in the Hazardous Weather Testbed since 2016 (<a href="../sources.html#src-heinselman-2024-wofs">Heinselman et al. 2024</a>; <a href="../sources.html#src-heinselman-2024-wofs">Flora et al. 2021</a>) <span class="tag tag-res">Peer-reviewed</span>. The strategic goal: warn-on-<em>detection</em> lead times have <strong>plateaued</strong> (&sect;13.3); warn-on-<em>forecast</em> aims beyond the plateau — and the 2017 Weather Act sets a program goal of tornado prediction <strong>beyond one hour</strong> (Stensrud et al. 2013; OIG 2025).</p>
+  </div>
+</section>
+<!-- 13.3 Warning numbers (P4 + table) -->
+<section class="topic" id="warning-numbers" aria-labelledby="h-wnum">
+  <h3 id="h-wnum" class="rv"><span class="sec-no">13.3</span>POD, FAR, lead time: the warning report card</h3>
+  <div class="prose rv">
+    <p><strong>Definitions (GPRA era, since Oct 2007):</strong> <strong>POD</strong> (probability of detection) = the share of each tornado&rsquo;s 1-minute track segments inside a valid warning; <strong>lead time</strong> = issuance-to-tornado, averaged over segments with <strong>unwarned segments counting as zero</strong>; <strong>FAR</strong> (false-alarm ratio) = the share of warnings with no verified tornado. National goals: <strong>POD &ge; 72%, lead &ge; 13 min, FAR ~71&ndash;74% (varies by fiscal year)</strong> (RAND 2016; OIG 2025). Current standing: since FY2011 the NWS met the FAR goal in 9 of 12 years but <strong>consistently missed the POD and lead-time goals</strong> (DOC OIG-25-026-I, July 2025).</p>
+    <p><strong>The history:</strong> pre-Doppler lead times were near zero or negative (&minus;0.8 min non-Doppler versus ~20 min Doppler in a 1977&ndash;78 experiment — Burgess et al. 1979; Bieringer &amp; Ray 1996). National averages: lead time <strong>3 min (1978) &rarr; 14 min (2011)</strong>; POD <strong>20% &rarr; ~75%</strong>; FAR <strong>~90% &rarr; &lt;75%</strong>, on &gt;4,000 warnings/yr (Stensrud et al. 2013). Then the 2012 regime shift: shorter default warning durations plus FAR-reduction emphasis lowered FAR <em>and</em> POD <em>and</em> lead time together (Brooks &amp; Correia 2018); warning counts fell to <strong>2,389/yr (2016&ndash;2020 average)</strong>. <strong>The peak did not hold:</strong> since ~2012, verified POD has averaged ~50&ndash;60% and lead time for tornadoes warned in advance has stayed in its decades-long ~16&ndash;19 min band, while the official (missed-as-zero) average fell below the 13-minute goal (Brooks &amp; Correia 2018, through 2016). The NWS has not met its POD (&ge;72%) or lead-time (&ge;13 min) GPRA goals since FY2011 (NOAA OIG, 2025).</p>
+    <p><strong>The tension behind the average:</strong> that ~13&ndash;14 min average includes zero-lead misses. Lead time <em>conditional on being warned in advance</em> is <strong>~17 min — and has been roughly flat for decades</strong>. The improvement came from POD (catching more tornadoes), not from warning earlier on the ones caught. By intensity (2016&ndash;2020): ~84% of US tornadoes are EF0/EF1 with POD only ~55&ndash;62% and lead ~8&ndash;10 min; EF2+ (10&ndash;12%) get 12&ndash;15 min; EF3+ reached 18 min in 2020. Only ~5% of tornado deaths (2000&ndash;2019) came from weak tornadoes.</p>
+    <p><strong>What drives poor outcomes:</strong> first-of-day tornadoes warned 63%, &ldquo;only&rdquo; tornadoes 49%, versus 80%/87% for middle/last; median lead 14 min (first) vs 22 min (middle) (<a href="../sources.html#src-brotzge-2013-warning-perf">Krocak &amp; Brooks 2021</a>; <a href="../sources.html#src-brotzge-2013-warning-perf">Chamberlain et al. 2022</a>); a nocturnal POD penalty of ~0.06&ndash;0.10; a watch in effect raises POD ~0.33 and lead ~5&ndash;6 min (<a href="../sources.html#src-brotzge-2013-warning-perf">Keene et al. 2009</a> <span class="tag tag-pre">Preprint</span> — dated); marginal environments cluster both misses and false alarms (Anderson-Frey et al. 2016/2019; Bentley et al. 2021); POD degrades with distance from radar (<a href="../sources.html#src-brotzge-2013-warning-perf">Brotzge &amp; Erickson 2010</a>).</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 25 — The warning report card across eras (national)</caption>
+      <thead><tr><th scope="col">Metric</th><th scope="col">1978</th><th scope="col">2011</th><th scope="col">2016&ndash;2020</th><th scope="col">Goal</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Metric">Mean lead time (misses = 0)</td><td data-label="1978">~3 min</td><td data-label="2011">~14 min</td><td data-label="2016-2020">~13&ndash;14 min (conditional: ~17 min, flat for decades)</td><td data-label="Goal">&ge;13 min</td></tr>
+        <tr><td data-label="Metric">POD</td><td data-label="1978">~20%</td><td data-label="2011">~75%</td><td data-label="2016-2020">EF0/1: ~55&ndash;62% · EF2+: higher · EF3+ lead 18 min (2020)</td><td data-label="Goal">&ge;72%</td></tr>
+        <tr><td data-label="Metric">FAR</td><td data-label="1978">~90%</td><td data-label="2011">&lt;75%</td><td data-label="2016-2020">~70&ndash;75% (goal met 9 of 12 yrs since FY2011)</td><td data-label="Goal">~71&ndash;74% (by FY)</td></tr>
+        <tr><td data-label="Metric">Warnings/yr</td><td data-label="1978">—</td><td data-label="2011">&gt;4,000</td><td data-label="2016-2020">2,389 (avg)</td><td data-label="Goal">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- Quiz Q30 -->
+  <div class="quiz rv" data-quiz="q30">
+    <span class="eyebrow">Check your understanding</span>
+    <p class="q">Average tornado lead time is ~13&ndash;14 min and roughly stalled. What&rsquo;s the honest reading?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Radar is getting worse as the network ages<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Forecasters deliberately issue later than they used to<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>The average includes zero-lead misses — conditional on advance warning it&rsquo;s ~17 min and flat for decades; gains came from POD, and warn-on-forecast is the attempt to break the plateau<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Lead time should be hours by now; the system has failed<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Lead time counts unwarned tornadoes as zero, so the average blends &ldquo;warning earlier&rdquo; with &ldquo;warning at all.&rdquo; Conditional on advance warning, lead time is ~17 min and has been roughly flat for decades; the post-1978 gains came from POD (20% &rarr; ~75%). Breaking the plateau means forecasting the storm before it exists on radar — the warn-on-forecast program and its &gt;1-hour Weather Act goal (&sect;13.2, &sect;13.3).</p>
+      <p><a href="#warning-numbers">Revisit &sect;13.3 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <!-- T5 (W3b): warning decision simulator — compressed-time scripted scenarios, 3 decision gates -->
+  <div class="diagram rv" id="warn-sim">
+    <header><h4>Warning decision simulator — hold the desk for one storm</h4>
+    <p class="instr">Pick a level, read the environment card, then step the volume scans (each &asymp; 5 min, compressed time). At three decision gates you choose: tornado warning or no warning. After each gate the truth unfolds; at the end your run is scored as POD and FAR against the operational baselines above. Every scenario is scripted — no dice, same storm every time.</p></header>
+    <div class="controls wsm-levels"></div>
+    <div class="wsm-env" role="group" aria-label="Environment readout"></div>
+    <div class="stage wsm-stage">
+      <noscript>
+        <div class="ns-fig">
+          <p><strong>Static scenario summary (JavaScript is off).</strong> The simulator steps scripted radar scans with three warn / don&rsquo;t-warn gates per level. The deck, spoiled:</p>
+          <div class="tbl-wrap">
+            <table class="cmp">
+              <caption>Warning-simulator scenarios — environment, scan story, gate truth, perfect play</caption>
+              <thead><tr><th scope="col">Level</th><th scope="col">Environment</th><th scope="col">What the scans show</th><th scope="col">Truth at the gates</th><th scope="col">Perfect play</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Level">Clear case</td><td data-label="Environment">55 kt shear · 0&ndash;1 km SRH 250 · MLCAPE 3,200 · LCL 800 m · PDS watch</td><td data-label="Scans">Discrete right-mover wraps a hook; couplet 30 &rarr; 105 kt; debris ball appears scan 4</td><td data-label="Truth">Tornado from scan 4 through scan 6 — all three gates tornadic</td><td data-label="Perfect play">Warn at every gate: POD 100%, FAR 0%, ~10 min lead from gate 1</td></tr>
+                <tr><td data-label="Level">Marginal</td><td data-label="Environment">35 kt shear · 0&ndash;1 km SRH 120 · MLCAPE 1,400 · LCL 1,250 m · no watch</td><td data-label="Scans">Messy cluster; one-scan couplet at 80 km fades; a later couplet descends through the tilts at 40 km</td><td data-label="Truth">Brief EF1 between gates 2 and 3 only</td><td data-label="Perfect play">Hold at gate 1, warn at gate 2, stand down at gate 3: POD 100%, FAR 0%</td></tr>
+                <tr><td data-label="Level">Null-case trap</td><td data-label="Environment">45 kt shear · 0&ndash;1 km SRH 180 · MLCAPE 2,500 · LCL 900 m · tornado watch</td><td data-label="Scans">Surging line; a hook-ish pendant that is gust-front shear; a hail spike; a broad shallow bow-apex couplet</td><td data-label="Truth">No tornado, ever — straight-line wind only</td><td data-label="Perfect play">No warning at any gate: three correct rejections, FAR 0%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </noscript>
+    </div>
+    <div class="controls wsm-controls"></div>
+    <div class="readout wsm-readout" aria-live="polite">Pick a level to load the environment card and the first scan.</div>
+    <details class="alt-desc"><summary>Describe this diagram</summary>
+      <p class="wsm-desc">A warning desk in miniature: four environment cards (0&ndash;6 km shear, 0&ndash;1 km storm-relative helicity, MLCAPE, LCL height) and a radar scope with reflectivity on the left and storm-relative velocity on the right, stepped scan by scan through a scripted storm. Three times per run the scan freezes for a warn / don&rsquo;t-warn decision; each frame&rsquo;s written description is read out as you step.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Scripted teaching scenarios (~): environments and scan stories are composites of the cases in Ch 1 and Ch 15, not archived events. Baselines: GPRA-era national goals and standings of &sect;13.3&ndash;13.4 (~).</span>
+      <span class="photo-no">Tool</span>
+    </div>
+  </div>
+</section>
+<!-- 13.4 False alarms (P2 + mixed) -->
+<section class="topic" id="false-alarms" aria-labelledby="h-far">
+  <h3 id="h-far" class="rv"><span class="sec-no">13.4</span>Seven of ten warnings: the false-alarm debate</h3>
+  <div class="prose rv">
+    <p><strong>The numbers:</strong> roughly <strong>7&ndash;8 of 10 tornado warnings verify with no tornado</strong> (FAR ~70&ndash;80% by era; goal ~71&ndash;74%, varying by fiscal year). It can be moved: the Birmingham WFO&rsquo;s targeted research cut FAR from <strong>83% (2007&ndash;2011) to 58% (2011&ndash;2014)</strong> with POD unchanged and 9 seconds of lead-time cost <span class="tag tag-ops">Ops guideline</span>. And <strong>56% of false alarms are issued after the day&rsquo;s last tornado</strong> (Krocak &amp; Brooks 2021); false alarms cluster on tornado-free days (Brotzge, Erickson &amp; Brooks 2011).</p>
+    <p><strong>Root causes:</strong> binary decisions under asymmetric miss costs; <strong>rotation &ne; tornado</strong> — only ~25% of mesocyclones are tornadic (Trapp, Stumpf &amp; Manross 2005 — &sect;1.3); radar sampling limits (&sect;1.3&rsquo;s beam accordion); storm-scale stochasticity (Brooks 2004; Brotzge &amp; Donner 2013). A system that must catch weak, brief, rain-wrapped spin-ups in real time will sometimes swing and miss — the criterion is deliberately low.</p>
+  </div>
+  <div class="callout mixed rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>The evidence is mixed — does crying wolf get people killed?</span>
+    <p><strong>Operational stance:</strong> the NWS treats FAR reduction as a core goal (post-Joplin changes, the 2012 regime shift, impact-based warnings). <strong>Evidence of harm:</strong></p>
+    <ul>
+      <li>Simmons &amp; Sutter 2009 — counties with higher false-alarm ratios had more tornado deaths and injuries, controlling for frequency, intensity, and lead time.</li>
+      <li>Ripberger et al. 2015 — false alarms and misses erode trust and intended response.</li>
+      <li>Trainor et al. 2015 — actual county FAR predicted less protective action.</li>
+    </ul>
+    <p><strong>Evidence against / tension:</strong></p>
+    <ul>
+      <li>Trainor et al. 2015 themselves: &ldquo;most of the hazards literature suggests no cry wolf effect&rdquo;; LeClerc &amp; Joslyn 2015 reach similar conclusions.</li>
+      <li>Lim et al. 2019 (Southeast survey): higher <em>perceived</em> FAR was associated with <em>more</em> reported protective action — and perceived FARs ran far below the actual ~70%+.</li>
+    </ul>
+    <p class="mixed-verdict">Safest statement: false alarms have real costs and trust matters, but the strong claim that high FAR causes mass public non-response is not consistently supported. The behavioral sequel is &sect;14.6.</p>
+  </div>
+</section>
+<!-- 13.5 Impact-based warnings (P2 + table) -->
+<section class="topic" id="impact-warnings" aria-labelledby="h-ibw">
+  <h3 id="h-ibw" class="rv"><span class="sec-no">13.5</span>Impact-based warnings and the phone in your pocket</h3>
+  <div class="prose rv">
+    <p><strong>Impact-based warnings (IBW)</strong> began as an experiment in spring <strong>2012</strong> at five Central Region offices (post-Joplin), expanded through 2013&ndash;2015 (67 of 122 WFOs by 2015), and went national across the CONUS in <strong>2016</strong> <span class="tag tag-ops">Ops guideline</span>. The format: a hazard line, a source line (&ldquo;radar indicated&rdquo; / &ldquo;observed&rdquo;), an impact statement, and machine-readable <strong>tags</strong>. The tornado tag tiers:</p>
+  </div>
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 26 — Tornado warning tag tiers (NWSI 10-511)</caption>
+      <thead><tr><th scope="col">Tag tier</th><th scope="col">Meaning</th><th scope="col">When it&rsquo;s used</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Tag">Base</td><td data-label="Meaning">Radar-indicated or observed tornado</td><td data-label="When">The default tornado warning</td></tr>
+        <tr><td data-label="Tag">Considerable damage threat (&ldquo;PDS warning&rdquo; colloquially)</td><td data-label="Meaning">High confidence of a damaging tornado</td><td data-label="When">Strong evidence — e.g., TDS or confirmed report</td></tr>
+        <tr><td data-label="Tag"><strong>Catastrophic = TORNADO EMERGENCY</strong></td><td data-label="Meaning">Severe threat to life + catastrophic damage imminent/ongoing</td><td data-label="When">Exceedingly rare: reliable visual confirmation <em>or</em> strong radar evidence (debris ball/TDS)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose rv">
+    <p>&ldquo;Tornado Emergency&rdquo; was used informally from 1999 (NWS Norman) and formalized through IBW (<a href="../sources.html#src-hudson-2013-tor-emergency">Hudson et al. 2013/2015</a>); WDTD guidance (Dec 2022) suggests considering the upgrade at <strong>V<sub>rot</sub> &ge; 70 kt, STP &ge; 6</strong>, plus TDS or spotter confirmation <span class="tag tag-ops">Ops guideline</span>. <strong>WEA triggers:</strong> <strong>all tornado warnings</strong> (base, considerable, catastrophic) fire geo-targeted Wireless Emergency Alerts. Severe thunderstorm warnings got three tiers on <strong>2 August 2021</strong>: base (58 mph/1&Prime;), considerable (70 mph/1.75&Prime;, no WEA), and <strong>destructive (&ge;80 mph and/or &ge;2.75&Prime; — triggers WEA; ~10% of SVRs)</strong>; considerable/catastrophic flash-flood warnings also trigger. Do the tiers change behavior? Open question — &sect;14.6.</p>
+  </div>
+</section>
+<!-- 13.6 Nowcast limits (P2) -->
+<section class="topic" id="nowcast-limits" aria-labelledby="h-now">
+  <h3 id="h-now" class="rv"><span class="sec-no">13.6</span>Nowcasting&rsquo;s hard limits — and the fixes in the pipeline</h3>
+  <div class="prose rv">
+    <p><strong>Why some tornadoes go unwarned:</strong> circulations spin up <em>between</em> ~4&ndash;6-min volume scans (Kingfield &amp; French 2022; Heinselman &amp; Torres 2011); shallow non-supercell, QLCS, and landspout vortices show only as lowest-tilt gate-to-gate shear (&sect;10); beam geometry degrades everything beyond ~100 km (&sect;1.3&rsquo;s beam accordion); first-of-day and marginal events resist the statistics (&sect;13.3).</p>
+    <p><strong>Scan-strategy mitigations</strong> <span class="tag tag-res">Peer-reviewed</span>: <strong>SAILS (2014), MESO-SAILS (2015), MRLE (2018)</strong> insert extra low-level sweeps into each volume; the fraction of tornado reports with positive lead time climbed <strong>35.7% (no SAILS) &rarr; 53.4% (SAILS&times;1) &rarr; 67.5% (&times;2) &rarr; 73.5% (&times;3)</strong>; AVSET shortens benign volumes; case evidence includes an 18&ndash;21-min-lead warning enabled by intra-volume scans (<a href="../sources.html#src-kingfield-french-2022">Kingfield &amp; French 2022</a>). <strong>Phased-array radar, still a candidate:</strong> the NWRT PAR demonstrated ~1-minute volume updates and PARISE experiments showed forecaster benefit (<a href="../sources.html#src-kingfield-french-2022">Heinselman &amp; Torres 2011</a>; <a href="../sources.html#src-kingfield-french-2022">Wilson et al. 2017</a>); the dual-pol ATD continues evaluation. PAR is the leading WSR-88D-successor candidate — <strong>but no replacement decision or deployment date exists</strong>; the 88D network is in service-life extension into the 2030s. <strong>TDS in operations:</strong> dual-pol (network-wide ~2013) gives near-certain tornado confirmation — <em>after</em> touchdown, mainly for close-in/strong events — used to escalate (PDS/Tornado Emergency) and to find unreported paths (&sect;1.3).</p>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#product-ladder">13.1 Outlook to warning: the product ladder</a></li>
+    <li><a href="#prob-forecast">13.2 Why probabilities, and the machines behind them</a></li>
+    <li><a href="#warning-numbers">13.3 POD, FAR, lead time: the warning report card</a></li>
+    <li><a href="#false-alarms">13.4 Seven of ten warnings: the false-alarm debate</a></li>
+    <li><a href="#impact-warnings">13.5 Impact-based warnings and the phone in your pocket</a></li>
+    <li><a href="#nowcast-limits">13.6 Nowcasting’s hard limits — and the fixes in the pipeline</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>The SPC forecasts and local offices warn: outlooks, discussions, watches, then the warning polygon.</li>
+  <li>A PDS watch means 80% probability of at least one EF2–EF5 tornado within it.</li>
+  <li>Average lead time has hovered near thirteen minutes for a decade; gains came from detection, not earlier warnings.</li>
+  <li>Roughly seven of ten tornado warnings verify no tornado; only ~25% of mesocyclones are tornadic.</li>
+  <li>Impact-based warnings went national in 2016, adding hazard, source, and impact lines to the warning text.</li>
+  <li>Circulations can spin up between volume scans; SAILS and its successors insert extra low-level sweeps to help.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q31 — B. The SPC (in coordination with local WFOs) — PDS requires ≥80% probability of ≥1 EF2–EF5 tornado; warnings… &middot; q30 — C. The average includes zero-lead misses — conditional on advance warning it’s ~17 min and flat for decades;…</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch12.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;12 &middot; Where and When</span></a><a class="next" href="ch14.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;14 &middot; When It Hits</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch active" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

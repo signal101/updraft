@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="One supercell&#x27;s whole life, start to finish — every concept from Chapters 1–7 in action, plus the forecaster&#x27;s day and a cheat sheet.">
+<meta property="og:title" content="Chapter 8: Putting It All Together — Inside a Tornado">
+<meta property="og:description" content="One supercell&#x27;s whole life, start to finish — every concept from Chapters 1–7 in action, plus the forecaster&#x27;s day and a cheat sheet.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Chapter 8: Putting It All Together — Inside a Tornado">
+<meta name="twitter:description" content="One supercell&#x27;s whole life, start to finish — every concept from Chapters 1–7 in action, plus the forecaster&#x27;s day and a cheat sheet.">
+<meta name="color-scheme" content="dark light" id="meta-colorscheme">
+<script>/* v3: set theme before first paint to avoid flash — the site's only head script */
+try{var _s=JSON.parse(localStorage.getItem('sc1:v1')||'{}');var _t=_s.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=_t;if(_s.motion==='reduced')document.documentElement.dataset.motion='reduced';}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="icon" href="data:,">
+<title>Chapter 8: Putting It All Together — Inside a Tornado</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<noscript>
+  <style>.rv{opacity:1;transform:none}</style>
+  <div class="noscript-note" role="note">This site is fully readable without JavaScript &mdash; all chapters, figures, and tables are plain HTML. Interactive diagrams, quizzes, and the progress tracker need JavaScript enabled.</div>
+</noscript>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="topbar">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <button class="menu-btn" id="drawer-open" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Chapters</button>
+  <span class="now" id="topbar-now" data-compact="Ch 8/15">Ch 8 · Putting It All Together</span>
+  <span class="ux-row" style="margin:0;gap:6px">
+    <a class="pill ux-toggle" href="../search.html" id="search-open-tb" aria-label="Search the site (Ctrl/⌘+K)" title="Search — Ctrl/⌘+K"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15.8 15.8L20.5 20.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <button class="pill ux-toggle" id="theme-toggle-tb" role="switch" aria-checked="false" aria-label="Toggle light theme"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="pill ux-toggle" id="unit-toggle-tb" role="switch" aria-checked="false" title="kt / m/s — tagged values only">kt</button>
+    <button class="pill ux-toggle" id="ucv-open-tb" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the unit converter" title="Unit converter — kt / mph / km/h / m/s"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </span>
+</div>
+<div class="shell">
+<nav class="sidebar" aria-label="Site navigation">
+  <a class="ud-home" href="/" title="Back to the Updraft app">← Updraft</a>
+  <a class="site-title" href="../index.html">Inside a Tornado<small>From Supercell to Scale</small></a>
+  <span class="ch-chip">Chapter&nbsp;8 of 15</span>
+  <ol>
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch active" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol>
+  <div class="side-ux ux-row">
+    <a class="pill" id="search-open" href="../search.html" title="Search the site — Ctrl/&#8984;+K or /">&#8981; Search <span class="pill-kbd" aria-hidden="true">&#8984;K</span></a>
+    <button class="pill motion-toggle" id="motion-toggle" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="theme-toggle" role="switch" aria-checked="false"><span class="dot"></span>Light theme</button>
+    <button class="pill" id="unit-toggle" role="switch" aria-checked="false" title="Scope: cheat-sheet wind rows, the radar velocity ladder, hodograph readouts, and tagged values — body prose keeps its authored units."><span class="dot"></span>Units: kt</button>
+    <button class="pill" id="ucv-open" aria-haspopup="dialog" aria-expanded="false" title="Instant converter between kt, mph, km/h and m/s">Unit converter &#8646;</button>
+    <button class="pill" id="reset-progress">Reset progress</button>
+  </div>
+  <p class="side-note">Preferences &amp; quiz answers stay in this browser (localStorage).</p>
+</nav>
+<div class="content">
+<main class="main-col" id="main" tabindex="-1">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">Home</a><span class="sep">&rsaquo;</span><a href="../index.html#track1">Track I &mdash; The Storm</a><span class="sep">&rsaquo;</span><span aria-current="page">Chapter&nbsp;8</span></nav><div class="chapter-band has-img" id="ch8" style="--band-img:url(../assets/img/ch08-outlook.jpg)">
+  <div class="inner">
+    <span class="band-ghost" aria-hidden="true">08</span>
+    <span class="kicker">Chapter&nbsp;8 / 15 <span class="read-time">&middot; ~20 min read</span></span>
+    <h2>Putting It All Together</h2>
+    <p class="intro">One storm, start to finish. Watch every concept from Chapters 1&ndash;7 hand off to the next — thermodynamics to kinematics and back — across a single supercell&rsquo;s lifecycle.</p>
+    <div class="band-rule" aria-hidden="true"></div>
+    
+    <aside class="plain-english" aria-label="In plain English">
+      <span class="pe-label">In plain English</span>
+      <p>One storm, start to finish: this chapter replays a supercell&rsquo;s whole life, handing off each concept from Chapters 1&ndash;7 in turn, then walks the same day as a forecaster would, from morning balloon launch to nowcast. It closes with the cases where the rules bend and a quick-reference cheat sheet.</p>
+      <p class="pe-terms">Key terms: <a href="../glossary.html#gterm-9">STP</a>, <a href="../glossary.html#gterm-10">SCP</a></p>
+    </aside>
+  </div>
+</div>
+<nav class="chap-chips" aria-label="In this chapter"><div class="chip-list"><span class="lbl">In this chapter</span><a href="#synthesis">8.1 One storm&rsquo;s lifecycle</a><a href="#forecasting">8.2 Forecasting the day</a><a href="#rules-bend">8.3 When the rules bend</a><a href="#reference">8.4 Quick reference</a></div></nav>
+<section class="topic" id="synthesis" aria-labelledby="h-synth">
+  <h3 id="h-synth" class="rv"><span class="sec-no">8.1</span>One storm&rsquo;s lifecycle</h3>
+  <div class="prose rv">
+    <p><strong>Late morning, the Plains.</strong> Rich low-level moisture and strong spring heating build <strong>large CAPE</strong> beneath a modest cap, while a deep <strong>clockwise-turning wind profile</strong> — strong deep shear, large low-level SRH — threads the atmosphere with horizontal, largely <strong>streamwise</strong> spin (&sect;6.1&ndash;<a href="ch06.html#hodograph">&sect;6.4</a>). The atmosphere is a loaded engine waiting for a trigger. That &ldquo;loaded engine&rdquo; is exactly what the morning sounding shows — &sect;4.1&ndash;<a href="ch04.html#composites">&sect;4.5</a> read it instrument by instrument.</p>
+    <p><strong>Late afternoon: initiation.</strong> <strong>Dryline</strong> ascent pushes parcels past their LFC (&sect;3.2, &sect;6.1). The young updraft <strong>tilts</strong> the shear&rsquo;s horizontal vorticity into a counter-rotating pair and <strong>stretches</strong> the cyclonic member; rotation-driven pressure falls reinforce it; the storm splits and the <strong>right-mover</strong> dominates, turning off the mean wind into the streamwise inflow — a <strong>supercell</strong> with a midlevel <strong>mesocyclone</strong> (&sect;1.1, &sect;6.2).</p>
+    <p><strong>Maturity.</strong> Latent heat drives the updraft to 50&ndash;60 m/s: anvil streaming downshear, overshooting top (&sect;2.3, &sect;3.1). Shear-displaced precipitation drives the <strong>FFD</strong> and <strong>RFD</strong>; evaporation chills the outflow into a spreading <strong>cold pool</strong> (&sect;5.3). Now the Goldilocks test: if the RFD outflow is only <em>moderately</em> cool — cold enough to <strong>baroclinically generate vorticity</strong> and feed a streamwise vorticity current, warm enough to be <strong>lifted by the mesocyclone&rsquo;s dynamic suction</strong> — the ingredients for tornadogenesis align (&sect;2.1, &sect;5.4, &sect;6.3).</p>
+    <p><strong>Tornadogenesis.</strong> The RFD <strong>wraps cyclonically</strong>: the hook curls, a wall cloud lowers at the rain-free base, near-surface vorticity converges and is <strong>stretched violently</strong> — a tornado (&sect;1.2, &sect;1.3, &sect;5.2 — the frontier details of how the last mile works live in &sect;7.1&ndash;&sect;7.6). Minutes later the wrap completes the <strong>occlusion</strong>: cold air undercuts the circulation and the tornado ropes out (the maintenance/occlusion/decay model of &sect;7.6, including the vorticity-reversal question) — while at the new gust-front triple point a new mesocyclone spins up. The <strong>cycle repeats</strong> until the storm outruns its inflow or dusk stabilizes the environment (&sect;5.2). Every stage is a hand-off between thermodynamics (buoyancy, latent heat, cold-pool density) and kinematics (shear, tilting, stretching, helicity). That hand-off is the whole story.</p>
+  </div>
+  <!-- Concept chain flowchart (CSS) -->
+  <div class="card rv" style="padding:var(--s5)">
+    <h4 style="margin-top:0">The concept chain</h4>
+    <ol class="chain">
+      <li><a href="ch04.html#index-box">The sounding says &ldquo;loaded gun&rdquo;</a><span class="chain-note">&sect;4.4/&sect;4.5: indices and composites align</span></li>
+      <li><a href="ch06.html#two-ingredients">Moisture + CAPE + lift</a><span class="chain-note">initiation past the LFC</span></li>
+      <li><a href="ch06.html#shear">Deep shear&rsquo;s horizontal spin, tilted + stretched</a><span class="chain-note">tilting orients, stretching amplifies</span></li>
+      <li><a href="ch01.html#what-is">Mesocyclone in a persistent updraft</a><span class="chain-note">supercell; right-mover dominates the split</span></li>
+      <li><a href="ch03.html#latent-heat">Latent heat &rarr; 50&ndash;60 m/s updraft</a><span class="chain-note">CAPE discharged as kinetic energy</span></li>
+      <li><a href="ch05.html#cold-pools">Precipitation + evaporation &rarr; cold pool, RFD</a><span class="chain-note">the engine&rsquo;s exhaust</span></li>
+      <li><a href="ch05.html#goldilocks">Goldilocks outflow</a><span class="chain-note">spin generated AND liftable AND aligned</span></li>
+      <li><a href="ch05.html#rfd-wrap">RFD wraps &rarr; occlusion</a><span class="chain-note">hook curls, wall cloud lowers</span></li>
+      <li><a href="ch07.html#final-mile">Surface vortex patches &rarr; organized, stretched &rarr; tornado</a><span class="chain-note">Stages 1&ndash;4 of &sect;7.1&rsquo;s framework — then cyclic mesocyclogenesis repeats</span></li>
+      <li><a href="ch07.html#tornado-life">Maintenance vs occlusion</a><span class="chain-note">&sect;7.6: why tornadoes die — and why some refuse to</span></li>
+    </ol>
+  </div>
+  <!-- Recap cross-section, summary mode (all hotspots labeled) -->
+  <div class="diagram rv" id="cs-diagram-2" data-crosssection="cs2" data-cs-mode="summary">
+    <header><h4>The whole machine, labeled</h4>
+    <p class="instr">Every feature from &sect;2.3, now with permanent markers. Click a number to jump back to the section that explains it.</p></header>
+    <div class="stage cs-stage"></div>
+    <div class="cs-legend readout" style="border-top:0;min-height:0"></div>
+    <details class="diagram-fallback"><summary>Describe this diagram</summary>
+      <p>The same side-view supercell cross-section as &sect;2.3 — warm, moist inflow rising through a broad orange updraft column past a small wall cloud; a dashed amber ring around the mid-levels marking the mesocyclone; a stippled blue shaft of heavy rain and hail (the forward-flank downdraft) ahead of the updraft; cold blue arrows of the rear-flank downdraft wrapping in behind; the updraft core punching the tropopause as an overshooting top with the anvil spreading downshear; and the rain-cooled cold pool spreading at the surface behind a dashed gust front — but with six permanent numbered markers instead of tap-to-reveal hotspots: 1 updraft, 2 mesocyclone, 3 rear-flank downdraft, 4 precipitation core / FFD, 5 anvil &amp; overshooting top, 6 gust front &amp; cold pool. Below the diagram, a legend lists all six markers; with JavaScript enabled each number links back to the section that explains that feature.</p>
+    </details>
+    <div class="diag-footer">
+      <span></span>
+      <span class="fig-no">Fig. 18</span>
+    </div>
+  </div>
+  <!-- Quiz Q7 (content brief Q7, topics 16/17) -->
+  <div class="quiz rv" data-quiz="q7">
+    <span class="eyebrow">Check your understanding — synthesis</span>
+    <p class="q">A forecaster notes a <strong>critical angle near 90&deg;</strong> (near-surface storm-relative inflow vs the 0&ndash;500 m shear vector). What is the honest read?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Near-ground inflow is nearly parallel to the vorticity vector — almost pure streamwise ingestion feeding the low-level mesocyclone; favorable — but it is an SPC heuristic with mixed large-sample verification, context, not a test<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The storm-relative wind is perpendicular to the vorticity vector — crosswise-dominated, unfavorable for rotation<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>A significant tornado is now essentially guaranteed<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Earth&rsquo;s Coriolis rotation is about to spin up a mesocyclone<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>Because the vorticity vector always sits 90&deg; left of the shear vector (NH), a 90&deg; critical angle means the storm-relative inflow is nearly <strong>parallel to the vorticity vector</strong> — almost pure <strong>streamwise vorticity</strong> ingestion in the layer feeding the low-level mesocyclone. Sig-tor supercells clustered near 90&deg; <em>in the original 67-event Oklahoma sample</em> — but larger samples found weak, no, or reversed separation (Coffer et al. 2019; Coniglio &amp; Parker 2020; Warren et al. 2022), and RAP-modeled wind direction strongly affects the angle. Use it as a streamwise-ness snapshot, never a tornado test.</p>
+      <p><a href="ch06.html#hodograph">Revisit &sect;6.4 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+  <p class="prose rv">Every stage you just read happened in one real storm — three times in a single afternoon. Chapter 15 walks it with real numbers; the vortex the chain delivers is dissected in <a href="ch09.html#vortex-anatomy">Chapter 9</a>.</p>
+</section>
+
+<!-- 8.2 Forecasting the day -->
+<section class="topic" id="forecasting" aria-labelledby="h-forecast">
+  <h3 id="h-forecast" class="rv"><span class="sec-no">8.2</span>Forecasting the day: from 12Z to nowcast</h3>
+  <div class="prose rv">
+    <p>A severe-weather day has an operational rhythm. <strong>Morning (12Z):</strong> the observed soundings launch — run the 60-second scan (&sect;4.6), apply the diurnal fast-forward (&sect;4.8), and read the SPC convective outlooks. <strong>Midday:</strong> mesoanalysis and visible satellite track the cap and cumulus field; the question shifts from <em>if</em> to <em>where and when</em> — the dryline, the triple point, the remnant outflow boundary (&sect;6.1). <strong>Watch issuance:</strong> when the ingredients and a trigger are about to coincide, the SPC issues a watch; a <strong>PDS watch</strong> (&ldquo;particularly dangerous situation&rdquo;) is reserved for the high-end setups — it means violent, long-track tornadoes are considered likely, and on 27 April 2011 it went out at 1845 UTC with near-maximum probabilities (&sect;15.1). <strong>Afternoon/evening:</strong> nowcasting takes over — radar tilts, trends, and spotters, storm by storm (&sect;1.3, &sect;2.2). Machine-learning guidance such as TORP is entering testbeds — promising, not yet operational (&sect;1.3).</p>
+    <p>Honest forecasting also means naming the bust modes in advance — there are <strong>four</strong>, and the quiz deck below deals them to you. <strong>Blue-sky bust:</strong> extreme CAPE, but CIN beyond ~&minus;150 to &minus;250 J/kg and no trigger — nothing fires (&sect;6.1, &sect;4.7). <strong>Messy bust:</strong> a weak cap (CIN above ~&minus;25) or an early boundary trigger lets everything fire at once; dozens of storms compete, the day goes linear, and wind/hail dominate instead of discrete tornadoes (&sect;3.3). <strong>HP/outflow bust:</strong> high-STP moisture fuels cold, outflow-dominant RFDs that occlude the mesocyclone before tornadogenesis — rain wraps the circulation and the flood threat outruns the tornado threat (&sect;5.4, &sect;2.1). <strong>Timing bust:</strong> the cap breaks at 9 pm instead of 3 pm — the environment was right, the clock was wrong; nocturnal events are their own hazard (&sect;8.3). The fly in the ointment (&sect;4.6, step 7) is usually one of these four. The national system this local read plugs into — outlooks to watches to warnings, with its own report card — is <a href="ch13.html#product-ladder">Chapter 13</a>.</p>
+  </div>
+  <!-- T-minus timeline stepper -->
+  <div class="steps rv" data-steps>
+    <div class="step" data-step>
+      <span class="step-no">T&ndash;48&rarr;24 h — synoptic recognition</span>
+      <p>The global models (GFS/ECMWF) flag the pattern days out: the jet-streak, the triple point, the returning moisture (&sect;6.1). Nothing is certain yet except that the ingredients are scheduled to coincide.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">T&ndash;24&rarr;12 h — mesoscale focus</span>
+      <p>Observed soundings and the high-resolution models (NAM/HRRR) take over from the globals (&sect;4.1). Run the 60-second scan (&sect;4.6) on the morning launches and the SPC outlooks sharpen.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">T&ndash;12&rarr;6 h — pre-convective watch</span>
+      <p>Visible satellite tracks the cumulus field and the cap&rsquo;s erosion; boundaries — the dryline, the warm front, yesterday&rsquo;s outflow — locate the initiation zone; mesoscale discussions begin.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">T&ndash;6&rarr;1 h — initiation watch</span>
+      <p>Mesoanalysis runs the diurnal fast-forward (&sect;4.8): CAPE rising, CIN falling toward trigger range. Storm <em>mode</em> is the question now — discrete or linear (&sect;4.7) — and watches are issued when ingredients and trigger are about to coincide; a PDS watch means violent tornadoes are considered likely (&sect;15.1).</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">T&ndash;1&rarr;0 h — storm-scale interrogation</span>
+      <p>Nowcasting, storm by storm: multi-tilt radar, storm-relative motion, the mesocyclone checklist and the TDS criteria (&sect;1.3). Warnings ride the couplet&rsquo;s trends, not its snapshot.</p>
+    </div>
+    <div class="step" data-step hidden>
+      <span class="step-no">T = 0 — confirmation &amp; tracking</span>
+      <p>Touchdown confirmed by the TDS and spotters; the job becomes track updates, downstream lead time, and hand-offs — the warning system of &sect;8.2 working as designed.</p>
+    </div>
+    <div class="steps-controls">
+      <button class="btn-step primary" data-steps-next>Next step &rarr;</button>
+      <button class="btn-step" data-steps-all>Show all</button>
+    </div>
+  </div>
+  <!-- Quiz Q14: N8 deck — failure modes -->
+  <div class="quiz-deck rv" data-deck="q14">
+    <div class="deck-head"><span class="eyebrow">Deck — name that bust (4 cards)</span><div class="deck-dots" aria-hidden="true"></div></div>
+    <div class="quiz" data-quiz="q14a">
+      <p class="q">Card 1 — MLCAPE 3,200 J/kg, 0&ndash;6 km shear 55 kt, CIN &minus;230 J/kg, no front or dryline within 200 km. 6 pm: not a cloud in the sky.</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Blue-sky bust — the cap won; the loaded gun never fired<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Messy/HP bust — too many storms merged<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Timing bust — it will all happen at midnight instead<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body"><p class="verdict"></p>
+        <p>CIN beyond ~&minus;200 J/kg with no trigger is the signature blue-sky bust: world-class ingredients, no release mechanism. The cap does not care how much CAPE sits beneath it.</p>
+        <p><a href="#forecasting">Revisit &sect;8.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p></div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="quiz" data-quiz="q14b" hidden>
+      <p class="q">Card 2 — Weak cap, strong moisture, storms fire along 400 miles of dryline by 1 pm, merge into a rain shield by 3 pm. No tornadoes.</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Messy/HP bust — no discrete mode; cold pools contaminated the inflow<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Blue-sky bust — the cap never broke<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Timing bust — the discrete storms came too late<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body"><p class="verdict"></p>
+        <p>When initiation is <em>easy</em>, everything fires and merges; shared cold pools poison the inflow corridor (&sect;3.3&rsquo;s garden hose). The tornado forecast fails not from too little convection but too much.</p>
+        <p><a href="#forecasting">Revisit &sect;8.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p></div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="quiz" data-quiz="q14c" hidden>
+      <p class="q">Card 3 — The forecast called for 3 pm supercells; the cap instead broke at 9:30 pm, and the day&rsquo;s only tornado warned at 10 pm in the dark.</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Timing bust — right environment, wrong clock; and nocturnal is the most dangerous version<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Blue-sky bust — nothing happened<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Messy/HP bust — mergers ruined the mode<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body"><p class="verdict"></p>
+        <p>The ingredients verified; the trigger arrived hours late. Timing busts are doubly dangerous because the event lands after sunset — reduced visibility, sleeping public, and a strengthening low-level jet (&sect;8.3).</p>
+        <p><a href="#forecasting">Revisit &sect;8.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p></div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="quiz" data-quiz="q14d" hidden>
+      <p class="q">Card 4 — Morning soundings showed the loaded gun; by afternoon a single HP monster produced flash flooding and one brief rain-wrapped EF1 instead of the forecast photogenic tornadoes.</p>
+      <div class="opts" role="radiogroup" aria-label="Answer options">
+        <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Messy/HP mode — weak mid-level storm-relative wind let precipitation drown the updraft (&sect;2.1)<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Blue-sky bust<span class="mark"></span></button>
+        <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Timing bust<span class="mark"></span></button>
+      </div>
+      <div class="feedback" aria-live="polite"><div><div class="body"><p class="verdict"></p>
+        <p>High CAPE with weak 4&ndash;6 km storm-relative wind and high PW is the HP recipe: rain wraps the circulation, cold pools dominate, and the flood threat outruns the tornado threat (&sect;2.1, &sect;4.7).</p>
+        <p><a href="#forecasting">Revisit &sect;8.2 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p></div></div></div>
+      <span class="done-chip">&#10003; Answered</span>
+    </div>
+    <div class="deck-foot"><button class="btn-step primary deck-next" hidden>Next card &rarr;</button><span class="deck-chip done-chip" hidden>&#10003; Deck complete</span></div>
+  </div>
+  <figure class="diagram photo-panel rv" id="photo-ch08">
+    <header><h4>The day, drawn as risk areas</h4>
+    <p class="instr">The outlook a forecaster starts the morning with — shown as an example, never as a live forecast.</p></header>
+    <div class="photo-grid">
+      <figure class="photo-item">
+        <img src="../assets/img/ch08-outlook.jpg" alt="Example SPC Day 1 Convective Outlook map issued 1628Z 31 July 2026: shaded categorical risk areas over the central and eastern United States, with Slight-risk areas over Oklahoma and the mid-Mississippi Valley." width="1200" height="817" loading="lazy">
+        <figcaption><strong>EXAMPLE graphic — not a live forecast.</strong> An SPC Day 1 Convective Outlook with its categorical risk areas (Marginal through High), issued 1628Z 31 July 2026 and valid 1630Z Fri 07/31 &ndash; 1200Z Sat 08/01. This is the top rung of the product ladder a forecaster climbs through the day (&sect;8.2, &sect;13.1) — for a current outlook, always go to spc.noaa.gov, never an archived image. Image: NOAA/NWS Storm Prediction Center.</figcaption>
+      </figure>
+    </div>
+    <details class="alt-desc"><summary>Describe this image</summary>
+      <p>A map of the central and eastern United States shaded with convective-outlook risk areas: light green general-thunderstorm and Marginal zones, darker green Slight-risk bands over Oklahoma and the mid-Mississippi Valley, and a legend running from Thunderstorms through Marginal, Slight, Enhanced, Moderate, and High. The legend block reads: SPC Day 1 Categorical Outlook, issued 1628Z 07/31/2026, valid 1630Z Friday 07/31 to 1200Z Saturday 08/01.</p>
+    </details>
+    <div class="diag-footer">
+      <span class="caption">Public-domain federal imagery; credit with the photo.</span>
+      <span class="photo-no">Photo</span>
+    </div>
+  </figure>
+</section>
+<!-- 8.3 When the rules bend -->
+<section class="topic" id="rules-bend" aria-labelledby="h-rules">
+  <h3 id="h-rules" class="rv"><span class="sec-no">8.3</span>When the rules bend</h3>
+  <div class="prose rv">
+    <p>Every threshold on this site was distilled from classic Plains spring supercells. Six regimes routinely break them. <strong>HSLC (high-shear, low-CAPE):</strong> formally, SBCAPE &le; 500 J/kg, MUCAPE &le; 1000 J/kg, and 0&ndash;6 km bulk shear &ge; 35 kt (Sherburn &amp; Parker 2014) — and violent tornadoes have occurred at CAPE ~300 J/kg under 70+ kt of shear. STP collapses because its CAPE term collapses (&sect;4.5): in one verification, STP&rsquo;s best skill score (HSS) was <strong>0.24 vs 0.62 for SHERBS3, 0.68 MOSH, 0.70 MOSHE</strong> (Sherburn et al. 2016) — so forecasters reach for <strong>SHERBS/SHERBE</strong> or the modified STPC instead; treat all of these as situational guides, not replacements for the scan. (Warning performance in marginal environments: <a href="ch13.html#warning-numbers">&sect;13.3</a>.) <strong>Cold-core / mini-supercells:</strong> compressed storms near a closed 500-mb low, brief but occasionally EF2&ndash;EF3 tornadoes (&sect;4.7) — the climatology is preprint-only <span class="tag-pre">Preprint</span>. <strong>Tropical:</strong> landfalling systems deliver high SRH with weak CAPE in the right-front quadrant — numerous weak&ndash;moderate rainband tornadoes on &ldquo;quiet&rdquo; composite numbers (&sect;4.7). <strong>Left-movers</strong> and <strong>nocturnal events</strong> round out the six (below).</p>
+    <p>The fourth regime is a time, not an airmass: <strong>nocturnal events</strong>. After sunset the surface decouples — surface-based indices crash, which is exactly when the <strong>low-level jet doubles</strong>, effective-layer parameters take over (&sect;6.4), and elevated supercells keep feeding above the inversion (&sect;6.1, &sect;4.2). This is why the Southeast&rsquo;s nighttime tornadoes are so deadly: people sleep, visibility is gone, and the environment keeps working. Composite-rule summary: when a composite looks terrible but shear and moisture say otherwise, check which regime you are in before believing either (&sect;4.4).</p>
+  </div>
+  <div class="acc rv" data-accordion>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-rb1" id="accb-rb1">
+        <span class="acc-tag">Regime 1</span>HSLC — high shear, low CAPE
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-rb1" role="region" aria-labelledby="accb-rb1" hidden>
+        <p>Formal definition (<a href="../sources.html#src-sherburn-parker-2014">Sherburn &amp; Parker 2014</a>): <strong>SBCAPE &le; 500 J/kg, MUCAPE &le; 1000 J/kg, 0&ndash;6 km bulk shear &ge; 18 m/s (35 kt)</strong>. Climatology peaks in the <strong>cool season and overnight/morning hours</strong>, with high missed-event and false-alarm fractions. Mid-South cool season (November&ndash;March): violent tornadoes with CAPE as low as ~300 J/kg when 0&ndash;6 km shear exceeds ~70 kt under an intense low-level jet. STP systematically fails here — its CAPE/1500 term collapses (&sect;4.5) — and the purpose-built ingredients do much better: <strong>SHERBS3</strong> (0&ndash;3 km lapse rate &times; 700&ndash;500 hPa lapse rate &times; 0&ndash;3 km shear), <strong>SHERBE</strong> (effective-shear swap), and <strong>MOSH/MOSHE</strong> (<a href="../sources.html#src-sherburn-parker-2014">Sherburn et al. 2016</a> — adds low-level &theta;<sub>e</sub> advection / effective bulk shear). Skill scores: <strong>STP max HSS 0.24 vs SHERBS3 0.62, MOSH 0.68, MOSHE 0.70</strong> <span class="tag tag-res">Peer-reviewed</span>. Two dynamics notes: HSLC tornadic vortices are <strong>shallow and transient with rapid genesis</strong> (<a href="../sources.html#src-sherburn-parker-2014">Davis &amp; Parker 2014</a>) — the same warning problem as &sect;7.5&rsquo;s QLCS vortices — and the HSLC low-level updraft is maintained largely by <strong>dynamic (nonhydrostatic) pressure accelerations</strong>, not buoyancy (<a href="../sources.html#src-sherburn-parker-2014">Wade &amp; Parker 2021</a>). Let the 60-second scan (&sect;4.6), not any composite, make the call.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-rb2" id="accb-rb2">
+        <span class="acc-tag">Regime 2</span>Mini-supercells / low-topped convection
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-rb2" role="region" aria-labelledby="accb-rb2" hidden>
+        <p>Cold-core setups compress the whole storm: cloud tops of only <strong>~25,000&ndash;35,000 ft</strong> (vs 50,000+ ft classic), a compressed mesocyclone, and an unimpressive radar presentation — yet EF2+ tornadoes occur. Beam geometry (&sect;1.3) makes these easy to underestimate at range: the couplet lives closer to the ground than the radar&rsquo;s lowest cut may sample. The dedicated climatology exists mainly as <strong>conference preprints</strong> <span class="tag-pre">Preprint</span> (Davies &amp; Guyer 2004; Davies 2006 SLS): tornadoes cluster within <strong>~300 km of a closed 500-mb low</strong>, often with marginal moisture (surface dewpoints as low as 48&ndash;55 &deg;F) and CAPE &le; 1000 J/kg; tornadic cases showed nearly <strong>double the 0&ndash;3 km CAPE</strong> of typical supercell environments (a fat, low-based CAPE profile), plus larger 0&ndash;1 km SRH and VGP. Use the shallowest mixed-layer or surface-based parcels — the moisture depth is shallow. Peer-reviewed companion: Davies (2006, <em>Wea. Forecasting</em>) on small-helicity/high-LCL environments. The phenomenon, fully: <a href="ch10.html#cold-core">&sect;10.7</a>.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-rb3" id="accb-rb3">
+        <span class="acc-tag">Regime 3</span>Nocturnal tornadoes — and getting the warning at 2 a.m.
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-rb3" role="region" aria-labelledby="accb-rb3" hidden>
+        <p>Night events are disproportionately deadly: people are asleep, there are no visual cues, warning compliance drops, and <strong>normalcy bias</strong> (&ldquo;it won&rsquo;t happen to me&rdquo;) does the rest. Storm mode skews QLCS (&sect;7.5); storm bases go elevated, so effective-layer parameters (&sect;4.5) are the right read while the low-level jet peaks and 0&ndash;1 km SRH ramps deep into the night (&sect;4.8). <strong>Preparedness:</strong> a <strong>NOAA Weather Radio with SAME county coding</strong> and <strong>WEA wireless emergency alerts</strong> (which bypass Do-Not-Disturb) are the two channels that wake you; a pre-decided shelter plan is the third. Why the Southeast&rsquo;s nights kill disproportionately: <a href="ch12.html#southeast-risk">&sect;12.3</a>; who is most at risk: <a href="ch14.html#vulnerability">&sect;14.2</a>.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-rb4" id="accb-rb4">
+        <span class="acc-tag">Regime 4</span>Dixie Alley / Middle Tennessee recalibration
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-rb4" role="region" aria-labelledby="accb-rb4" hidden>
+        <p>The Southeast is not the Plains with trees. A near-saturated boundary layer, no EML, weaker mid-level lapse rates (<strong>~6 &deg;C/km vs 8&ndash;9 on the Plains</strong>), lower LCLs (<strong>~400&ndash;700 m</strong> on Tennessee tornado days — the region&rsquo;s biggest advantage) and lower ELs (<strong>~9&ndash;11 km</strong>, so low-topped supercells are the norm). <strong>STP and SCP underperform here</strong> — trained on Plains-heavy datasets: a Nashville (BNA) sounding with <strong>STP ~1.5 can still produce EF3+</strong>, and TN MLCAPE ~1,500 &ldquo;feels&rdquo; like OK ~2,500. Read 0&ndash;1 km SRH and LCL directly instead. About <strong>half of Middle Tennessee tornadoes occur outside March&ndash;May</strong>, a disproportionate share at night — treat overnight watches as seriously as afternoon ones. Calibration events: 22 Jan 1999 (Clarksville F3) &middot; 5&ndash;6 Feb 2008 (Super Tuesday) &middot; 2&ndash;3 Mar 2020 (Nashville/Cookeville EF4) &middot; 5 Dec 2022 (Davidson Co. EF2).</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-rb5" id="accb-rb5">
+        <span class="acc-tag">Regime 5</span>Left-moving (anticyclonic) supercells
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-rb5" role="region" aria-labelledby="accb-rb5" hidden>
+        <p>The mirror world. In unidirectional shear a growing storm splits into a cyclonic right-mover and an <strong>anticyclonic left-mover</strong> (dynamic pressure forcing on the flanks; Weisman &amp; Klemp 1984). On a straight hodograph the pair is mirror-symmetric; veering shear favors the right-mover, <strong>backing shear with height favors the left-mover</strong>. Tornadic frequency: <strong>~19%</strong> in <a href="../sources.html#src-brown-meitin-1994">Brown &amp; Meitin&rsquo;s (1994)</a> sample of dominant-left-mover splits, but only <strong>~1%</strong> operationally (<a href="../sources.html#src-brown-meitin-1994">Bunkers &amp; Stoppelenburg 2007</a> — ~1&ndash;5 tornadic left-movers per 100, and only ~4 formally documented anticyclonic left-mover tornadoes at that time); Wakimoto (1983) put anticyclonic:cyclonic tornadoes at ~1:700. <strong>Do not conflate</strong> left-mover tornadoes with the anticyclonic <em>satellite</em> tornadoes that can occur inside ordinary right-moving supercells (Bluestein et al. 2016; Snyder et al. 2020). All the site&rsquo;s geometry mirrors (&sect;6.3&ndash;&sect;6.4). <span class="tag tag-res">Peer-reviewed</span></p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" aria-expanded="false" aria-controls="acc-rb6" id="accb-rb6">
+        <span class="acc-tag">Regime 6</span>Tropical-cyclone environments
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="acc-panel" id="acc-rb6" role="region" aria-labelledby="accb-rb6" hidden>
+        <p>Landfalling tropical cyclones juxtapose <strong>high SRH with at least weak CAPE in the right-front quadrant</strong> (relative to storm motion) — most US landfalling hurricanes produce at least one tornado (<a href="../sources.html#src-mccaul-1991">McCaul 1991</a> ~), and shallow supercells are viable in that envelope (<a href="../sources.html#src-mccaul-1991">McCaul &amp; Weisman 1996</a>; review: <a href="../sources.html#src-mccaul-1991">Edwards 2012</a>). The real discriminator from non-TC tornado environments is <strong>deep-tropospheric moisture</strong>: much higher precipitable water (the 10th percentile of TC PW matches the 90th percentile of non-TC), weaker lapse rates, and lower, compressed CAPE (<a href="../sources.html#src-mccaul-1991">Edwards et al. 2012</a>). <strong>SCP/STP distributions overlap heavily</strong> between weak and strong TC tornadoes — only the extreme deciles separate — so composites underperform. Warning angle: TC mesocyclones are <strong>smaller and shallower</strong> with lower rotational velocities, so Plains-tuned radar thresholds miss them; rotation is often confined to the lowest 1&ndash;2 tilts for only 2&ndash;4 volume scans (<a href="../sources.html#src-mccaul-1991">Schneider &amp; Sharp 2007</a>). The phenomenon, fully: <a href="ch10.html#tc-tornado">&sect;10.6</a>. <span class="tag tag-res">Peer-reviewed</span> <span class="tag tag-pre">McCaul numbers via secondary tabulation — verify</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="callout why casefile rv">
+    <span class="eyebrow"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Case file — Mayfield / Quad-State, 10&ndash;11 December 2021</span>
+    <p>A <strong>December</strong> EF4 on the ground for <strong>166 miles across 4 states</strong> at ~60 mph — on MLCAPE of only <strong>~500&ndash;800 J/kg</strong> under <strong>70&ndash;90 kt of 0&ndash;6 km shear</strong>: the HSLC regime in its purest form, with STP&rsquo;s CAPE term all but zeroed (&sect;4.5). NWS lead times ran 8&ndash;22 minutes — <em>the warnings worked</em> — yet compliance collapsed deep into the night: the storm killed 57 people in Kentucky, many in a candle factory whose occupants had nowhere better to go. <strong>Lesson:</strong> kinematics can substitute for thermodynamics, and the best warning in the world still needs a listener with a plan (normalcy bias, &sect;8.3 below). All the case files reunite in <a href="ch15.html#cordova-lessons">&sect;15.6</a>.</p>
+  </div>
+  <!-- Quiz Q17 (renumbered from q13: spec assigns q13 to #tornado-life) -->
+  <div class="quiz rv" data-quiz="q17">
+    <span class="eyebrow">Check your understanding — bent rules</span>
+    <p class="q">A winter setup shows MUCAPE ~350 J/kg, 0&ndash;6 km shear 75 kt, STP near zero. A tornado watch is issued anyway. Why is that defensible?</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>HSLC: violent tornadoes have occurred at ~300 J/kg under 70+ kt shear — STP&rsquo;s CAPE term breaks; use SHERBE/STPC and the scan, not the composite<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>It is not defensible — CAPE under 500 J/kg can never produce a tornado<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>The watch must be for hail, since shear does not affect tornadoes<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>STP near zero is actually the <em>most</em> dangerous reading<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>High-shear/low-CAPE regimes break the multiplicative logic: the CAPE/1500 term zeros the product while 70+ kt of shear does the organizing work that CAPE usually shares. SHERBS/SHERBE, MOSH/MOSHE, and the modified STPC were built for exactly this regime — and outscore it (MOSHE HSS 0.70 vs STP 0.24, Sherburn et al. 2016) — guidelines for a different shape of day, not gospel either.</p>
+      <p><a href="#rules-bend">Revisit &sect;8.3 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<!-- 8.4 Quick reference -->
+<section class="topic" id="reference" aria-labelledby="h-reference">
+  <h3 id="h-reference" class="rv"><span class="sec-no">8.4</span>Quick reference: the cheat sheet</h3>
+  <div class="prose rv">
+    <p>Everything operational on one card. Thresholds are training guidelines; every row links back to the section that teaches it. And the EF scale — the language of aftermath — now lives in <a href="ch11.html#ef-explorer">&sect;11.2</a>; a pointer sits below the table.</p>
+  </div>
+  <!-- T13 -->
+  <div class="tbl-wrap rv">
+    <table class="cmp">
+      <caption>Table 14 — The field cheat sheet (operational guidelines, not gospel)</caption>
+      <thead><tr><th scope="col">Parameter</th><th scope="col">Marginal</th><th scope="col">Significant / violent</th><th scope="col">Learn it</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Parameter">0&ndash;500 m SRH</td><td data-label="Marginal">~75&ndash;100 m&sup2;/s&sup2;</td><td data-label="Significant">&gt; ~150 sig-tor (STPCIN500 swap)</td><td data-label="Learn it"><a href="ch06.html#helicity">&sect;6.3</a></td></tr>
+        <tr><td data-label="Parameter">Critical angle</td><td data-label="Marginal">45&ndash;135&deg; fill zone</td><td data-label="Significant">&asymp;90&deg; heuristic — <em>mixed evidence</em></td><td data-label="Learn it"><a href="ch06.html#hodograph">&sect;6.4</a></td></tr>
+        <tr><td data-label="Parameter">SHERBE / MOSHE</td><td data-label="Marginal">HSLC-only (CAPE &le; 500)</td><td data-label="Significant">MOSHE HSS 0.70 vs STP 0.24</td><td data-label="Learn it"><a href="#rules-bend">&sect;8.3</a></td></tr>
+        <tr><td data-label="Parameter">TDS reliability</td><td data-label="Marginal">~16% of all tornadoes (2012&ndash;13)</td><td data-label="Significant">EF2 ~57%; EF4/EF5 100% (national sample); range-limited</td><td data-label="Learn it"><a href="ch01.html#radar">&sect;1.3</a></td></tr>
+        <tr><td data-label="Parameter">SB/MLCAPE</td><td data-label="Marginal">~1,000&ndash;1,500 J/kg</td><td data-label="Significant">&gt; ~2,500 extreme; shape matters</td><td data-label="Learn it"><a href="ch04.html#cape">&sect;4.3</a></td></tr>
+        <tr><td data-label="Parameter">MLCIN</td><td data-label="Marginal">&minus;25 to &minus;100 productive</td><td data-label="Significant">&lt; &minus;150 to &minus;250 bust risk</td><td data-label="Learn it"><a href="ch04.html#cape">&sect;4.3</a></td></tr>
+        <tr><td data-label="Parameter">LCL height</td><td data-label="Marginal">~1,000&ndash;1,500 m</td><td data-label="Significant">&lt; ~750 m strongly favorable; &gt; ~1,500&ndash;2,000 unfavorable</td><td data-label="Learn it"><a href="ch04.html#parcel">&sect;4.2</a> / <a href="ch05.html#goldilocks">&sect;5.4</a></td></tr>
+        <tr><td data-label="Parameter">LFC&ndash;EL</td><td data-label="Marginal">LFC &lt; ~2 km, EL &gt; ~9 km</td><td data-label="Significant">low LFC + EL &gt; ~12&ndash;13 km = tall, intense storms</td><td data-label="Learn it"><a href="ch04.html#parcel">&sect;4.2</a></td></tr>
+        <tr><td data-label="Parameter">Lifted index</td><td data-label="Marginal">&minus;2 to &minus;4 &deg;C</td><td data-label="Significant">&lt; &minus;6 strong; &lt; &minus;8 extreme</td><td data-label="Learn it"><a href="ch04.html#cape">&sect;4.3</a></td></tr>
+        <tr><td data-label="Parameter">0&ndash;1 km SRH</td><td data-label="Marginal">~100&ndash;150 m&sup2;/s&sup2;</td><td data-label="Significant">&gt; ~300; &gt; ~400 extreme</td><td data-label="Learn it"><a href="ch06.html#helicity">&sect;6.3</a></td></tr>
+        <tr><td data-label="Parameter">0&ndash;3 km SRH</td><td data-label="Marginal">~150&ndash;250 m&sup2;/s&sup2;</td><td data-label="Significant">&gt; ~250&ndash;300 long-lived supercells; &gt; ~600 extreme</td><td data-label="Learn it"><a href="ch06.html#helicity">&sect;6.3</a></td></tr>
+        <tr><td data-label="Parameter">0&ndash;6 km bulk shear</td><td data-label="Marginal"><span class="u" data-kt="30">~30</span>&ndash;<span class="u" data-kt="40">40 kt</span> (discrete minimum)</td><td data-label="Significant">&gt; <span class="u" data-kt="50">~50 kt</span> violent; &gt; <span class="u" data-kt="60">~60 kt</span> outbreak</td><td data-label="Learn it"><a href="ch06.html#shear">&sect;6.2</a></td></tr>
+        <tr><td data-label="Parameter">4&ndash;6 km SR wind</td><td data-label="Marginal"><span class="u" data-kt="15">~15</span>&ndash;<span class="u" data-kt="20">20 kt</span> transitional</td><td data-label="Significant">&gt; <span class="u" data-kt="20">~20</span>&ndash;<span class="u" data-kt="30">30 kt</span> classic/LP; &lt; <span class="u" data-kt="15">~15 kt</span> HP/flood lean</td><td data-label="Learn it"><a href="ch02.html#balance">&sect;2.1</a></td></tr>
+        <tr><td data-label="Parameter">STP (effective)</td><td data-label="Marginal">1&ndash;3 significant-tornado threat</td><td data-label="Significant">&gt; 5 major-outbreak; fixed-layer runs higher</td><td data-label="Learn it"><a href="ch04.html#composites">&sect;4.5</a></td></tr>
+        <tr><td data-label="Parameter">SCP</td><td data-label="Marginal">&gt; ~1 supercell possible</td><td data-label="Significant">&gt; ~4&ndash;5 strong supercell signal</td><td data-label="Learn it"><a href="ch04.html#composites">&sect;4.5</a></td></tr>
+        <tr><td data-label="Parameter">EHI (0&ndash;1 / 0&ndash;3)</td><td data-label="Marginal">~1&ndash;2 / ~2&ndash;3</td><td data-label="Significant">&gt; 2 (0&ndash;1) sig-tor signal; &gt; 3 (0&ndash;3) long-track potential</td><td data-label="Learn it"><a href="ch04.html#composites">&sect;4.5</a></td></tr>
+        <tr><td data-label="Parameter">DCAPE</td><td data-label="Marginal">~600&ndash;1,000 J/kg gusty</td><td data-label="Significant">&gt; ~1,000&ndash;1,200 damaging winds; QLCS-favorable</td><td data-label="Learn it"><a href="ch04.html#cape">&sect;4.3</a></td></tr>
+        <tr><td data-label="Parameter">PW</td><td data-label="Marginal">~1.0&ndash;1.5&Prime;</td><td data-label="Significant">&gt; ~1.5&ndash;2.0&Prime; heavy rain/high-end hail; &gt; ~2.0 flood</td><td data-label="Learn it"><a href="ch04.html#cape">&sect;4.3</a></td></tr>
+        <tr><td data-label="Parameter">BRN</td><td data-label="Marginal">&lt; ~10 shear-dominated</td><td data-label="Significant">~10&ndash;50 classic supercell window; &gt; ~50 pulse</td><td data-label="Learn it"><a href="ch04.html#composites">&sect;4.5</a></td></tr>
+        <tr><td data-label="Parameter">700&ndash;500 hPa lapse rate</td><td data-label="Marginal">~6&ndash;6.5 K/km</td><td data-label="Significant">&gt; ~6.5&ndash;7 K/km supports intensity</td><td data-label="Learn it"><a href="ch04.html#index-box">&sect;4.4</a></td></tr>
+        <tr><td data-label="Parameter">Surface dewpoint</td><td data-label="Marginal">~55&ndash;60 &deg;F</td><td data-label="Significant">&gt; ~60 &deg;F in the warm sector</td><td data-label="Learn it"><a href="ch04.html#index-box">&sect;4.4</a></td></tr>
+        <tr><td data-label="Parameter">Radar couplet &Delta;V</td><td data-label="Marginal">&gt; <span class="u" data-kt="50">~50</span>&ndash;<span class="u" data-kt="80">80 kt</span> gate-to-gate</td><td data-label="Significant">&gt; <span class="u" data-kt="100">~100 kt</span> tornado in progress/imminent; TDS = all four</td><td data-label="Learn it"><a href="ch01.html#radar">&sect;1.3</a></td></tr>
+        <tr><td data-label="Parameter">&rho;<sub>hv</sub> (dual-pol)</td><td data-label="Marginal">0.80&ndash;0.90 suspect</td><td data-label="Significant">&lt; ~0.80 with co-located couplet = debris (TDS)</td><td data-label="Learn it"><a href="ch01.html#radar">&sect;1.3</a></td></tr>
+        <tr><td data-label="Parameter">Visual</td><td data-label="Marginal">—</td><td data-label="Significant">Persistent rotating wall cloud + RFD clear slot</td><td data-label="Learn it"><a href="ch02.html#diagnosing">&sect;2.2</a> / <a href="ch01.html#visual-cues">&sect;1.4</a></td></tr>
+        <tr><td data-label="Parameter">NST parameter</td><td data-label="Marginal">Non-supercell/landspout setups only</td><td data-label="Significant">0&ndash;8 km shear &times; 0&ndash;3 km MLCAPE &times; 0&ndash;1 km lapse rate &times; MLCIN &times; sfc vorticity</td><td data-label="Learn it"><a href="ch10.html#landspouts">&sect;10.2</a></td></tr>
+        <tr><td data-label="Parameter">IBW tag tiers</td><td data-label="Marginal">Base (default warning)</td><td data-label="Significant">Considerable &rarr; Catastrophic = Tornado Emergency; all tiers trigger WEA</td><td data-label="Learn it"><a href="ch13.html#impact-warnings">&sect;13.5</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose rv">The EF scale, card by card — and the science of what ratings can and can&rsquo;t say — moved to Chapter 11: <a href="ch11.html#ef-explorer">&sect;11.2</a> for the upgraded explorer, <a href="ch11.html#ef-method">&sect;11.1</a> for the machinery, <a href="ch11.html#radar-vs-rating">&sect;11.5</a> for the radar-versus-rating debate. Quiz q18 below still guards the core idea.</p>
+  <div class="callout why rv">
+  <span class="eyebrow">Moved</span>
+  <p><strong>The full glossary has moved:</strong> all 79 terms, searchable, now live on the <a href="../glossary.html#glossary">Glossary page &rarr;</a>.</p>
+</div>
+
+  <!-- Quiz Q18 (renumbered from q15: spec assigns q15 to #cordova-lessons) -->
+  <div class="quiz rv" data-quiz="q18">
+    <span class="eyebrow">Check your understanding — what a rating means</span>
+    <p class="q">A tornado sweeps an empty field at a measured 290 mph, damaging nothing but grass. Its EF rating is&hellip;</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      <button class="opt" role="radio" aria-checked="false" data-correct="true"><span class="radio"></span>Assigned from the damage only — with no damaged indicators, no high rating, whatever the radar measured<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>EF5, because 290 mph exceeds the EF5 threshold<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>EF3, the default when radar and damage disagree<span class="mark"></span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="radio"></span>Unrated until a satellite confirms the track length<span class="mark"></span></button>
+    </div>
+    <div class="feedback" aria-live="polite"><div><div class="body">
+      <p class="verdict"></p>
+      <p>The EF scale is a <strong>damage</strong> scale: 28 damage indicators with degree-of-damage tables translate destruction into a rating, and the wind ranges are estimates derived from that damage — not measurements. El Reno 2013 measured ~296 mph yet rated EF3 on the damage it found (&sect;1.3). Radar and the EF scale tell different truths.</p>
+      <p><a href="#reference">Revisit &sect;8.4 &rarr;</a> &nbsp;<button class="try-again" hidden>Try again</button></p>
+    </div></div></div>
+    <span class="done-chip">&#10003; Answered</span>
+  </div>
+</section>
+<nav class="onpage" aria-label="On this page"><p class="toc-part">On this page</p>
+<ol>
+    <li><a href="#synthesis">8.1 One storm’s lifecycle</a></li>
+    <li><a href="#forecasting">8.2 Forecasting the day: from 12Z to nowcast</a></li>
+    <li><a href="#rules-bend">8.3 When the rules bend</a></li>
+    <li><a href="#reference">8.4 Quick reference: the cheat sheet</a></li>
+</ol></nav>
+<aside class="takeaways rv" id="takeaways" aria-label="Key takeaways">
+<h3>Key takeaways</h3>
+<ul>
+  <li>One lifecycle replays the course: loaded gun, initiation, split, maturity, Goldilocks test, tornadogenesis, occlusion, cycling.</li>
+  <li>The forecaster's day runs 12Z soundings and outlooks through mesoanalysis, watches, and storm-by-storm nowcasting.</li>
+  <li>Honest forecasting names its bust modes in advance — there are four.</li>
+  <li>Six regimes routinely break Plains-derived thresholds, including HSLC environments and nocturnal events.</li>
+  <li>After sunset, surface-based indices crash while the low-level jet doubles — effective-layer parameters take over.</li>
+  <li>A one-card cheat sheet collects the operational thresholds — training guidelines, each linked back to its section.</li>
+</ul>
+</aside>
+<aside class="print-only print-answerkey" aria-label="Quiz answer key"><h2>Quiz answer key</h2><p>Answer key: q7 — A. Near-ground inflow is nearly parallel to the vorticity vector — almost pure streamwise ingestion feeding… &middot; q14a — A. Blue-sky bust — the cap won; the loaded gun never fired &middot; q17 — A. HSLC: violent tornadoes have occurred at ~300 J/kg under 70+ kt shear — STP’s CAPE term breaks; use… &middot; q18 — A. Assigned from the damage only — with no damaged indicators, no high rating, whatever the radar measured</p></aside>
+<nav class="prevnext" aria-label="Chapter navigation"><a class="prev" href="ch07.html"><span class="dir">&larr; Previous</span><span class="t">Chapter&nbsp;7 &middot; Tornadogenesis: The Research Frontier</span></a><a class="next" href="ch09.html"><span class="dir">Next &rarr;</span><span class="t">Chapter&nbsp;9 &middot; Anatomy of a Tornado</span></a></nav>
+</main>
+<footer class="site-mini"><p>Inside a Tornado &mdash; From Supercell to Scale &middot; an online textbook &middot; no tracking, nothing leaves this browser.</p></footer>
+</div><!-- /content -->
+</div><!-- /shell -->
+<div class="drawer-scrim" id="drawer-scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Table of contents" inert>
+  <div class="grab" aria-hidden="true"></div>
+  <button class="drawer-close" id="drawer-close">Close &#10005;</button>
+  <nav aria-label="Chapters (drawer)"><ol id="drawer-toc">
+    <li class="toc-part">Track I &middot; The Storm&#160;(1&#8209;8)</li>
+    <li class="toc-ch" data-ch="ch1"><a href="../chapters/ch01.html"><span class="no">1</span>The Spinning&#160;Heart</a></li>
+    <li class="toc-ch" data-ch="ch2"><a href="../chapters/ch02.html"><span class="no">2</span>Breathing In, Breathing&#160;Out</a></li>
+    <li class="toc-ch" data-ch="ch3"><a href="../chapters/ch03.html"><span class="no">3</span>Fueling the&#160;Engine</a></li>
+    <li class="toc-ch" data-ch="ch4"><a href="../chapters/ch04.html"><span class="no">4</span>Reading the&#160;Atmosphere</a></li>
+    <li class="toc-ch" data-ch="ch5"><a href="../chapters/ch05.html"><span class="no">5</span>The Cold&#160;Side</a></li>
+    <li class="toc-ch" data-ch="ch6"><a href="../chapters/ch06.html"><span class="no">6</span>Shear Makes the&#160;Spin</a></li>
+    <li class="toc-ch" data-ch="ch7"><a href="../chapters/ch07.html"><span class="no">7</span>Tornadogenesis: The Research&#160;Frontier</a></li>
+    <li class="toc-ch active" data-ch="ch8"><a href="../chapters/ch08.html"><span class="no">8</span>Putting It All&#160;Together</a></li>
+    <li class="toc-part">Track II &middot; The Tornado&#160;(9&#8209;15)</li>
+    <li class="toc-ch" data-ch="ch9"><a href="../chapters/ch09.html"><span class="no">9</span>Anatomy of a&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch10"><a href="../chapters/ch10.html"><span class="no">10</span>Every Kind of&#160;Tornado</a></li>
+    <li class="toc-ch" data-ch="ch11"><a href="../chapters/ch11.html"><span class="no">11</span>Rating the&#160;Beast</a></li>
+    <li class="toc-ch" data-ch="ch12"><a href="../chapters/ch12.html"><span class="no">12</span>Where and&#160;When</a></li>
+    <li class="toc-ch" data-ch="ch13"><a href="../chapters/ch13.html"><span class="no">13</span>Forecast to&#160;Warning</a></li>
+    <li class="toc-ch" data-ch="ch14"><a href="../chapters/ch14.html"><span class="no">14</span>When It&#160;Hits</a></li>
+    <li class="toc-ch" data-ch="ch15"><a href="../chapters/ch15.html"><span class="no">15</span>Case Studies: Cordova&#160;&#8212;&#160;and the events that shaped the&#160;science</a></li>
+    <li class="toc-part">Reference</li>
+    <li class="toc-ch"><a href="../glossary.html"><span class="no no-ref" aria-hidden="true"></span>Glossary</a></li>
+    <li class="toc-ch"><a href="../tools.html"><span class="no no-ref" aria-hidden="true"></span>Tools</a></li>
+    <li class="toc-ch"><a href="../sources.html"><span class="no no-ref" aria-hidden="true"></span>Sources</a></li>
+    <li class="toc-ch"><a href="../progress.html"><span class="no no-ref" aria-hidden="true"></span>Progress</a></li>
+    <li class="toc-ch"><a href="../about.html"><span class="no no-ref" aria-hidden="true"></span>About</a></li>
+    <li class="toc-ch"><a href="../search.html"><span class="no no-ref" aria-hidden="true"></span>Search</a></li>
+  </ol></nav>
+  <div class="side-ux drawer-ux ux-row" role="group" aria-label="Accessibility and progress controls">
+    <button class="pill motion-toggle" id="motion-toggle-d" role="switch" aria-checked="false"><span class="dot"></span>Reduce motion</button>
+    <button class="pill" id="reset-progress-d">Reset progress</button>
+  </div>
+</div>
+
+<div class="dlg-scrim" id="reset-scrim">
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <h2 id="reset-title">Clear saved progress?</h2>
+    <p id="reset-desc">This clears your saved quiz answers, chapter-visit history, theme, and unit preference from this browser&rsquo;s localStorage. Nothing was ever sent anywhere — this only affects this device.</p>
+    <div class="dlg-btns">
+      <button class="dlg-cancel" id="reset-cancel">Cancel</button>
+      <button class="dlg-danger" id="reset-confirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="ucv-pop" id="ucv-pop" role="dialog" aria-modal="false" aria-labelledby="ucv-title" hidden>
+  <div class="ucv-head"><strong id="ucv-title">Unit converter</strong><button class="drawer-close" id="ucv-close">Close &#10005;</button></div>
+  <label class="eyebrow" for="ucv-input">Wind speed</label>
+  <div class="ucv-inrow">
+    <input type="number" id="ucv-input" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off">
+    <select id="ucv-unit" aria-label="Unit of the entered value">
+      <option value="kt">kt</option>
+      <option value="mph">mph</option>
+      <option value="kmh">km/h</option>
+      <option value="ms">m/s</option>
+    </select>
+  </div>
+  <ul class="ucv-out" id="ucv-out" aria-live="polite">
+    <li data-u="kt"><span class="ucv-v">&mdash;</span><span class="ucv-u">kt</span></li>
+    <li data-u="mph"><span class="ucv-v">&mdash;</span><span class="ucv-u">mph</span></li>
+    <li data-u="kmh"><span class="ucv-v">&mdash;</span><span class="ucv-u">km/h</span></li>
+    <li data-u="ms"><span class="ucv-v">&mdash;</span><span class="ucv-u">m/s</span></li>
+  </ul>
+  <p class="ucv-note">Exact factors: 1 kt = 1.852 km/h = 1.15078 mph = 0.514444 m/s. The sidebar &ldquo;Units&rdquo; switch is separate — it retags authored kt values site-wide.</p>
+</div>
+<div class="pal-scrim" id="pal-scrim" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Site search">
+    <div class="pal-head">
+      <svg class="pal-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.2 16.2L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="pal-input" placeholder="Search chapters, sections, glossary&hellip;" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="pal-list" aria-activedescendant="" aria-label="Search the textbook">
+      <button class="pal-close" id="pal-close" aria-label="Close search">esc</button>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></ul>
+    <div class="pal-foot"><span>&uarr;&darr; move</span><span>&#8617; open</span><span>esc close</span><span class="pal-foot-r">Ctrl/&#8984; K</span></div>
+    <span class="sr-only" id="pal-status" role="status" aria-live="polite"></span>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script src="../assets/site.js"></script>
+</body>
+</html>

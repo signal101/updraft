@@ -1,0 +1,17 @@
+HTTP/2 200 
+server: nginx/1.28.3
+content-type: application/geo+json
+etag: W/"8cf6a4208f827b69f4c805399c8d082d:dtagent10337260504112723F6xZ:dtagent10337260504112723F6xZ"
+access-control-allow-origin: *
+access-control-expose-headers: X-Correlation-Id, X-Request-Id, X-Server-Id
+x-request-id: 019fc4d6-ef08-70bf-8bc3-2b5cc7e3be23
+x-correlation-id: a094dd91
+x-server-id: vm-cprk-api-ops-app8.ncep.noaa.gov
+server-timing: dtTrId;desc="d4da77adb8543ffa2f013a2e82f4a9d9", dtSInfo;desc="0"
+cache-control: public, max-age=1, s-maxage=5
+expires: Sun, 02 Aug 2026 23:37:33 GMT
+date: Sun, 02 Aug 2026 23:37:32 GMT
+x-edge-request-id: 1d13cc62
+vary: Accept,Feature-Flags,Accept-Language
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+
