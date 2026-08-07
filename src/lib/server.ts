@@ -148,6 +148,13 @@ export function useSpcMcd() {
   return trpc.weather.spcMcd.useQuery(undefined, { refetchInterval: 300_000, retry: RETRY });
 }
 
+/** Special Weather Statements (IEM sps.geojson; empty FC is a valid state).
+ * Polls every 2m — SPS are short-fuse products. `enabled` gates the fetch to
+ * the layer toggle. */
+export function useSps(enabled = true) {
+  return trpc.weather.sps.useQuery(undefined, { enabled, refetchInterval: 120_000, retry: RETRY });
+}
+
 export async function getAlerts(input?: {
   event?: AlertEventFilter;
   lat?: number;

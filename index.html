@@ -43,6 +43,67 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Boot watchdog — white-page self-repair. If the app has not mounted
+      // within ~9s of parse, the cause is almost always a poisoned service
+      // worker / stale shell / missing hashed asset — and dead page JS can
+      // never fix itself, so this inline script (which always runs, even
+      // when every bundle fails) does it instead:
+      //   1st failure: unregister SWs + wipe updraft-* caches, reload ONCE
+      //                (sessionStorage counter makes a reload loop
+      //                impossible).
+      //   2nd failure: show an honest, branded error with a manual Retry —
+      //                never a silent white void.
+      (function () {
+        var KEY = 'ud-boot-guard';
+        function alive() {
+          var root = document.getElementById('root');
+          return !!(window.__udBooted || (root && root.childElementCount > 0));
+        }
+        setTimeout(function () {
+          if (alive()) return;
+          var tries = 0;
+          try { tries = parseInt(sessionStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { /* ignore */ }
+          if (tries < 1) {
+            try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
+            try {
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(function (rs) {
+                  rs.forEach(function (r) { r.unregister(); });
+                }).catch(function () { /* ignore */ });
+              }
+              if ('caches' in window) {
+                caches.keys().then(function (ns) {
+                  ns.forEach(function (n) { if (n.indexOf('updraft-') === 0) caches.delete(n); });
+                }).catch(function () { /* ignore */ });
+              }
+            } catch (e) { /* ignore */ }
+            // Give the async wipes a head start, then reload regardless.
+            setTimeout(function () { location.reload(); }, 400);
+            return;
+          }
+          var overlay = document.createElement('div');
+          overlay.setAttribute('data-boot-guard', '');
+          overlay.style.cssText =
+            'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;' +
+            'background:#0A101D;color:#E8E6DF;font:14px/1.55 Inter,system-ui,sans-serif;padding:24px;text-align:center';
+          overlay.innerHTML =
+            '<div style="max-width:430px">' +
+            '<div style="font:600 20px/1.3 Georgia,serif;margin-bottom:10px">Updraft failed to start</div>' +
+            '<div style="opacity:.72;margin-bottom:18px">The page loaded but the application never booted. ' +
+            'A stale cache was cleared automatically; if this persists, the hosting preview is having ' +
+            'issues — it is not your device.</div>' +
+            '<button type="button" style="background:#F2A93B;color:#0A101D;border:0;border-radius:8px;' +
+            'padding:10px 22px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">Retry</button>' +
+            '</div>';
+          overlay.querySelector('button').addEventListener('click', function () {
+            try { sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+            location.reload();
+          });
+          document.body.appendChild(overlay);
+        }, 9000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

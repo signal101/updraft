@@ -346,7 +346,11 @@ function Hero({ loc, forecast, obs }: { loc: LocState; forecast: NwsPointForecas
             </div>
           )}
 
-          {heroTempF != null ? (
+          {/* v10.6: never render a real-looking temperature for the unset
+              "United States" fallback — the user didn't choose that place.
+              The big readout, obs row, and condition chips only render once
+              a location is actually set. */}
+          {!loc.isFallback && heroTempF != null ? (
             <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-2">
               <span className="font-serif text-[56px] leading-[1.05] font-semibold tracking-[-0.02em] text-ink-1 md:text-[64px]">
                 <CountUp value={Math.round(heroTempF)} suffix="°" />
@@ -371,7 +375,7 @@ function Hero({ loc, forecast, obs }: { loc: LocState; forecast: NwsPointForecas
             </p>
           )}
 
-          {obs && (
+          {!loc.isFallback && obs && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <p className="font-mono text-[12px] text-ink-3">
                 OBSERVED {obs.stationId} · {obs.timestamp ? relativeTime(obs.timestamp, now) : '—'}
@@ -385,7 +389,7 @@ function Hero({ loc, forecast, obs }: { loc: LocState; forecast: NwsPointForecas
             </div>
           )}
 
-          {chips.length > 0 && (
+          {!loc.isFallback && chips.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {chips.map((c, i) => (
                 <motion.span
@@ -412,7 +416,7 @@ function Hero({ loc, forecast, obs }: { loc: LocState; forecast: NwsPointForecas
                 cadenceSec: CADENCE.nwsForecast,
               })
             }
-            className="mt-4 inline-flex cursor-pointer items-center gap-1 text-[13px] text-ink-3 transition-colors duration-150 hover:text-amber"
+            className="mt-2 -mb-2 inline-flex cursor-pointer items-center gap-1 py-2 text-[13px] text-ink-3 transition-colors duration-150 hover:text-amber"
           >
             Explain: what drives today&apos;s weather <span aria-hidden>→</span>
           </button>
@@ -442,7 +446,7 @@ function ThreatMiniCard() {
       )}
       <a
         href="#threat"
-        className="mt-3 inline-flex items-center gap-1 text-[13px] text-amber transition-colors duration-150 hover:text-amber-hover"
+        className="mt-1 -mb-2 inline-flex items-center gap-1 py-2 text-[13px] text-amber transition-colors duration-150 hover:text-amber-hover"
       >
         Today&apos;s severe threat <span aria-hidden>↓</span>
       </a>
@@ -1105,6 +1109,8 @@ function LearnTeaser() {
 }
 
 // ---------------------------------------------------------------- Section 5
+
+// ---------------------------------------------------------------- Section 6
 
 const TRUST_SOURCES = [
   { source: 'NWS ALERTS', cadenceSec: CADENCE.nwsAlerts },

@@ -145,6 +145,33 @@ export interface SpcMcdProperties {
   [k: string]: unknown;
 }
 
+/** IEM sps.geojson feature properties (verified 2026-08-07): the polygon
+ * plus href (full text via the CORS-open nwstext API), wfo, issue/expire and
+ * the max_hail_size / max_wind_gust convenience attributes. */
+export interface SpsProperties {
+  wfo?: string;
+  href?: string;
+  issue?: string;
+  expire?: string;
+  max_hail_size?: string | number;
+  max_wind_gust?: string | number;
+  [k: string]: unknown;
+}
+
+export interface SpsResponse {
+  fetchedAt: string;
+  stale: boolean;
+  geojson: {
+    type: 'FeatureCollection';
+    features: Array<{
+      type: 'Feature';
+      properties: SpsProperties;
+      geometry: unknown;
+    }>;
+    [k: string]: unknown;
+  };
+}
+
 export interface SpcMcdResponse {
   fetchedAt: string;
   stale: boolean;
@@ -158,6 +185,64 @@ export interface SpcMcdResponse {
     [k: string]: unknown;
   };
 }
+
+// --- IEM Local Storm Reports (weather.lsr / GET /api/lsr) ---
+// IEM lsr.geojson?hours=24 — verified 2026-08: ~255 features with these
+// properties. `type` is a single letter (T=tornado, G=wind, H=hail,
+// F/R=flood/rain, anything else=other); `valid` is an ISO-Z timestamp.
+export interface LsrProperties {
+  valid?: string;
+  type?: string;
+  typetext?: string;
+  magnitude?: number | string;
+  magf?: string;
+  unit?: string;
+  qualifier?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  source?: string;
+  wfo?: string;
+  remark?: string;
+  lat?: number;
+  lon?: number;
+  [k: string]: unknown;
+}
+
+export interface LsrResponse {
+  fetchedAt: string;
+  stale: boolean;
+  geojson: {
+    type: 'FeatureCollection';
+    features: Array<{
+      type: 'Feature';
+      properties: LsrProperties;
+      geometry: unknown;
+    }>;
+    [k: string]: unknown;
+  };
+}
+
+// --- RealEarth satellite times (SSEC/CIMSS) ---
+// Normalized server response for GET /api/sat/times?product=… and the
+// satellite.times tRPC query. Frames are the most recent ~24 scans.
+export interface SatTimesFrame {
+  /** YYYYMMDDHHMMSS — feeds the timestamped tile path. */
+  stamp: string;
+  /** "HH:MM UTC" transport label. */
+  label: string;
+}
+
+export type SatTimesResponse =
+  | {
+      ok: true;
+      product: string;
+      fetchedAt: string;
+      /** True when served from last-good after an upstream failure. */
+      stale: boolean;
+      frames: SatTimesFrame[];
+    }
+  | { ok: false; product: string; reason: string };
 
 // --- SPC outlook ---
 export const OUTLOOK_TYPES = ['torn', 'wind', 'hail', 'cat'] as const;
@@ -215,6 +300,9 @@ export interface SpcWatchGeometryProperties {
   /** Watch number, e.g. 501. */
   wwnum: number | null;
   url: string;
+  /** ISO expiry parsed from the index feed's "Active Till YYYYMMDD/HHMM UTC"
+   * stamp (NetworkLink format, verified 2026-08); null when absent. */
+  expires?: string | null;
   [k: string]: unknown;
 }
 
@@ -228,5 +316,34 @@ export interface SpcWatchGeometryResponse {
       properties: SpcWatchGeometryProperties;
       geometry: unknown;
     }>;
+  };
+}
+
+// --- NEXRAD site network (IEM network.php?network=NEXRAD) ---
+// WSR-88D site registry with lon/lat + sname/wfo — drives the RADAR-mode
+// site coverage rings and the press-and-hold nearest-site snap. Changes
+// extremely rarely (server cache: 24 h TTL, 7-day last-good).
+export interface NexradNetworkProperties {
+  /** Station id from IEM (3- or 4-letter, e.g. "TLX" / "KTLX"). */
+  sid?: string;
+  id?: string;
+  /** Human-readable site name (e.g. "Oklahoma City"). */
+  sname?: string;
+  /** Issuing WFO id. */
+  wfo?: string;
+  [k: string]: unknown;
+}
+
+export interface NexradNetworkResponse {
+  fetchedAt: string;
+  stale: boolean;
+  geojson: {
+    type: 'FeatureCollection';
+    features: Array<{
+      type: 'Feature';
+      properties: NexradNetworkProperties;
+      geometry: unknown;
+    }>;
+    [k: string]: unknown;
   };
 }

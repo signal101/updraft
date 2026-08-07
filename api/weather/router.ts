@@ -6,8 +6,12 @@ import { PROBSEVERE_INDEX_URL, getProbSevere } from "./probsevere";
 import { NWS_ALERTS_URL, getAlerts, getWarnings } from "./nws";
 import { joinUgcZones } from "./ugc";
 import { getSpcMcd } from "./spcmcd";
+import { getSps } from "./sps";
+import { discoverLatestRun } from "./nadocast";
+import { getLsr } from "./lsr";
 import { SPC_WATCHES_RSS_URL, getSpcOutlook, getSpcWatches, outlookUrl } from "./spc";
 import { getWatchGeometry } from "./spcwatch";
+import { getNexradNetwork } from "./nexrad";
 
 // Canonical liveness URLs per source (lightweight endpoints).
 const PROBE_URLS: Record<SourceId, string> = {
@@ -86,4 +90,18 @@ export const weatherRouter = createRouter({
 
   // SPC Mesoscale Discussions (IEM spc_mcd proxy). Empty FC = valid state.
   spcMcd: publicQuery.query(() => getSpcMcd()),
+
+  // Special Weather Statements (IEM sps.geojson, v14 Wave 7). Empty FC =
+  // valid state; polygons carry href→full text + hail/wind attributes.
+  sps: publicQuery.query(() => getSps()),
+
+  // NADOCAST latest-run manifest (data.nadocast.com listing scrape, 30-min
+  // cache). null = archive unreachable → the viewer says so honestly.
+  nadocastLatest: publicQuery.query(() => discoverLatestRun()),
+
+  // IEM Local Storm Reports, past 24 h (10-min cache, last-good + stale).
+  lsr: publicQuery.query(() => getLsr()),
+
+  // IEM NEXRAD site network (24-h cache — the registry changes rarely).
+  nexradSites: publicQuery.query(() => getNexradNetwork()),
 });

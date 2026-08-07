@@ -1,14 +1,17 @@
-// Live data plane — all four tRPC feeds per api-contract.md, with refetch
-// cadences from live.md ("warnings 30s, ProbSevere 60s, outlooks 10min") and
-// freshness reporting into the global fetch bus.
+// Live data plane — the tRPC feeds per api-contract.md (SPC outlooks, NWS
+// warnings, SPC watches/MCDs, ProbSevere, IEM LSR, model frames), with
+// refetch cadences from live.md ("warnings 30s, ProbSevere 60s, outlooks
+// 10min") and freshness reporting into the global fetch bus.
 
 import { useEffect, useMemo, useRef } from 'react';
+import { keepPreviousData } from '@tanstack/react-query';
 import type { Feature, FeatureCollection } from 'geojson';
 import { trpc } from '@/providers/trpc';
-import { useSpcMcd, useSpcWatchGeometry, useWarnings } from '@/lib/server';
+import { useSpcMcd, useSpcWatchGeometry, useSps, useWarnings } from '@/lib/server';
 import { CADENCE, reportFetch } from '@/lib/freshness';
 import { parseProb } from '@/lib/map-utils';
 import { annotatePsTrends } from '@/lib/ps-trends';
+import type { ModelSelection } from '@/lib/models';
 
 export interface LiveLayers {
   radar: boolean;
@@ -20,7 +23,11 @@ export interface LiveLayers {
   warnings: boolean;
   watches: boolean;
   mcd: boolean;
+  /** Special Weather Statements (IEM sps.geojson) — default ON (v14 Wave 7). */
+  sps: boolean;
   probsevere: boolean;
+  /** Local storm reports (IEM LSR) — default OFF. */
+  lsr: boolean;
 }
 
 export const DEFAULT_LAYERS: LiveLayers = {
@@ -33,7 +40,11 @@ export const DEFAULT_LAYERS: LiveLayers = {
   warnings: true,
   watches: true,
   mcd: true,
+  sps: true,
   probsevere: true,
+  // v11 Wave 1B: the LSR toggle moved to OBS mode, where it defaults ON
+  // (map visibility + the query stay gated to OBS mode in Live.tsx).
+  lsr: true,
 };
 
 /** URL layer slugs (live.md: `layers=radar,warn,ps`). */
@@ -46,7 +57,9 @@ const URL_SLUGS: Array<[Exclude<keyof LiveLayers, 'radarOpacity'>, string]> = [
   ['warnings', 'warn'],
   ['watches', 'watch'],
   ['mcd', 'mcd'],
+  ['sps', 'sps'],
   ['probsevere', 'ps'],
+  ['lsr', 'lsr'],
 ];
 
 export function layersToSlugs(layers: LiveLayers): string[] {
@@ -89,14 +102,39 @@ export interface LiveData {
   mcdFc: FeatureCollection;
   mcdFetchedAt: string | null;
   mcdStale: boolean;
+  spsFc: FeatureCollection;
+  spsFetchedAt: string | null;
+  spsStale: boolean;
   psFc: FeatureCollection | null;
   psFetchedAt: string | null;
   psStale: boolean;
+  /** IEM local storm reports (null until the first answer arrives). */
+  lsrFc: FeatureCollection | null;
+  lsrFetchedAt: string | null;
+  lsrStale: boolean;
   /** True once the warnings feed has answered at least once. */
   warningsLoaded: boolean;
+  /** Active model preview run state (nulls/empty when the model layer is off). */
+  modelRun: string | null;
+  /** Token ("20260803_1500") of the run the server actually resolved — this
+   * is what frame image URLs must pin to (a requested run may have fallen
+   * back to latest). */
+  modelRunToken: string | null;
+  modelRunAt: string | null;
+  modelTimes: string[];
+  modelStale: boolean;
+  /** True when the frames feed answered with failure (or errored) — the UI
+   * shows "MODEL DATA UNAVAILABLE" and hides the transport. */
+  modelFailed: boolean;
 }
 
-export function useLiveData(layers: LiveLayers, day: 1 | 2 | 3 = 1): LiveData {
+export function useLiveData(
+  layers: LiveLayers,
+  day: 1 | 2 | 3 = 1,
+  model: ModelSelection | null = null,
+  /** Requested run token ("20260803_1500"); null = latest run. */
+  modelRun: string | null = null,
+): LiveData {
   // The categorical layer follows the Day 1/2/3 selector (spec B3); the
   // torn/hail/wind probability layers are day-1-only SPC products.
   const catQ = trpc.weather.spcOutlook.useQuery(
@@ -130,10 +168,36 @@ export function useLiveData(layers: LiveLayers, day: 1 | 2 | 3 = 1): LiveData {
   // SPC Mesoscale Discussions (IEM proxy). Empty FC is the normal state.
   const mcdQ = useSpcMcd();
 
+  // Special Weather Statements (IEM sps.geojson, v14 Wave 7) — only fetched
+  // while the SPS layer is on. Empty FC is the normal state.
+  const spsQ = useSps(layers.sps);
+
   const psQ = trpc.weather.probSevere.useQuery(undefined, {
     refetchInterval: 60_000,
     retry: 1,
   });
+
+  // IEM Local Storm Reports (past 24 h, 10-min server cache) — only fetched
+  // while the REPORTS layer is on.
+  const lsrQ = trpc.weather.lsr.useQuery(undefined, {
+    enabled: layers.lsr,
+    refetchInterval: 600_000,
+    retry: 1,
+  });
+
+  // Numerical-model preview: frame times for the latest run of the active
+  // selection (UCAR TDS, run resolution cached server-side 10 min). Enabled
+  // only while the model layer is on; keepPreviousData avoids a transport
+  // flicker when switching model/field.
+  const modelQ = trpc.models.frames.useQuery(
+    { model: model?.model ?? 'hrrr', field: model?.field ?? 'refc', run: modelRun ?? undefined },
+    {
+      enabled: model != null,
+      refetchInterval: 600_000,
+      retry: 1,
+      placeholderData: keepPreviousData,
+    },
+  );
 
   // ProbSevere trend tracking (spec B4): previous successful snapshot, joined
   // by storm ID. Identity-keyed cache so re-renders never re-run the join
@@ -195,6 +259,26 @@ export function useLiveData(layers: LiveLayers, day: 1 | 2 | 3 = 1): LiveData {
       });
     }
   }, [psQ.data]);
+  useEffect(() => {
+    if (spsQ.data) {
+      reportFetch({
+        source: 'NWS SPS',
+        at: new Date(spsQ.data.fetchedAt).getTime(),
+        cadenceSec: CADENCE.sps,
+        stale: spsQ.data.stale,
+      });
+    }
+  }, [spsQ.data]);
+  useEffect(() => {
+    if (lsrQ.data) {
+      reportFetch({
+        source: 'IEM LSR',
+        at: new Date(lsrQ.data.fetchedAt).getTime(),
+        cadenceSec: CADENCE.lsr,
+        stale: lsrQ.data.stale,
+      });
+    }
+  }, [lsrQ.data]);
 
   return useMemo<LiveData>(() => {
     // Zone-joined warnings carry geometry server-side; toFeatureCollection
@@ -276,10 +360,24 @@ export function useLiveData(layers: LiveLayers, day: 1 | 2 | 3 = 1): LiveData {
       mcdFc,
       mcdFetchedAt: mcdQ.data?.fetchedAt ?? null,
       mcdStale: mcdQ.data?.stale ?? false,
+      spsFc: spsQ.data
+        ? toFeatureCollection(spsQ.data.geojson.features)
+        : { type: 'FeatureCollection', features: [] },
+      spsFetchedAt: spsQ.data?.fetchedAt ?? null,
+      spsStale: spsQ.data?.stale ?? false,
       psFc,
       psFetchedAt: psQ.data?.fetchedAt ?? psQ.data?.issuedAt ?? null,
       psStale: psQ.data?.stale ?? false,
+      lsrFc: lsrQ.data ? toFeatureCollection(lsrQ.data.geojson.features) : null,
+      lsrFetchedAt: lsrQ.data?.fetchedAt ?? null,
+      lsrStale: lsrQ.data?.stale ?? false,
       warningsLoaded: warningsQ.isSuccess || warningsQ.isError,
+      modelRun: modelQ.data?.ok === true ? modelQ.data.run : null,
+      modelRunToken: modelQ.data?.ok === true ? modelQ.data.runToken : null,
+      modelRunAt: modelQ.data?.ok === true ? modelQ.data.runAt : null,
+      modelTimes: modelQ.data?.ok === true ? modelQ.data.times : [],
+      modelStale: modelQ.data?.ok === true ? modelQ.data.stale : false,
+      modelFailed: model != null && (modelQ.isError || modelQ.data?.ok === false),
     };
   }, [
     catQ.data,
@@ -289,8 +387,13 @@ export function useLiveData(layers: LiveLayers, day: 1 | 2 | 3 = 1): LiveData {
     warningsQ.data,
     watchGeomQ.data,
     mcdQ.data,
+    spsQ.data,
     psQ.data,
+    lsrQ.data,
     warningsQ.isError,
     warningsQ.isSuccess,
+    modelQ.data,
+    modelQ.isError,
+    model,
   ]);
 }

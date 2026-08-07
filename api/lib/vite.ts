@@ -24,6 +24,20 @@ export function serveStaticFiles(app: App) {
     }
   });
 
+  // sw.js must revalidate at the edge: serveStatic's default
+  // `Cache-Control: public, max-age=14400` let Cloudflare edge-cache the
+  // worker for 4 HOURS (cf-cache-status HIT on /sw.js, observed during the
+  // v13 outage), delaying every service-worker fix by hours. no-cache =
+  // revalidate every fetch; the registered ?v=N token (src/lib/sw-rules.ts)
+  // cache-busts instantly whenever the worker content actually changes.
+  app.use("/sw.js", async (c) => {
+    c.header("Cache-Control", "no-cache, must-revalidate");
+    const swPath = path.resolve(distPath, "sw.js");
+    return c.body(fs.readFileSync(swPath), 200, {
+      "content-type": "text/javascript; charset=utf-8",
+    });
+  });
+
   // The React Learn landing owns the bare /learn route. The static textbook
   // lives under /learn/* — its own index.html remains reachable at /learn/
   // (trailing slash) and /learn/index.html. Without this, serveStatic's
@@ -37,10 +51,15 @@ export function serveStaticFiles(app: App) {
   app.use("*", serveStatic({ root: "./dist/public" }));
 
   app.notFound((c) => {
-    const accept = c.req.header("accept") ?? "";
-    if (!accept.includes("text/html")) {
+    // API + build assets 404 as JSON/empty — a missing hashed asset must
+    // never be served HTML (MIME mismatch hides the real error).
+    if (c.req.method !== "GET" || c.req.path.startsWith("/api/") || c.req.path.startsWith("/assets/")) {
       return c.json({ error: "Not Found" }, 404);
     }
+    // Every other GET is an SPA route: serve the shell REGARDLESS of Accept.
+    // Gating on `Accept: text/html` here poisoned the service worker's
+    // precache (cache.add() sends Accept: */* → cached a 404 JSON body as
+    // the "/live" shell, v13 outage). Browsers, curl, fetchers all get HTML.
     const indexPath = path.resolve(distPath, "index.html");
     const content = fs.readFileSync(indexPath, "utf-8");
     return c.html(content);

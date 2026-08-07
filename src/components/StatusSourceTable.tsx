@@ -104,10 +104,12 @@ export default function StatusSourceTable({ rows, onSelect }: StatusSourceTableP
             {...rise(i)}
             className="block w-full cursor-pointer rounded-chip border border-line bg-ground-2 p-4 text-left transition-colors duration-150 hover:border-line-strong"
           >
+            {/* min-w-0 + truncate on the endpoint keeps the nowrap OPERATIONAL
+                pill inside the card at 390px (v10.6 — it overflowed by 6px). */}
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-semibold text-ink-1">{r.name}</p>
-                <p className="mt-0.5 font-mono text-[11px] text-ink-3">{r.endpoint}</p>
+                <p className="mt-0.5 truncate font-mono text-[11px] text-ink-3">{r.endpoint}</p>
               </div>
               <StatePill state={r.state} />
             </div>

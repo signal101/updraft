@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  discoverLatestRun,
+  getNadocastImage,
+  imageUpstreamUrl,
+  parseRunDirs,
+  parseWindows,
+  resetNadocastCacheForTests,
+  validateImageParams,
+} from "./nadocast";
+
+// Matches the live miniserve output (absolute hrefs, verified 2026-08-07).
+const DAY_LISTING = `<html><body>
+<a href="/202608/20260807/t0z/">t0z/</a> <a href="/202608/20260807/t12z/">t12z/</a> <a href="/202608/20260807/t18z/">t18z/</a>
+</body></html>`;
+
+const RUN_LISTING = `<html><body>
+<a href="nadocast_2022_models_conus_tornado_20260807_t12z_f02-23.png">…</a>
+<a href="nadocast_2022_models_conus_tornado_20260807_t12z_f24-47.png">…</a>
+<a href="nadocast_2022_models_conus_sig_tornado_20260807_t12z_f02-23.png">…</a>
+<a href="nadocast_2024_preliminary_models_conus_tornado_20260807_t12z_f02-23.png">…</a>
+<a href="nadocast_2022_models_conus_tornado_20260807_t12z_f02-23.grib2">…</a>
+</body></html>`;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetNadocastCacheForTests();
+});
+
+describe("parseRunDirs / parseWindows", () => {
+  it("parses run directory names from absolute miniserve hrefs", () => {
+    expect(parseRunDirs(DAY_LISTING).sort()).toEqual(["t0z", "t12z", "t18z"]);
+  });
+  it("also parses relative hrefs", () => {
+    expect(parseRunDirs(`<a href="t14z/">t14z/</a>`)).toEqual(["t14z"]);
+  });
+  it("parses only the requested model+field png windows", () => {
+    expect(parseWindows(RUN_LISTING, "2022_models", "tornado", "20260807", "t12z")).toEqual(["02-23", "24-47"]);
+    expect(parseWindows(RUN_LISTING, "2022_models", "sig_tornado", "20260807", "t12z")).toEqual(["02-23"]);
+    expect(parseWindows(RUN_LISTING, "2024_preliminary_models", "tornado", "20260807", "t12z")).toEqual(["02-23"]);
+  });
+});
+
+describe("validateImageParams", () => {
+  const good = { date: "20260807", run: "t12z", model: "2022_models", field: "tornado", win: "02-23" };
+  it("accepts the canonical request", () => {
+    expect(validateImageParams(good)).toEqual(good);
+  });
+  it("rejects path traversal, unknown models/fields, and junk", () => {
+    expect(validateImageParams({ ...good, date: "../../etc" })).toBeNull();
+    expect(validateImageParams({ ...good, run: "t12z/../../" })).toBeNull();
+    expect(validateImageParams({ ...good, model: "2023_models" })).toBeNull();
+    expect(validateImageParams({ ...good, field: "tornado_life_risk" })).toBeNull();
+    expect(validateImageParams({ ...good, win: "2-23" })).toBeNull();
+    expect(validateImageParams({})).toBeNull();
+  });
+});
+
+describe("imageUpstreamUrl", () => {
+  it("builds the verified data.nadocast.com path", () => {
+    expect(
+      imageUpstreamUrl({ date: "20260806", run: "t12z", model: "2022_models", field: "tornado", win: "02-23" }),
+    ).toBe(
+      "http://data.nadocast.com/202608/20260806/t12z/nadocast_2022_models_conus_tornado_20260806_t12z_f02-23.png",
+    );
+  });
+});
+
+describe("discoverLatestRun", () => {
+  const NOW = new Date(Date.UTC(2026, 7, 7, 15, 0, 0));
+  it("prefers today's 12Z run when listed", async () => {
+    const fetchText = async (url: string) => {
+      if (url.endsWith("/20260807/")) return DAY_LISTING;
+      if (url.endsWith("/t12z/")) return RUN_LISTING;
+      return null;
+    };
+    const m = await discoverLatestRun(NOW, fetchText);
+    expect(m).toMatchObject({ ok: true, date: "20260807", run: "t12z", windows: ["02-23", "24-47"] });
+    expect(m?.models).toContain("2024_preliminary_models");
+    expect(m?.fields).toContain("sig_wind");
+  });
+  it("falls back to yesterday when today has no runs yet", async () => {
+    const fetchText = async (url: string) => {
+      if (url.endsWith("/20260807/")) return `<html>no runs yet</html>`;
+      if (url.endsWith("/20260806/")) return `<a href="t0z/">t0z/</a>`;
+      if (url.endsWith("/t0z/"))
+        return `<a href="nadocast_2022_models_conus_tornado_20260806_t0z_f02-23.png">x</a>`;
+      return null;
+    };
+    const m = await discoverLatestRun(NOW, fetchText);
+    expect(m).toMatchObject({ ok: true, date: "20260806", run: "t0z", windows: ["02-23"] });
+  });
+  it("returns null honestly when the archive is unreachable", async () => {
+    expect(await discoverLatestRun(NOW, async () => null)).toBeNull();
+  });
+});
+
+describe("getNadocastImage", () => {
+  const params = { date: "20260807", run: "t12z", model: "2022_models", field: "hail", win: "02-23" };
+  it("proxies PNG bytes and caches immutably", async () => {
+    const spy = vi.fn(async () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200 }));
+    vi.stubGlobal("fetch", spy);
+    const a = await getNadocastImage(params);
+    expect(a.status).toBe(200);
+    expect(a.cache).toBe("miss");
+    const b = await getNadocastImage(params);
+    expect(b.cache).toBe("hit");
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+  it("maps upstream 404 to 404 (product not published for this run)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("nf", { status: 404 })));
+    expect((await getNadocastImage(params)).status).toBe(404);
+  });
+  it("maps network failure to 502", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("down"))));
+    expect((await getNadocastImage(params)).status).toBe(502);
+  });
+});

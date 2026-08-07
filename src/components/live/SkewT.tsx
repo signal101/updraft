@@ -1,9 +1,14 @@
-// SkewT — pure SVG observed-sounding renderer (no chart libs).
-// Dark panel on the app ground (#0A101D family): subtle white/6 grid,
-// temperature trace amber #F2A93B, dewpoint green #7FC98F, SB parcel path
-// dashed amber with soft CAPE fill (amber 0.12) and CIN fill (slate 0.12).
-// Wind barbs along the right edge; hodograph with 0–1/1–3/3–6 km segments
-// and the Bunkers RM marker; mono index chips wired to the ExplainDrawer.
+// SkewT — pure SVG observed-sounding renderer (no chart libs), redesigned for
+// the ~400px Live drawer: full-bleed axis labels inside the canvas (≥11px),
+// subtle grid hierarchy, staggered LCL/LFC/EL labels in a right-hand gutter
+// (leader ticks from the marker pressure, ≥26px apart so they can never
+// collide), wind barbs at the far right, a larger hodograph with 20/40/60 kt
+// rings + height-band legend, and a uniform 3-column index-chip grid.
+//
+// Geometry note: lib `toXY` maps P_BOT → rect.y (pinned by skewt.test.ts), so
+// the plot rect is passed with a NEGATIVE height — rect.y is the bottom edge
+// and pressure decreases upward, the standard skew-T orientation. All lib path
+// helpers are linear in rect.height, so they work unchanged.
 
 import { useMemo } from 'react';
 import type {
@@ -14,10 +19,12 @@ import type {
 import {
   HODO_RINGS_KT,
   P_BOT,
+  P_TOP,
   areaBetweenPath,
   dryAdiabatPath,
   hodoTrace,
   hodoTransform,
+  interpLogP,
   isobarPath,
   isothermPath,
   mixingRatioPath,
@@ -32,35 +39,60 @@ export interface SkewTProps {
   analysis: SoundingAnalysis;
   /** ExplainDrawer bridge: chip click → hookId (e.g. 'sounding.cape'). */
   onExplain: (hookId: string, contextLabel: string) => void;
+  /** 'model' (v11 Wave 1D): gridded point sounding — parcel path, CAPE/CIN
+   * fills and LCL/LFC/EL markers are hidden (parcel math is out of scope on
+   * model grids; HRRR serves only 5 isobaric levels). Traces, wind barbs,
+   * hodograph and RM marker render identically. */
+  variant?: 'observed' | 'model';
+  /** Model-mode chip set (freezing level / SRH / shear / surface readouts);
+   * overrides the observed parcel-index chips. */
+  chipsOverride?: ChipSpec[];
   className?: string;
 }
 
 const AMBER = '#F2A93B';
 const DEW = '#7FC98F';
-const GRID = 'rgba(255,255,255,0.06)';
-const GRID_FAINT = 'rgba(255,255,255,0.035)';
-const INK3 = 'rgba(235,238,245,0.42)';
+const CIN_FILL = '#94A3B8';
+const GRID_MAJOR = 'rgba(255,255,255,0.10)';
+const GRID = 'rgba(255,255,255,0.065)';
+const GRID_FAINT = 'rgba(255,255,255,0.04)';
+const FRAME = 'rgba(255,255,255,0.14)';
+const INK2 = 'rgba(235,238,245,0.62)';
+const INK3 = 'rgba(235,238,245,0.45)';
 
-const SKEW_W = 460;
-const SKEW_H = 560;
-const PLOT: PlotRect = { x: 34, y: 12, width: 352, height: 536 };
-const BARB_X = PLOT.x + PLOT.width + 30;
+// ---------------------------------------------------------- skew-t geometry
+const VB_W = 352;
+const VB_H = 382;
+const TOP_M = 16;
+const LEFT_M = 36;
+const PLOT_W = 228;
+const PLOT_H = 342;
+const PLOT_TOP = TOP_M;
+const PLOT_BOT = TOP_M + PLOT_H;
+const PLOT_R = LEFT_M + PLOT_W;
+/** rect.y is the BOTTOM edge; negative height flips pressure upright. */
+const PLOT: PlotRect = { x: LEFT_M, y: PLOT_BOT, width: PLOT_W, height: -PLOT_H };
+const LABEL_X = PLOT_R + 9;
+const BARB_X = VB_W - 22;
+const CLIP_ID = 'skewt-plot-clip';
 
 const ISOBARS = [1000, 850, 700, 500, 400, 300, 250, 200, 150, 100];
 const ISOTHERMS = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
 const DRY_ADIABAT_T0 = [-30, -20, -10, 0, 10, 20, 30, 40]; // °C at 1000 hPa
 const MIXR = [2, 4, 8, 12, 16, 20]; // g/kg
+const MARKER_GAP = 26; // px — min vertical separation of staggered labels
 
 function fmtM(m: number | null): string {
   if (m == null) return '—';
   return m >= 4000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`;
 }
 
-interface ChipSpec {
+export interface ChipSpec {
   label: string;
   value: string;
   unit: string;
-  hookId: string;
+  /** Explain hook; absent → the chip renders as a static readout. */
+  hookId?: string;
 }
 
 function chips(a: SoundingAnalysis): ChipSpec[] {
@@ -80,111 +112,229 @@ function chips(a: SoundingAnalysis): ChipSpec[] {
   ];
 }
 
-/** Wind barb rows down the right edge, spaced ≥26 px apart. */
+/** Wind barb rows down the right edge, spaced ≥30 px apart, inside the plot. */
 function barbLevels(levels: CleanLevel[]): CleanLevel[] {
-  const withWind = levels.filter((l) => l.uKt != null && l.vKt != null && l.pres <= 1050);
+  const withWind = levels.filter((l) => l.uKt != null && l.vKt != null && l.pres <= P_BOT && l.pres >= P_TOP);
   const out: CleanLevel[] = [];
   let lastY = -Infinity;
   for (const l of withWind) {
     const y = toXY(0, l.pres, PLOT).y;
-    if (Math.abs(y - lastY) < 26) continue;
+    if (Math.abs(y - lastY) < 30) continue;
     lastY = y;
     out.push(l);
   }
   return out;
 }
 
-function levelMark(y: number, label: string | null, color: string) {
-  return (
-    <g key={`${label}-${y}`}>
-      <line x1={PLOT.x - 6} y1={y} x2={PLOT.x + PLOT.width} y2={y} stroke={color} strokeWidth={1} strokeDasharray="3 3" opacity={0.55} />
-      {label && (
-        <text x={PLOT.x - 9} y={y + 3.5} textAnchor="end" fontSize={9.5} fill={color} fontFamily="inherit">
-          {label}
-        </text>
-      )}
-    </g>
-  );
+interface LevelMarker {
+  key: string;
+  pres: number;
+  /** marker pressure → y on the plot */
+  y: number;
+  /** staggered label center y (≥ MARKER_GAP from the previous label) */
+  labelY: number;
+  /** x of the dot on the temperature trace */
+  dotX: number | null;
 }
 
-function SkewTSvg({ a }: { a: SoundingAnalysis }) {
+/** LCL/LFC/EL markers with right-gutter label positions, staggered ≥26 px. */
+function levelMarkers(a: SoundingAnalysis): LevelMarker[] {
+  const defs: Array<{ key: string; pres: number | null }> = [
+    { key: 'LCL', pres: a.sb.lclPres },
+    { key: 'LFC', pres: a.sb.lfcPres },
+    { key: 'EL', pres: a.sb.elPres },
+  ];
+  const items = defs
+    .filter((d): d is { key: string; pres: number } => d.pres != null && d.pres <= P_BOT && d.pres >= P_TOP)
+    .map((d) => {
+      const envT = interpLogP(a.levels, d.pres, (l) => l.tC);
+      return {
+        key: d.key,
+        pres: d.pres,
+        y: toXY(0, d.pres, PLOT).y,
+        labelY: 0,
+        dotX: envT == null ? null : Math.min(Math.max(toXY(envT, d.pres, PLOT).x, PLOT.x + 3), PLOT_R - 3),
+      };
+    })
+    .sort((m, n) => m.y - n.y);
+  let prev = PLOT_TOP + 10 - MARKER_GAP;
+  for (const m of items) {
+    m.labelY = Math.min(Math.max(m.y, prev + MARKER_GAP), PLOT_BOT - 10);
+    prev = m.labelY;
+  }
+  return items;
+}
+
+/** Exported (v12 Wave 3C) so the full-window SoundingModal composes the same
+ * renderer at a larger size. */
+export function SkewTSvg({
+  a,
+  variant = 'observed',
+  svgClassName,
+}: {
+  a: SoundingAnalysis;
+  variant?: 'observed' | 'model';
+  /** Optional override for the <svg> class (e.g. height-capped in the modal). */
+  svgClassName?: string;
+}) {
+  const isModel = variant === 'model';
   const tPath = useMemo(() => tracePath(a.levels, 'tC', PLOT), [a]);
   const tdPath = useMemo(() => tracePath(a.levels, 'tdC', PLOT), [a]);
-  const pPath = useMemo(() => parcelPath(a.sb.path, PLOT), [a]);
+  const pPath = useMemo(() => (isModel ? '' : parcelPath(a.sb.path, PLOT)), [a, isModel]);
   const capeArea = useMemo(
     () =>
-      a.sb.lfcPres != null && a.sb.elPres != null
+      !isModel && a.sb.lfcPres != null && a.sb.elPres != null
         ? areaBetweenPath(a.sb.path, a.levels, a.sb.lfcPres, a.sb.elPres, PLOT)
         : '',
-    [a],
+    [a, isModel],
   );
   const cinArea = useMemo(
     () =>
-      a.sb.lfcPres != null && a.sb.cin < -5
+      !isModel && a.sb.lfcPres != null && a.sb.cin < -5
         ? areaBetweenPath(a.sb.path, a.levels, a.sfcPres, a.sb.lfcPres, PLOT)
         : '',
-    [a],
+    [a, isModel],
   );
   const barbs = useMemo(() => barbLevels(a.levels), [a]);
+  const markers = useMemo(() => (isModel ? [] : levelMarkers(a)), [a, isModel]);
 
   return (
-    <svg viewBox={`0 0 ${SKEW_W} ${SKEW_H}`} className="h-auto w-full max-w-[460px]" role="img" aria-label="Skew-T log-P diagram">
-      {/* grid */}
+    <svg
+      viewBox={`0 0 ${VB_W} ${VB_H}`}
+      className={svgClassName ?? 'block h-auto w-full'}
+      role="img"
+      aria-label="Skew-T log-P diagram"
+    >
+      <defs>
+        <clipPath id={CLIP_ID}>
+          <rect x={PLOT.x} y={PLOT_TOP} width={PLOT_W} height={PLOT_H} />
+        </clipPath>
+      </defs>
+
+      {/* plot background + frame */}
+      <rect x={PLOT.x} y={PLOT_TOP} width={PLOT_W} height={PLOT_H} fill="rgba(255,255,255,0.015)" />
+
+      <g clipPath={`url(#${CLIP_ID})`}>
+        {/* isotherms (subtle diagonal grid) */}
+        {ISOTHERMS.map((t) => (
+          <path key={`it${t}`} d={isothermPath(t, PLOT)} stroke={GRID_FAINT} strokeWidth={1} fill="none" />
+        ))}
+        {/* dry adiabats + mixing-ratio lines (faintest tier) */}
+        {DRY_ADIABAT_T0.map((t) => (
+          <path key={`da${t}`} d={dryAdiabatPath(t, 1000, PLOT)} stroke={GRID_FAINT} strokeWidth={1} strokeDasharray="3 4" fill="none" />
+        ))}
+        {MIXR.map((w) => (
+          <path key={`mr${w}`} d={mixingRatioPath(w, PLOT)} stroke="rgba(127,201,143,0.08)" strokeWidth={1} strokeDasharray="2 4" fill="none" />
+        ))}
+        {/* isobars (strongest grid tier; 1000/500 emphasized) */}
+        {ISOBARS.map((p) => (
+          <path
+            key={`ib${p}`}
+            d={isobarPath(p, PLOT)}
+            stroke={p === 1000 || p === 500 ? GRID_MAJOR : GRID}
+            strokeWidth={1}
+            fill="none"
+          />
+        ))}
+
+        {/* CAPE / CIN soft fills */}
+        {capeArea && <path d={capeArea} fill={AMBER} fillOpacity={0.1} stroke="none" />}
+        {cinArea && <path d={cinArea} fill={CIN_FILL} fillOpacity={0.1} stroke="none" />}
+
+        {/* marker pressure guidelines (faint, across the plot) */}
+        {markers.map((m) => (
+          <line
+            key={`gl-${m.key}`}
+            x1={PLOT.x}
+            y1={m.y}
+            x2={PLOT_R}
+            y2={m.y}
+            stroke={AMBER}
+            strokeWidth={1}
+            strokeDasharray="2 4"
+            opacity={0.22}
+          />
+        ))}
+
+        {/* traces: parcel (dashed), dewpoint (green), temperature (amber) */}
+        {pPath && <path d={pPath} stroke={AMBER} strokeWidth={1.75} strokeDasharray="6 4" fill="none" opacity={0.85} />}
+        <path d={tdPath} stroke={DEW} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={tPath} stroke={AMBER} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+
+        {/* marker dots on the temperature trace */}
+        {markers.map((m) =>
+          m.dotX == null ? null : (
+            <circle key={`dot-${m.key}`} cx={m.dotX} cy={m.y} r={3} fill={AMBER} stroke="rgba(10,16,29,0.9)" strokeWidth={1} />
+          ),
+        )}
+      </g>
+
+      <rect x={PLOT.x} y={PLOT_TOP} width={PLOT_W} height={PLOT_H} fill="none" stroke={FRAME} strokeWidth={1} />
+
+      {/* pressure axis (left), fully inside the canvas */}
+      <text x={2} y={11} fontSize={9} fill={INK3} className="font-mono">
+        hPa
+      </text>
       {ISOBARS.map((p) => (
-        <g key={`ib${p}`}>
-          <path d={isobarPath(p, PLOT)} stroke={GRID} strokeWidth={1} fill="none" />
-          <text x={PLOT.x + 3} y={toXY(0, p, PLOT).y + 10} fontSize={9} fill={INK3} fontFamily="inherit">
-            {p}
-          </text>
-        </g>
+        <text
+          key={`ipl${p}`}
+          x={LEFT_M - 7}
+          y={toXY(0, p, PLOT).y + 4}
+          textAnchor="end"
+          fontSize={12}
+          fill={INK3}
+          className="font-mono"
+        >
+          {p}
+        </text>
       ))}
-      {ISOTHERMS.map((t) => (
-        <path key={`it${t}`} d={isothermPath(t, PLOT)} stroke={GRID} strokeWidth={1} fill="none" />
-      ))}
+
+      {/* temperature axis (bottom), every 20 °C */}
       {ISOTHERMS.filter((t) => t % 20 === 0).map((t) => (
-        <text key={`itl${t}`} x={toXY(t, P_BOT, PLOT).x} y={SKEW_H - 2} textAnchor="middle" fontSize={9} fill={INK3} fontFamily="inherit">
+        <text
+          key={`itl${t}`}
+          x={toXY(t, P_BOT, PLOT).x}
+          y={VB_H - 8}
+          textAnchor="middle"
+          fontSize={12}
+          fill={INK3}
+          className="font-mono"
+        >
           {t}
         </text>
       ))}
-      {DRY_ADIABAT_T0.map((t) => (
-        <path key={`da${t}`} d={dryAdiabatPath(t, 1000, PLOT)} stroke={GRID_FAINT} strokeWidth={1} fill="none" />
+      <text x={VB_W - 2} y={VB_H - 8} textAnchor="end" fontSize={9} fill={INK3} className="font-mono">
+        °C
+      </text>
+
+      {/* staggered LCL/LFC/EL labels, right gutter + leader ticks */}
+      {markers.map((m) => (
+        <g key={`mk-${m.key}`}>
+          <line x1={PLOT_R + 1} y1={m.y} x2={LABEL_X - 3} y2={m.labelY} stroke={INK3} strokeWidth={0.75} />
+          <text x={LABEL_X} y={m.labelY - 1} fontSize={11} fontWeight={600} fill={AMBER} className="font-mono">
+            {m.key}
+          </text>
+          <text x={LABEL_X} y={m.labelY + 9} fontSize={8.5} fill={INK3} className="font-mono">
+            {Math.round(m.pres)} mb
+          </text>
+        </g>
       ))}
-      {MIXR.map((w) => (
-        <path key={`mr${w}`} d={mixingRatioPath(w, PLOT)} stroke="rgba(127,201,143,0.07)" strokeWidth={1} fill="none" />
-      ))}
 
-      {/* frame */}
-      <rect x={PLOT.x} y={PLOT.y} width={PLOT.width} height={PLOT.height} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={1} />
-
-      {/* level markers */}
-      {a.sb.lclPres != null && levelMark(toXY(0, a.sb.lclPres, PLOT).y, 'LCL', AMBER)}
-      {a.sb.lfcPres != null && levelMark(toXY(0, a.sb.lfcPres, PLOT).y, 'LFC', AMBER)}
-      {a.sb.elPres != null && levelMark(toXY(0, a.sb.elPres, PLOT).y, 'EL', AMBER)}
-
-      {/* CAPE / CIN soft fills */}
-      {capeArea && <path d={capeArea} fill={AMBER} fillOpacity={0.12} stroke="none" />}
-      {cinArea && <path d={cinArea} fill="#94A3B8" fillOpacity={0.12} stroke="none" />}
-
-      {/* traces */}
-      {pPath && <path d={pPath} stroke={AMBER} strokeWidth={1.5} strokeDasharray="5 4" fill="none" opacity={0.9} />}
-      <path d={tdPath} stroke={DEW} strokeWidth={2} fill="none" strokeLinejoin="round" />
-      <path d={tPath} stroke={AMBER} strokeWidth={2} fill="none" strokeLinejoin="round" />
-
-      {/* wind barbs, right edge */}
+      {/* wind barbs, far-right column */}
       {barbs.map((l) => {
         const y = toXY(0, l.pres, PLOT).y;
         const drct = (Math.atan2(-(l.uKt as number), -(l.vKt as number)) * 180) / Math.PI;
         const sknt = Math.hypot(l.uKt as number, l.vKt as number);
-        const b = windBarb(BARB_X, y, (drct + 360) % 360, sknt, 22);
-        if (b.calm) return <circle key={l.pres} cx={BARB_X} cy={y} r={3} fill="none" stroke={INK3} strokeWidth={1} />;
+        const b = windBarb(BARB_X, y, (drct + 360) % 360, sknt, 16);
+        if (b.calm) return <circle key={l.pres} cx={BARB_X} cy={y} r={2.5} fill="none" stroke={INK3} strokeWidth={1} />;
         return (
-          <g key={l.pres} stroke={INK3} strokeWidth={1.2} strokeLinecap="round">
+          <g key={l.pres} stroke={INK2} strokeWidth={1.1} strokeLinecap="round">
             <line x1={b.staff.x1} y1={b.staff.y1} x2={b.staff.x2} y2={b.staff.y2} />
             {b.feathers.map((f, i) => (
               <line key={i} x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} />
             ))}
             {b.pennants.map((p, i) => (
-              <polygon key={i} points={p.map((pt) => `${pt.x},${pt.y}`).join(' ')} fill={INK3} stroke="none" />
+              <polygon key={i} points={p.map((pt) => `${pt.x},${pt.y}`).join(' ')} fill={INK2} stroke="none" />
             ))}
           </g>
         );
@@ -193,28 +343,63 @@ function SkewTSvg({ a }: { a: SoundingAnalysis }) {
   );
 }
 
+// -------------------------------------------------------------- hodograph
+const HODO_W = 152;
+const HODO_PLOT = 152;
+const HODO_H = 172;
+const HODO_RECT: PlotRect = { x: 0, y: 0, width: HODO_PLOT, height: HODO_PLOT };
+
 function hodoSegColor(agl: number): string {
   if (agl <= 1000) return '#EF4444'; // 0–1 km red
   if (agl <= 3000) return AMBER; // 1–3 km amber
   if (agl <= 6000) return '#FDE047'; // 3–6 km yellow
-  return 'rgba(255,255,255,0.25)';
+  return 'rgba(255,255,255,0.3)';
 }
 
 function HodographSvg({ a }: { a: SoundingAnalysis }) {
-  const RECT: PlotRect = { x: 0, y: 0, width: 200, height: 200 };
-  const t = useMemo(() => hodoTransform(RECT, 70), []);
+  // Scale to the fastest wind (≥70 kt) so jet-strength profiles stay on-plot.
+  const maxKt = useMemo(() => {
+    let m = 0;
+    for (const l of a.levels) {
+      if (l.uKt == null || l.vKt == null) continue;
+      m = Math.max(m, Math.hypot(l.uKt, l.vKt));
+    }
+    return Math.max(70, Math.ceil(m / 10) * 10);
+  }, [a]);
+  const t = useMemo(() => hodoTransform(HODO_RECT, maxKt), [maxKt]);
   const trace = useMemo(() => hodoTrace(a.levels, a.sfcHghtM, t), [a, t]);
+  const kmDots = useMemo(
+    () =>
+      [1000, 3000, 6000]
+        .map((target) => trace.find((pt) => Math.abs(pt.agl - target) < 400))
+        .filter((pt): pt is { p: { x: number; y: number }; agl: number } => pt != null),
+    [trace],
+  );
 
   return (
-    <svg viewBox="0 0 200 216" className="h-auto w-full max-w-[200px]" role="img" aria-label="Hodograph">
-      {HODO_RINGS_KT.map((r) => (
-        <g key={r}>
-          <circle cx={t.cx} cy={t.cy} r={r * t.pxPerKt} fill="none" stroke={GRID} strokeWidth={1} />
-          <text x={t.cx + r * t.pxPerKt * 0.72} y={t.cy - r * t.pxPerKt * 0.72 - 2} fontSize={8.5} fill={INK3} fontFamily="inherit">
-            {r}
-          </text>
-        </g>
-      ))}
+    <svg viewBox={`0 0 ${HODO_W} ${HODO_H}`} className="block h-auto w-full" role="img" aria-label="Hodograph">
+      {/* rings + labels */}
+      {HODO_RINGS_KT.map((r) => {
+        const rr = r * t.pxPerKt;
+        return (
+          <g key={r}>
+            <circle cx={t.cx} cy={t.cy} r={rr} fill="none" stroke={GRID} strokeWidth={1} />
+            <text
+              x={t.cx + 3}
+              y={t.cy - rr + 10}
+              fontSize={9}
+              fill={INK3}
+              className="font-mono"
+              stroke="rgba(10,16,29,0.85)"
+              strokeWidth={2.5}
+              paintOrder="stroke"
+            >
+              {r}
+            </text>
+          </g>
+        );
+      })}
+      {/* cross axes out to the 60 kt ring */}
       <line x1={t.cx - 60 * t.pxPerKt} y1={t.cy} x2={t.cx + 60 * t.pxPerKt} y2={t.cy} stroke={GRID_FAINT} />
       <line x1={t.cx} y1={t.cy - 60 * t.pxPerKt} x2={t.cx} y2={t.cy + 60 * t.pxPerKt} stroke={GRID_FAINT} />
 
@@ -229,11 +414,16 @@ function HodographSvg({ a }: { a: SoundingAnalysis }) {
             x2={pt.p.x}
             y2={pt.p.y}
             stroke={hodoSegColor((prev.agl + pt.agl) / 2)}
-            strokeWidth={2}
+            strokeWidth={2.25}
             strokeLinecap="round"
           />
         );
       })}
+
+      {/* 1 / 3 / 6 km height dots */}
+      {kmDots.map((pt) => (
+        <circle key={pt.agl} cx={pt.p.x} cy={pt.p.y} r={2} fill={hodoSegColor(pt.agl)} stroke="rgba(255,255,255,0.7)" strokeWidth={0.75} />
+      ))}
 
       {/* Bunkers RM storm motion */}
       {a.bunkersRM &&
@@ -245,56 +435,94 @@ function HodographSvg({ a }: { a: SoundingAnalysis }) {
               <circle cx={p.x} cy={p.y} r={4} fill="none" stroke="#fff" strokeWidth={1.4} />
               <line x1={p.x - 6.5} y1={p.y} x2={p.x + 6.5} y2={p.y} stroke="#fff" strokeWidth={1.1} />
               <line x1={p.x} y1={p.y - 6.5} x2={p.x} y2={p.y + 6.5} stroke="#fff" strokeWidth={1.1} />
-              <text x={p.x + 8} y={p.y - 6} fontSize={8.5} fill="rgba(255,255,255,0.75)" fontFamily="inherit">
+              <text
+                x={p.x + 8}
+                y={p.y - 6}
+                fontSize={9}
+                fill="rgba(255,255,255,0.8)"
+                className="font-mono"
+                stroke="rgba(10,16,29,0.9)"
+                strokeWidth={2.5}
+                paintOrder="stroke"
+              >
                 RM
               </text>
             </g>
           );
         })()}
 
-      {/* legend */}
-      <g fontSize={8.5} fontFamily="inherit" fill={INK3}>
-        <rect x={4} y={198} width={8} height={3} fill="#EF4444" />
-        <text x={16} y={202}>0–1</text>
-        <rect x={42} y={198} width={8} height={3} fill={AMBER} />
-        <text x={54} y={202}>1–3</text>
-        <rect x={80} y={198} width={8} height={3} fill="#FDE047" />
-        <text x={92} y={202}>3–6 km</text>
+      {/* legend: height-band swatches */}
+      <g fontSize={9.5} fill={INK3} className="font-mono">
+        <line x1={14} y1={163} x2={24} y2={163} stroke="#EF4444" strokeWidth={3} strokeLinecap="round" />
+        <text x={28} y={166}>0–1</text>
+        <line x1={54} y1={163} x2={64} y2={163} stroke={AMBER} strokeWidth={3} strokeLinecap="round" />
+        <text x={68} y={166}>1–3</text>
+        <line x1={94} y1={163} x2={104} y2={163} stroke="#FDE047" strokeWidth={3} strokeLinecap="round" />
+        <text x={108} y={166}>3–6 km</text>
       </g>
     </svg>
   );
 }
 
-export default function SkewT({ analysis, onExplain, className }: SkewTProps) {
+export default function SkewT({ analysis, onExplain, variant = 'observed', chipsOverride, className }: SkewTProps) {
   const a = analysis;
+  const chipSet = chipsOverride ?? chips(a);
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1 basis-[300px]">
-          <SkewTSvg a={a} />
-        </div>
-        <div className="w-[168px] shrink-0">
-          <div className="mb-1 font-mono text-[11px] uppercase tracking-wide text-ink-3">Hodograph</div>
+      <SkewTSvg a={a} variant={variant} />
+
+      {/* hodograph + storm motion */}
+      <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">
+        <div className="w-[152px] shrink-0">
+          <div className="mb-1 flex items-baseline justify-between font-mono text-[10px] uppercase tracking-wider text-ink-3">
+            <span>Hodograph</span>
+            <span className="normal-case tracking-normal">kt</span>
+          </div>
           <HodographSvg a={a} />
+        </div>
+        <div className="min-w-0 flex-1 basis-[140px] pt-5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-ink-3">Storm motion</div>
+          <div className="mt-1 whitespace-nowrap font-mono text-[15px] font-semibold tabular-nums leading-none text-ink-1">
+            {a.bunkersRM ? `${Math.round(a.bunkersRM.dir)}° / ${Math.round(a.bunkersRM.spdKt)}` : '—'}
+            {a.bunkersRM && <span className="ml-1 text-[10px] font-normal text-ink-3">kt</span>}
+          </div>
+          <div className="mt-1 font-mono text-[10px] text-ink-3">Bunkers right mover</div>
+          <p className="mt-2.5 text-[11px] leading-relaxed text-ink-3">
+            Wind trace colored by height above ground; rings every 20 kt.
+          </p>
         </div>
       </div>
 
-      {/* indices readout: mono chips, click → ExplainDrawer */}
-      <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
-        {chips(a).map((c) => (
-          <button
-            key={c.label}
-            type="button"
-            onClick={() => onExplain(c.hookId, `SOUNDING · ${c.label}`)}
-            className="rounded-chip border border-line bg-ground-2 px-2 py-1.5 text-left transition-colors duration-150 hover:border-amber/40 hover:bg-ground-3"
-          >
-            <div className="font-mono text-[10px] uppercase tracking-wide text-ink-3">{c.label}</div>
-            <div className="font-mono text-[13px] tabular-nums text-ink-1">
-              {c.value}
-              <span className="ml-1 text-[10px] text-ink-3">{c.unit}</span>
+      {/* indices readout: uniform 3-column mono chips, click → ExplainDrawer
+          (chips without a hookId render as static readouts). */}
+      <div className="mt-3 grid grid-cols-3 gap-1.5">
+        {chipSet.map((c) =>
+          c.hookId ? (
+            <button
+              key={c.label}
+              type="button"
+              onClick={() => onExplain(c.hookId as string, `SOUNDING · ${c.label}`)}
+              className="flex min-h-[54px] cursor-pointer flex-col justify-center gap-1 rounded-chip border border-line bg-ground-1 px-2 py-1.5 text-left transition-colors duration-150 hover:border-amber/40 hover:bg-ground-3"
+            >
+              <span className="font-mono text-[9.5px] uppercase tracking-wider text-ink-3">{c.label}</span>
+              <span className="whitespace-nowrap font-mono text-[14px] font-semibold tabular-nums leading-none text-ink-1">
+                {c.value}
+                <span className="ml-1 text-[10px] font-normal text-ink-3">{c.unit}</span>
+              </span>
+            </button>
+          ) : (
+            <div
+              key={c.label}
+              className="flex min-h-[54px] flex-col justify-center gap-1 rounded-chip border border-line bg-ground-1 px-2 py-1.5 text-left"
+            >
+              <span className="font-mono text-[9.5px] uppercase tracking-wider text-ink-3">{c.label}</span>
+              <span className="whitespace-nowrap font-mono text-[14px] font-semibold tabular-nums leading-none text-ink-1">
+                {c.value}
+                <span className="ml-1 text-[10px] font-normal text-ink-3">{c.unit}</span>
+              </span>
             </div>
-          </button>
-        ))}
+          ),
+        )}
       </div>
     </div>
   );

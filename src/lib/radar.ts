@@ -7,18 +7,63 @@
 //   national echo tops          nexrad-eet/{z}/{x}/{y}.png  (static latest)
 //   MRMS Q2 precip              q2-n1p | q2-hsr | q2-p24h   (static latest)
 //   single-site RIDGE           ridge::{SITE}-{PRODUCT}-0   (-0 = latest scan)
-// Only N0Q/N0B/N0U/N0S/NET are served for single sites — everything else 503s.
+// Only N0Q/N0B/N0U/N0S/NET/N0Z are served for single sites — everything else
+// 503s. Verified 2026-08: single-site recency indexes >0 are FAKE (every
+// positive index returns a byte-identical copy of the latest scan, negative
+// indexes return an all-red error tile, and archive timestamps 503), so site
+// mode is strictly latest-scan — the only real loop is the national mosaic.
 
 import { NEXRAD_SITES } from './nexrad-sites';
 import type { NexradSite } from './nexrad-sites';
+import { tileUrlViaProxy } from './tile-proxy';
 
 export const IEM_TILE = 'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0';
 
-export const NATIONAL_PRODUCTS = ['n0q', 'eet', 'q2-n1p', 'q2-hsr', 'q2-p24h'] as const;
+export const NATIONAL_PRODUCTS = ['n0q', 'eet', 'q2-n1p', 'q2-hsr', 'q2-p24h', 'q2-p48h', 'q2-p72h'] as const;
 export type NationalProduct = (typeof NATIONAL_PRODUCTS)[number];
 
-export const SITE_PRODUCTS = ['N0Q', 'N0B', 'N0U', 'N0S', 'NET'] as const;
+// v11 Wave 1B: the MRMS/observed products live in the Live page's OBS mode,
+// not the RADAR mode's national picker (RADAR national = the n0q mosaic).
+// The products themselves are unchanged — same IEM tiles, same static-latest
+// behavior — only their panel home moved.
+export const OBS_PRODUCTS = ['q2-n1p', 'q2-hsr', 'q2-p24h', 'q2-p48h', 'q2-p72h', 'eet'] as const;
+export type ObsProduct = (typeof OBS_PRODUCTS)[number];
+export const DEFAULT_OBS: ObsProduct = 'q2-n1p';
+
+/** National products shown by the RADAR-mode picker (the animated mosaic). */
+export const RADAR_NATIONAL_PRODUCTS: readonly NationalProduct[] = ['n0q'];
+
+export function isObsProduct(p: NationalProduct): p is ObsProduct {
+  return (OBS_PRODUCTS as readonly string[]).includes(p);
+}
+
+/** Parse `obs=q2-hsr` (deep link). Null when malformed/unknown. */
+export function parseObsProduct(v: string | null | undefined): ObsProduct | null {
+  return v && (OBS_PRODUCTS as readonly string[]).includes(v.trim()) ? (v.trim() as ObsProduct) : null;
+}
+
+// Wave 3B: single-site products are OUR Level-2 engine's products (the
+// WeatherFront-parity tree) — the IEM RIDGE codes survive only as the
+// engine-error fallback (and only ref/vel/srv have an IEM analog).
+export const SITE_PRODUCTS = ['ref', 'vel', 'srv', 'sw', 'cc', 'zdr', 'kdp'] as const;
 export type SiteProduct = (typeof SITE_PRODUCTS)[number];
+
+/** IEM fallback tile code per site product; null = no honest fallback. */
+export const SITE_PRODUCT_IEM_FALLBACK: Record<SiteProduct, 'N0Q' | 'N0U' | 'N0S' | null> = {
+  ref: 'N0Q',
+  vel: 'N0U',
+  srv: 'N0S',
+  sw: null,
+  cc: null,
+  zdr: null,
+  kdp: null,
+};
+
+/** WeatherFront-style product tree grouping for the site panel. */
+export const SITE_PRODUCT_GROUPS: ReadonlyArray<{ id: string; label: string; products: readonly SiteProduct[] }> = [
+  { id: 'standard', label: 'Standard', products: ['ref', 'vel', 'srv', 'sw'] },
+  { id: 'dualpol', label: 'Dual-Polarization', products: ['cc', 'zdr', 'kdp'] },
+];
 
 export type RadarSource =
   | { kind: 'national'; product: NationalProduct }
@@ -113,14 +158,69 @@ export const NATIONAL_PRODUCT_META: Record<NationalProduct, RadarProductMeta> = 
     legend: Q2_LEGEND,
     loop: false,
   },
+  'q2-p48h': {
+    label: 'Precip · 48 hours',
+    sub: 'MRMS Q2 · 48-hour precipitation',
+    unit: 'in',
+    legend: Q2_LEGEND,
+    loop: false,
+  },
+  'q2-p72h': {
+    label: 'Precip · 72 hours',
+    sub: 'MRMS Q2 · 72-hour precipitation',
+    unit: 'in',
+    legend: Q2_LEGEND,
+    loop: false,
+  },
 };
 
+/** Spectrum width: light→dark blue/violet ramp (matches the server). */
+const SW_LEGEND: RadarLegendStop[] = [
+  { color: '#DFE9FF', label: '0' },
+  { color: '#8AA8F0', label: '8' },
+  { color: '#3F5FC4', label: '16' },
+  { color: '#332A80', label: '24' },
+  { color: '#2A104A', label: '32+' },
+];
+
+/** Correlation coefficient: gray/blue low, green→yellow→red high. */
+const CC_LEGEND: RadarLegendStop[] = [
+  { color: '#9C9C9C', label: '0.7' },
+  { color: '#5A5AD2', label: '0.8' },
+  { color: '#00BB00', label: '0.9' },
+  { color: '#FFFF00', label: '0.97' },
+  { color: '#FF0000', label: '1.02+' },
+];
+
+/** Differential reflectivity (ICD-2620003T anchors). */
+const ZDR_LEGEND: RadarLegendStop[] = [
+  { color: '#404040', label: '-4' },
+  { color: '#C9C9C9', label: '-0.5' },
+  { color: '#2398D3', label: '0.5' },
+  { color: '#57DB56', label: '1.5' },
+  { color: '#FF9045', label: '2.5' },
+  { color: '#DA0000', label: '3' },
+  { color: '#FFFFFF', label: '6+' },
+];
+
+/** Specific differential phase (°/km). */
+const KDP_LEGEND: RadarLegendStop[] = [
+  { color: '#767676', label: '-2' },
+  { color: '#0080FF', label: '0' },
+  { color: '#00BB00', label: '1' },
+  { color: '#FFFF00', label: '2' },
+  { color: '#FF8700', label: '4' },
+  { color: '#FF0000', label: '5+' },
+];
+
 export const SITE_PRODUCT_META: Record<SiteProduct, RadarProductMeta> = {
-  N0Q: { label: 'N0Q reflectivity', sub: 'Super-res base reflectivity', unit: 'dBZ', legend: DBZ_LEGEND, loop: false },
-  N0B: { label: 'N0B base reflectivity', sub: 'Legacy-resolution base reflectivity', unit: 'dBZ', legend: DBZ_LEGEND, loop: false },
-  N0U: { label: 'N0U velocity', sub: 'Base velocity · inbound green / outbound red', unit: 'kt', legend: VEL_LEGEND, loop: false },
-  N0S: { label: 'N0S storm-relative velocity', sub: 'Velocity with storm motion removed', unit: 'kt', legend: VEL_LEGEND, loop: false },
-  NET: { label: 'NET echo tops', sub: 'Echo tops · storm top height', unit: 'kft', legend: EET_LEGEND, loop: false },
+  ref: { label: 'Reflectivity', sub: 'Raw Level-2 base reflectivity · Updraft L2 engine', unit: 'dBZ', legend: DBZ_LEGEND, loop: true },
+  vel: { label: 'Velocity', sub: 'Mean radial velocity · inbound green / outbound red', unit: 'kt', legend: VEL_LEGEND, loop: true },
+  srv: { label: 'Storm-Relative Velocity', sub: 'Velocity minus Bunkers storm motion (HRRR sounding)', unit: 'kt', legend: VEL_LEGEND, loop: true },
+  sw: { label: 'Spectrum Width', sub: 'Velocity dispersion · turbulence / shear', unit: 'kt', legend: SW_LEGEND, loop: true },
+  cc: { label: 'Correlation Coefficient', sub: 'Dual-pol ρHV · meteorological vs debris/clutter', unit: '', legend: CC_LEGEND, loop: true },
+  zdr: { label: 'Differential Reflectivity', sub: 'Dual-pol ZDR · hydrometeor shape', unit: 'dB', legend: ZDR_LEGEND, loop: true },
+  kdp: { label: 'Specific Diff. Phase', sub: 'KDP derived from ΦDP · heavy-rain core', unit: '°/km', legend: KDP_LEGEND, loop: true },
 };
 
 export function radarProductMeta(src: RadarSource): RadarProductMeta {
@@ -137,15 +237,21 @@ export function radarProductMeta(src: RadarSource): RadarProductMeta {
 export function nationalTileUrl(product: NationalProduct, stamp?: string): string {
   if (product === 'n0q') {
     if (!stamp) throw new Error('nationalTileUrl(n0q) requires a frame stamp');
-    return `${IEM_TILE}/ridge::USCOMP-N0Q-${stamp}/{z}/{x}/{y}.png`;
+    return tileUrlViaProxy('ridge', `USCOMP-N0Q-${stamp}/{z}/{x}/{y}.png`, `${IEM_TILE}/ridge::USCOMP-N0Q-${stamp}/{z}/{x}/{y}.png`);
   }
-  if (product === 'eet') return `${IEM_TILE}/nexrad-eet/{z}/{x}/{y}.png`;
-  return `${IEM_TILE}/${product}/{z}/{x}/{y}.png`; // q2-n1p | q2-hsr | q2-p24h
+  if (product === 'eet') return tileUrlViaProxy('ridge', `nexrad-eet/{z}/{x}/{y}.png`, `${IEM_TILE}/nexrad-eet/{z}/{x}/{y}.png`);
+  // q2-n1p | q2-hsr | q2-p24h | q2-p48h | q2-p72h
+  return tileUrlViaProxy('ridge', `${product}/{z}/{x}/{y}.png`, `${IEM_TILE}/${product}/{z}/{x}/{y}.png`);
 }
 
-/** Single-site RIDGE tile URL — `-0` is IEM's "latest scan" index. */
-export function siteTileUrl(site: string, product: SiteProduct): string {
-  return `${IEM_TILE}/ridge::${site.toUpperCase()}-${product}-0/{z}/{x}/{y}.png`;
+/** Single-site IEM FALLBACK tile URL (Wave 3B: only reached when the L2
+ * engine errors). `-0` is IEM's "latest scan" index. Products without an
+ * IEM analog (sw/cc/zdr/kdp) have NO honest fallback → null. */
+export function siteTileUrl(site: string, product: SiteProduct): string | null {
+  const code = SITE_PRODUCT_IEM_FALLBACK[product];
+  if (!code) return null;
+  const token = `${site.toUpperCase()}-${code}-0`;
+  return tileUrlViaProxy('ridge', `${token}/{z}/{x}/{y}.png`, `${IEM_TILE}/ridge::${token}/{z}/{x}/{y}.png`);
 }
 
 // ------------------------------------------------------ URL param round-trip
@@ -166,7 +272,7 @@ export function parseRadar(v: string | null | undefined): RadarSource | null {
   }
   if (parts.length === 3 && parts[0] === 'site') {
     const site = parts[1].toUpperCase();
-    const product = parts[2].toUpperCase();
+    const product = parts[2].toLowerCase();
     if (!/^[KPTH][A-Z0-9]{3}$/.test(site)) return null;
     if (!(SITE_PRODUCTS as readonly string[]).includes(product)) return null;
     if (!siteById(site)) return null;

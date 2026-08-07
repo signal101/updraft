@@ -43,7 +43,10 @@ export default function Hero() {
     <section
       ref={ref}
       aria-label="The Updraft textbook"
-      className="relative -mx-4 flex h-[52vh] min-h-[380px] flex-col justify-end overflow-hidden md:-mx-6 md:h-[60vh]"
+      // Mobile: min-h (not fixed h) so the band grows when the headline +
+      // sub + CTA stack is taller than 52vh — a fixed 52vh box clipped the
+      // H1's top at 390px (v10.6). Desktop keeps the fixed 60vh band.
+      className="relative -mx-4 flex min-h-[52vh] flex-col justify-end overflow-hidden md:-mx-6 md:h-[60vh] md:min-h-[380px]"
     >
       {/* Background: image + readability overlay + bottom feather into --bg-0 */}
       <motion.div className="absolute inset-0 will-change-transform" style={reduced ? undefined : { scale: bgScale }}>

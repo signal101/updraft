@@ -281,6 +281,10 @@ function DataAndMethods() {
 
 // -------------------------------------------------------------- Section 5
 
+
+
+// -------------------------------------------------------------- Section 6
+
 function TextbookStory() {
   const rise = useRise();
   const reduced = useReducedMotion();
@@ -345,7 +349,7 @@ function TextbookStory() {
   );
 }
 
-// -------------------------------------------------------------- Section 6
+// -------------------------------------------------------------- Section 7
 
 interface CreditEntry {
   file?: string;

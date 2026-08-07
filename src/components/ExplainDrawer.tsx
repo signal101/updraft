@@ -3,15 +3,26 @@ import type { ReactNode } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import FreshnessChip from '@/components/FreshnessChip';
-import { CHAPTER_TITLES, getExplainHook, chapterUrl } from '@/data/teaching-hooks';
+import {
+  CHAPTER_TITLES,
+  getExplainHook,
+  resolveAlertHook,
+  alertEventFromContextLabel,
+  isMapProductHook,
+  chapterUrl,
+} from '@/data/teaching-hooks';
 import type { ExplainHook } from '@/data/teaching-hooks';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { formatUtcTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 // ExplainDrawer (design.md §7.4) — right drawer ≥1024px / bottom sheet mobile.
-// Depth tabs Plain | Applied | Technical (persist per session); "From the
-// textbook" card; amber "Open Chapter →" footer.
+// Non-map contexts: depth tabs Plain | Applied | Technical (persist per
+// session), "From the textbook" card, amber "Open Chapter →" footer.
+// Map-product contexts (alert./outlook./radar./probsevere./meso./watch./
+// sounding./lsr. hook ids, v10.4): technical depth only, no tabs, no textbook
+// promo — the Live map stays independent of coursework. Alert explains
+// resolve from the alert's ACTUAL event string, never a caller-computed id.
 
 export interface ExplainRequest {
   /** Registry id, e.g. 'alert.Tornado Warning', 'outlook.cat'. */
@@ -27,6 +38,34 @@ export interface ExplainRequest {
   /** NWS alert full text (warning selections) — rendered in a scrollable
    * mono block above the depth tabs (spec A5). */
   alertText?: { description?: string; instruction?: string } | null;
+  /** The alert's actual NWS event string (e.g. "Flash Flood Warning"). When
+   * present this ALWAYS drives hook resolution for alert.* requests — the
+   * drawer's copy can never describe a different event than the alert on the
+   * map (v10.4 event-mismatch fix). */
+  alertEvent?: string;
+  /** Optional alert properties used by the generic fallback hook. */
+  alertSeverity?: string | null;
+  alertAreaDesc?: string | null;
+}
+
+/**
+ * Resolve the hook for a request. Alert requests resolve from the alert's
+ * ACTUAL event string (explicit alertEvent → parsed from the context label →
+ * hook-id suffix), never trusting a caller-computed hook id that can silently
+ * fall back to another event's copy.
+ */
+function resolveHook(req: ExplainRequest): ExplainHook | undefined {
+  if (req.hookId.startsWith('alert.')) {
+    const event =
+      req.alertEvent ?? alertEventFromContextLabel(req.contextLabel) ?? req.hookId.slice('alert.'.length);
+    return resolveAlertHook(event, {
+      severity: req.alertSeverity ?? null,
+      areaDesc: req.alertAreaDesc ?? null,
+      description: req.alertText?.description ?? null,
+      expires: req.expiresAt ?? null,
+    });
+  }
+  return getExplainHook(req.hookId);
 }
 
 interface ExplainContextValue {
@@ -105,9 +144,12 @@ function DepthBody({ hook, depth }: { hook: ExplainHook; depth: DepthKey }) {
   );
 }
 
-function DrawerBody({ req, hook }: { req: ExplainRequest; hook: ExplainHook }) {
+function DrawerBody({ req, hook, mapProduct }: { req: ExplainRequest; hook: ExplainHook; mapProduct: boolean }) {
   const [depth, setDepth] = useState<DepthKey>(readDepth);
   const [helpful, setHelpful] = useState<boolean | null>(null);
+  // Map-product explains are technical-only (v10.4): no reading-level tabs,
+  // no "From the textbook" promo — coursework cross-links live on Learn pages.
+  const effectiveDepth: DepthKey = mapProduct ? 'technical' : depth;
 
   const pickDepth = (d: DepthKey) => {
     setDepth(d);
@@ -160,66 +202,72 @@ function DrawerBody({ req, hook }: { req: ExplainRequest; hook: ExplainHook }) {
           </div>
         )}
 
-        {/* 2. Reading-depth tabs */}
-        <div className="inline-flex rounded-chip border border-line bg-ground-2 p-0.5" role="tablist" aria-label="Reading depth">
-          {DEPTHS.map((d) => (
-            <button
-              key={d.key}
-              role="tab"
-              aria-selected={depth === d.key}
-              onClick={() => pickDepth(d.key)}
-              className={cn(
-                'cursor-pointer rounded-[5px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-150',
-                depth === d.key ? 'bg-amber-dim text-amber' : 'text-ink-3 hover:text-ink-2',
-              )}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
+        {/* 2. Reading-depth tabs — non-map contexts only */}
+        {!mapProduct && (
+          <div className="inline-flex rounded-chip border border-line bg-ground-2 p-0.5" role="tablist" aria-label="Reading depth">
+            {DEPTHS.map((d) => (
+              <button
+                key={d.key}
+                role="tab"
+                aria-selected={depth === d.key}
+                onClick={() => pickDepth(d.key)}
+                className={cn(
+                  'cursor-pointer rounded-[5px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-150',
+                  depth === d.key ? 'bg-amber-dim text-amber' : 'text-ink-3 hover:text-ink-2',
+                )}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* 3. Body */}
-        <DepthBody hook={hook} depth={depth} />
+        <DepthBody hook={hook} depth={effectiveDepth} />
 
-        {/* 4. From the textbook */}
-        <div className="rounded-panel border border-line bg-ground-2 p-3">
-          <p className="label-caps mb-2.5 text-ink-3">From the textbook</p>
-          <div className="flex gap-3">
-            <img
-              src={thumb}
-              alt={`Chapter ${hook.chapter} thumbnail`}
-              className="h-16 w-28 shrink-0 rounded-chip border border-line object-cover"
-              loading="lazy"
-            />
-            <div className="min-w-0">
-              <p className="text-[13px]">
-                <span className="label-caps text-amber">CH {hook.chapter}</span>{' '}
-                <span className="font-serif font-semibold text-ink-1">{hook.chapterTitle}</span>
-              </p>
-              <p className="mt-1 text-[13px] leading-snug text-ink-2 italic">“{hook.pullQuote}”</p>
+        {/* 4. From the textbook — Learn cross-promo, non-map contexts only */}
+        {!mapProduct && (
+          <div className="rounded-panel border border-line bg-ground-2 p-3">
+            <p className="label-caps mb-2.5 text-ink-3">From the textbook</p>
+            <div className="flex gap-3">
+              <img
+                src={thumb}
+                alt={`Chapter ${hook.chapter} thumbnail`}
+                className="h-16 w-28 shrink-0 rounded-chip border border-line object-cover"
+                loading="lazy"
+              />
+              <div className="min-w-0">
+                <p className="text-[13px]">
+                  <span className="label-caps text-amber">CH {hook.chapter}</span>{' '}
+                  <span className="font-serif font-semibold text-ink-1">{hook.chapterTitle}</span>
+                </p>
+                <p className="mt-1 text-[13px] leading-snug text-ink-2 italic">“{hook.pullQuote}”</p>
+              </div>
             </div>
+            {/* Secondary safety link (spec A5): warnings/watches also route to
+             * the safety chapter ("When It Hits"). */}
+            {hook.safetyChapter != null && CHAPTER_TITLES[hook.safetyChapter] && (
+              <a
+                href={chapterUrl({ chapter: hook.safetyChapter })}
+                className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-amber transition-colors duration-150 hover:text-amber-hover"
+              >
+                Safety: {CHAPTER_TITLES[hook.safetyChapter]} →
+              </a>
+            )}
           </div>
-          {/* Secondary safety link (spec A5): warnings/watches also route to
-           * the safety chapter ("When It Hits"). */}
-          {hook.safetyChapter != null && CHAPTER_TITLES[hook.safetyChapter] && (
-            <a
-              href={chapterUrl({ chapter: hook.safetyChapter })}
-              className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-medium text-amber transition-colors duration-150 hover:text-amber-hover"
-            >
-              Safety: {CHAPTER_TITLES[hook.safetyChapter]} →
-            </a>
-          )}
-        </div>
+        )}
       </div>
 
       {/* 5. Footer */}
       <div className="flex items-center gap-3 border-t border-line px-5 py-4">
-        <a
-          href={chapterUrl(hook)}
-          className="inline-flex h-9 cursor-pointer items-center rounded-chip bg-amber px-4 text-[14px] font-semibold text-[#0A101D] transition-colors duration-150 hover:bg-amber-hover"
-        >
-          Open Chapter →
-        </a>
+        {!mapProduct && (
+          <a
+            href={chapterUrl(hook)}
+            className="inline-flex h-9 cursor-pointer items-center rounded-chip bg-amber px-4 text-[14px] font-semibold text-[#0A101D] transition-colors duration-150 hover:bg-amber-hover"
+          >
+            Open Chapter →
+          </a>
+        )}
         <div className="ml-auto flex items-center gap-2 text-[12px] text-ink-3">
           <span>Was this helpful?</span>
           <button
@@ -252,7 +300,8 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
   const closeExplain = useCallback(() => setReq(null), []);
   const value = useMemo(() => ({ openExplain, closeExplain }), [openExplain, closeExplain]);
 
-  const hook = req ? getExplainHook(req.hookId) : undefined;
+  const hook = req ? resolveHook(req) : undefined;
+  const mapProduct = req ? isMapProductHook(req.hookId) : false;
   const title = hook?.matchLabel ?? 'Explain';
 
   return (
@@ -272,7 +321,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
               </DrawerTitle>
             </DrawerHeader>
             {req && hook ? (
-              <DrawerBody req={req} hook={hook} />
+              <DrawerBody req={req} hook={hook} mapProduct={mapProduct} />
             ) : (
               req && <p className="p-5 text-[14px] text-ink-2">No explanation is registered for this object yet.</p>
             )}
@@ -295,7 +344,7 @@ export function ExplainProvider({ children }: { children: ReactNode }) {
               </SheetTitle>
             </SheetHeader>
             {req && hook ? (
-              <DrawerBody req={req} hook={hook} />
+              <DrawerBody req={req} hook={hook} mapProduct={mapProduct} />
             ) : (
               req && <p className="p-5 text-[14px] text-ink-2">No explanation is registered for this object yet.</p>
             )}

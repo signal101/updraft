@@ -389,6 +389,27 @@ export function dayAbbrev(name: string): string {
   return (first.slice(0, 3) || '—').toUpperCase();
 }
 
+const WEEKDAY_ABBR = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
+
+/**
+ * 7-day strip card label (v10.6). NEVER slice the NWS period name — the
+ * first period is named "This Afternoon", which sliced to "THI".
+ * Rules: a leading night-only entry → "TONIGHT"; the first card → "TODAY";
+ * every other card → weekday derived from the daytime period's startTime
+ * (local date), falling back to the name-based abbrev only when the
+ * startTime is unusable.
+ */
+export function dayLabel(d: NwsDailyDay, index: number): string {
+  if (d.day == null) {
+    // Night-only entry (the "starts with Tonight" case) — only ever first.
+    return index === 0 ? 'TONIGHT' : dayAbbrev(d.name);
+  }
+  if (index === 0) return 'TODAY';
+  const ms = Date.parse(d.day.startTime);
+  if (Number.isFinite(ms)) return WEEKDAY_ABBR[new Date(ms).getDay()];
+  return dayAbbrev(d.name);
+}
+
 // ------------------------------------------------- condition glyph mapping
 
 export type ConditionKind = 'sun' | 'moon' | 'partly' | 'cloud' | 'rain' | 'storm' | 'snow';

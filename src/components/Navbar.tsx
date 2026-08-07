@@ -77,7 +77,7 @@ function GlobalFreshnessClock() {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="hidden h-6 cursor-pointer items-center gap-1.5 rounded-full bg-ground-2 px-2.5 font-mono text-[12px] text-ink-3 transition-colors duration-150 hover:text-ink-2 sm:inline-flex"
+              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-full bg-ground-2 px-2.5 font-mono text-[12px] text-ink-3 transition-colors duration-150 hover:text-ink-2 sm:inline-flex"
               aria-label="Data freshness overview"
             >
               <span className={cn('size-1.5 rounded-full', STATE_DOT[state])} />
@@ -163,8 +163,9 @@ export default function Navbar() {
           shrunk ? 'h-12' : 'h-14',
         )}
       >
-        {/* Wordmark */}
-        <Link to="/" className="flex cursor-pointer items-center gap-2.5" aria-label="Updraft home">
+        {/* Wordmark — py-2/-my-2 widens the tap target to ~40px tall without
+            shifting the visual layout (v10.6 tap-target pass). */}
+        <Link to="/" className="-my-2 flex cursor-pointer items-center gap-2.5 py-2" aria-label="Updraft home">
           <img src="/logo.svg" alt="" className="size-6" />
           <span className="font-serif text-[20px] font-semibold tracking-[-0.01em] text-ink-1">Updraft</span>
         </Link>

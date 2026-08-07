@@ -807,6 +807,21 @@ export const EXPLAIN_HOOKS: ExplainHook[] = [
     },
   },
   {
+    id: 'lsr.report',
+    matchLabel: 'Local storm report',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    pullQuote: 'Every warning verification starts with a phone call, a spotter, and a dot on a map.',
+    depths: {
+      plain:
+        'This dot is a real report from the ground — a tornado someone saw, wind damage, measured hail, or flooding — sent to the National Weather Service in the last 24 hours. Reports like these are how forecasters confirm what radar only suggests.',
+      applied:
+        'Use reports to judge what a storm is actually doing, not just what it might do. A cluster of wind reports along a line confirms damaging outflow; a tornado report upstream of you means the threat is verified, not theoretical. Report type, magnitude, and source (trained spotter, law enforcement, public) tell you how much weight to give each dot.',
+      technical:
+        'IEM Local Storm Report feed (lsr.geojson, 24-h window, ~10-min cache). Properties: type (single letter: T=tornado, G=wind, H=hail, F/R=flood/rain, else other), typetext, magnitude/magf + unit, city/county/state, source, wfo (issuing office), remark, valid (ISO-Z). LSRs are unfiltered ground truth: magnitude units vary by type (mph wind, inches hail) and reports are preliminary until the NWS event review.',
+    },
+  },
+  {
     id: 'nws.forecast',
     matchLabel: 'NWS point forecast',
     chapter: 2,
@@ -852,6 +867,142 @@ export const EXPLAIN_HOOKS: ExplainHook[] = [
         'NWS polygon product (VTEC /FF.W). Properties: event="Flash Flood Warning", severity=Severe, urgency=Immediate. Hazard block carries SOURCE (radar indicated / observed / gauge) and a flash-flood damage-threat tag — BASE, CONSIDERABLE (triggers WEA), or CATASTROPHIC. Distinct from Flood Warnings (slower river rises); issued for rapid-onset, typically convective rainfall, often on slow-moving or training cells (see PWAT and storm-motion fields).',
     },
     glossaryKeys: ['flash flood', 'turn around don’t drown', 'vtec'],
+  },
+  {
+    id: 'alert.Special Marine Warning',
+    matchLabel: 'Special Marine Warning',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'Over water there is no basement — a short-fused marine warning is the whole plan.',
+    depths: {
+      plain:
+        'A dangerous storm is moving over coastal or open water right now — sudden strong winds, large hail, or a waterspout are happening or about to. Boaters have minutes, not hours, to reach safe harbor.',
+      applied:
+        'If you are on the water in or downstream of this polygon, make for the nearest safe harbor immediately and get below deck; if you cannot reach harbor, don a life jacket, point the bow into the waves, and reduce speed. Waterspouts are tornadoes over water — treat them exactly like a tornado warning. Check the expiration time; these warnings are short-fused, typically under an hour.',
+      technical:
+        'NWS short-fused marine product (VTEC /MA.W). Properties: event="Special Marine Warning", severity=Severe, urgency=Immediate. Issued for convective winds >=34 kt (39 mph), hail >=3/4 in, or waterspouts over coastal waters, bays, and the Great Lakes. Polygon-based, valid typically 30–60 min. Distinct from the longer-fused marine watches/warnings in the offshore forecast program.',
+    },
+    glossaryKeys: ['special marine warning', 'waterspout', 'vtec'],
+  },
+  {
+    id: 'alert.Flood Warning',
+    matchLabel: 'Flood Warning',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'Rivers rise on a schedule measured in hours — that is still fast enough to trap the unprepared.',
+    depths: {
+      plain:
+        'Flooding is happening or is about to along rivers, creeks, or low-lying areas in this warning. Unlike a flash flood, this rise is usually slower — but it can last for days and cover roads that look drivable.',
+      applied:
+        'Stay off flooded roads: turn around, don’t drown — most flood deaths happen in vehicles. If you live near the warned river or stream, move valuables and yourself to higher ground and monitor river forecasts. Flood warnings can stay in effect for days while a crest moves downstream; do not assume one quiet morning means it is over.',
+      technical:
+        'NWS areal/river flood product (VTEC /FA.W or /FL.W). Properties: event="Flood Warning", severity typically Severe or Moderate, urgency Expected/Immediate. Covers slower-onset flooding — mainstem river rises above flood stage, long-duration runoff, ice/debris jams, dam/levee issues — as opposed to the rapid, convective onset of a Flash Flood Warning. River points carry forecast crest stages; expiration can extend for days.',
+    },
+    glossaryKeys: ['flood warning', 'flood stage', 'vtec'],
+  },
+  {
+    id: 'alert.Winter Storm Warning',
+    matchLabel: 'Winter Storm Warning',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'Snow is a severe-storm ingredient wearing a different coat — the atmosphere is still doing physics.',
+    depths: {
+      plain:
+        'Heavy snow, sleet, or ice is occurring or about to begin in this area — enough to make travel dangerous or impossible and to threaten power and trees when ice is involved.',
+      applied:
+        'Avoid travel during the warned period; if you must drive, carry a winter kit and tell someone your route. Expect the worst impacts where the heaviest snow band sets up or where ice accretion exceeds a quarter inch — that is where power failures cluster. Warnings are usually issued 12–24 hours ahead and updated as bands shift.',
+      technical:
+        'NWS long-fused winter product (VTEC /WS.W). Properties: event="Winter Storm Warning", severity typically Severe, urgency Expected. Criteria are local-office defined, commonly >=6 in snow/12 h or >=8 in/24 h, or significant sleet/ice accretion (>=0.25 in ice). Zone-based product: geometry null, area defined by zone lists; duration typically 12–48 h.',
+    },
+    glossaryKeys: ['winter storm warning', 'ice accretion', 'vtec'],
+  },
+  {
+    id: 'alert.High Wind Warning',
+    matchLabel: 'High Wind Warning',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'The pressure gradient does not need a thunderstorm to knock down trees.',
+    depths: {
+      plain:
+        'Damaging non-thunderstorm winds are expected or occurring in this area — sustained winds or gusts strong enough to bring down trees and power lines and make driving high-profile vehicles hazardous.',
+      applied:
+        'Secure or bring inside anything that can become a missile — patio furniture, trash cans, trampolines. Expect scattered power outages and avoid parking under trees. High-profile vehicles should delay travel across exposed ridges and bridges. These winds come from the large-scale pressure pattern, not storms, so they can last for many hours.',
+      technical:
+        'NWS non-convective wind product (VTEC /HW.W). Properties: event="High Wind Warning", severity typically Severe, urgency Expected. Common criteria: sustained winds >=40 mph and/or gusts >=58 mph for >=1 h, outside of thunderstorms (convective gusts belong to Severe Thunderstorm Warnings). Zone-based; driven by tight synoptic pressure gradients, downslope windstorms, or strong cold-air damming events.',
+    },
+    glossaryKeys: ['high wind warning', 'pressure gradient', 'vtec'],
+  },
+  {
+    id: 'alert.Excessive Heat Warning',
+    matchLabel: 'Excessive Heat Warning',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'Heat is the quietest killer in the entire warning program — no polygon, just air that will not cool off.',
+    depths: {
+      plain:
+        'Dangerously hot conditions — usually a combination of high temperature and humidity — are expected in this area for at least a couple of days. Heat illness becomes likely for anyone overexposed, and warm nights give no recovery.',
+      applied:
+        'Check on elderly neighbors, children, and anyone without air conditioning; never leave a person or pet in a parked car. Shift outdoor work to early morning, hydrate continuously, and know the signs of heat stroke — hot, dry skin and confusion are a 911 call. The overnight low matters as much as the afternoon high: bodies and buildings that cannot cool accumulate heat stress.',
+      technical:
+        'NWS heat product (VTEC /EH.W). Properties: event="Excessive Heat Warning", severity typically Severe, urgency Expected. Criteria vary by climate region, generally heat index >=105–110 °F for >=2 consecutive days with limited nighttime relief. Derived from NDFD temperature/dewpoint grids; zone-based, durations often multi-day.',
+    },
+    glossaryKeys: ['heat index', 'excessive heat', 'wet bulb'],
+  },
+  {
+    id: 'alert.Red Flag Warning',
+    matchLabel: 'Red Flag Warning',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'Wind plus dry air plus dry fuel is the whole equation — one spark closes it.',
+    depths: {
+      plain:
+        'Weather conditions critical for wildfire spread are happening or imminent in this area: very low humidity, gusty winds, and dry vegetation. Any fire that starts can spread rapidly and behave erratically.',
+      applied:
+        'No burning, no sparks: postpone any outdoor flame, equipment use that throws sparks, and trailer chains that drag on pavement. Have an evacuation route ready if you live in wildland-urban interface terrain. Red Flag conditions often precede the fire itself — this warning is the atmosphere declaring the fuel bed is primed.',
+      technical:
+        'NWS fire-weather product (VTEC /FW.W), coordinated with land-management agencies. Properties: event="Red Flag Warning", severity typically Severe, urgency Expected. Criteria are regional, combining RH <=15–25%, sustained winds/gusts >=15–25 mph, and fuel dryness (ERC/10-h fuel moisture). Frequently issued with dry thunderstorms (high-based convection, lightning with little rain reaching ground). Zone-based.',
+    },
+    glossaryKeys: ['red flag warning', 'relative humidity', 'fire weather'],
+  },
+  {
+    id: 'alert.Dense Fog Advisory',
+    matchLabel: 'Dense Fog Advisory',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'The most ordinary weather on the map still kills when it takes the road away.',
+    depths: {
+      plain:
+        'Widespread fog is cutting visibility to a quarter mile or less in this area, often for hours. The main danger is on the roads, where drivers outrun what they can see.',
+      applied:
+        'Slow down, use low-beam headlights (high beams reflect off fog), and leave far more following distance than feels necessary. Watch for fog banks that appear suddenly near rivers, low spots, and after evening rain clears overnight. Advisories usually cover the morning hours and lift as the sun mixes the air.',
+      technical:
+        'NWS visibility advisory (VTEC /MF.Y). Properties: event="Dense Fog Advisory", severity Moderate/Minor, urgency Expected. Criterion: widespread visibility <=1/4 statute mile for several hours. Radiation fog (clear, calm, moist boundary layer) and advection fog dominate; freezing fog adds an icing hazard on elevated surfaces. Zone-based.',
+    },
+    glossaryKeys: ['radiation fog', 'visibility', 'advection fog'],
+  },
+  {
+    id: 'alert.Wind Advisory',
+    matchLabel: 'Wind Advisory',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    safetyChapter: 14,
+    pullQuote: 'Below warning level does not mean below attention — gusty crosswinds write their own accidents.',
+    depths: {
+      plain:
+        'Gusty non-thunderstorm winds are expected in this area — below the damaging threshold of a High Wind Warning but strong enough to make driving difficult and toss around loose objects.',
+      applied:
+        'Secure light outdoor items, expect crosswind gusts on exposed roads — especially for trucks, trailers, and motorcycles — and watch for falling branches on older trees. Wind Advisories often fringe stronger systems; if a High Wind Warning replaces it, step up precautions.',
+      technical:
+        'NWS non-convective wind advisory (VTEC /WI.Y). Properties: event="Wind Advisory", severity Moderate/Minor, urgency Expected. Common criteria: sustained winds 25–39 mph and/or gusts 45–57 mph for >=1 h, below High Wind Warning thresholds. Zone-based, gradient-wind driven.',
+    },
+    glossaryKeys: ['wind advisory', 'pressure gradient', 'vtec'],
   },
   {
     id: 'outlook.sig',
@@ -951,6 +1102,22 @@ export const EXPLAIN_HOOKS: ExplainHook[] = [
         'SPC watch products (WW) define the valid area by NWS county/zone (UGC) codes — geometry is null in the API feed; the area is the union of listed counties/zones. The familiar parallelogram is a vertex-based approximation SPC draws for display and coordination, clipped to the county list. Local NWS offices can issue county-level cancellations before watch expiration; warnings are separate storm-relative polygons issued within (occasionally just outside) the watch.',
     },
     glossaryKeys: ['watch', 'ugc codes', 'county warning area'],
+  },
+  {
+    id: 'mcd.discussion',
+    matchLabel: 'Mesoscale discussion (MCD)',
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    pullQuote: 'A mesoscale discussion is the Storm Prediction Center clearing its throat before a watch.',
+    depths: {
+      plain:
+        'A mesoscale discussion (MCD) is a short technical note from the Storm Prediction Center flagging an area where severe weather is expected to develop over the next few hours. Most MCDs are watch heads-ups: the "concerning" line names the hazard being considered — usually a severe thunderstorm or tornado watch — and the stated watch probability is how likely SPC thinks it is to actually issue one.',
+      applied:
+        'Read the concerning line first — it tells you what kind of watch is being weighed and for what hazard — then the watch confidence: "watch likely" (roughly 80%+) means start planning as if the watch is coming, while lower odds mean SPC is still undecided and trends could go either way. MCDs also mark areas where no watch is expected but a few severe reports are possible, so an MCD without a coming watch is not an all-clear.',
+      technical:
+        'SPC MCDs (AWIPSID SWOMCD) are mesoscale-scale nowcast products issued for areas where convective initiation or intensification is anticipated within ~1–6 h. Watch-issuance MCDs carry a "probability of watch issuance" line (percent) and a concerning line naming the candidate watch type; SPC coordinates with the affected WFOs before the WW is issued. Non-watch MCDs (e.g. "a watch is not expected") still highlight conditional severe potential. IEM mirrors the polygons as spc_mcd.geojson with num, concerning, and watch_confidence attributes.',
+    },
+    glossaryKeys: ['mesoscale discussion', 'watch', 'storm prediction center'],
   },
   // --- Observed soundings (Skew-T panel) ---
   {
@@ -1150,6 +1317,108 @@ const byId = new Map(EXPLAIN_HOOKS.map((h) => [h.id, h]));
 
 export function getExplainHook(id: string): ExplainHook | undefined {
   return byId.get(id);
+}
+
+// --------------------------------------------------------- map-product utils
+
+// Hook-id prefixes that identify Live-map products. For these contexts the
+// Explain drawer renders the technical depth only — no reading-level tabs and
+// no coursework cross-links (map tools stay independent of the textbook).
+export const MAP_PRODUCT_PREFIXES = ['alert.', 'outlook.', 'radar.', 'probsevere.', 'meso.', 'watch.', 'mcd.', 'sounding.', 'lsr.'] as const;
+
+export function isMapProductHook(id: string): boolean {
+  return MAP_PRODUCT_PREFIXES.some((p) => id.startsWith(p));
+}
+
+/** Registry alert event names, e.g. 'Flash Flood Warning'. */
+export function alertEventNames(): string[] {
+  return EXPLAIN_HOOKS.filter((h) => h.id.startsWith('alert.')).map((h) => h.id.slice('alert.'.length));
+}
+
+/**
+ * Case-insensitive exact match of a raw event string against the registry's
+ * alert hooks. Returns the canonical (title-case) event name or null.
+ */
+export function matchAlertEvent(raw: string): string | null {
+  const norm = raw.trim().toLowerCase();
+  if (!norm) return null;
+  for (const name of alertEventNames()) {
+    if (name.toLowerCase() === norm) return name;
+  }
+  return null;
+}
+
+/** "FLASH FLOOD WARNING" → "Flash Flood Warning"; leaves mixed-case input alone. */
+export function titleCaseEvent(raw: string): string {
+  const t = raw.trim();
+  if (t === t.toUpperCase()) {
+    return t.toLowerCase().replace(/(^|[\s(/-])(\w)/g, (_m, sep: string, c: string) => sep + c.toUpperCase());
+  }
+  return t;
+}
+
+/**
+ * Extract the alert event from a drawer's context label. Callers format it as
+ * "FLASH FLOOD WARNING · NWS Tulsa" (event upper-cased before the first " · ").
+ */
+export function alertEventFromContextLabel(label?: string): string | null {
+  if (!label) return null;
+  const head = label.split('·')[0]?.trim() ?? '';
+  if (!head) return null;
+  return matchAlertEvent(head) ?? titleCaseEvent(head);
+}
+
+export type AlertFallbackFields = {
+  severity?: string | null;
+  areaDesc?: string | null;
+  description?: string | null;
+  expires?: string | null;
+};
+
+/**
+ * Resolve the explain hook for an NWS alert from the alert's ACTUAL event
+ * string. Registry entries win; unknown events get a generic-but-accurate
+ * technical hook derived only from this alert's own fields — never another
+ * event's copy (v10.4: a Flash Flood Warning must never render Severe
+ * Thunderstorm Warning content).
+ */
+export function resolveAlertHook(event: string, fields: AlertFallbackFields = {}): ExplainHook {
+  const canonical = matchAlertEvent(event);
+  if (canonical) {
+    const curated = byId.get(`alert.${canonical}`);
+    if (curated) return curated;
+  }
+  const direct = byId.get(`alert.${event}`);
+  if (direct) return direct;
+
+  const name = titleCaseEvent(event) || 'Weather Alert';
+  const desc = (fields.description ?? '').replace(/\s+/g, ' ').trim();
+  const excerpt = desc.length > 300 ? `${desc.slice(0, 300).trimEnd()}…` : desc;
+  const facts: string[] = [`NWS alert product. Properties: event="${name}"`];
+  if (fields.severity) facts.push(`severity=${fields.severity}`);
+  if (fields.expires) facts.push(`expires=${fields.expires}`);
+  const technical =
+    `${facts.join(', ')}.` +
+    (fields.areaDesc ? ` Area: ${fields.areaDesc}.` : '') +
+    (excerpt ? ` Product text excerpt: "${excerpt}".` : '') +
+    ' No curated technical entry exists for this event; the facts above are taken verbatim from this alert’s own fields.';
+
+  return {
+    id: `alert.${name}`,
+    matchLabel: name,
+    chapter: 13,
+    chapterTitle: CHAPTER_TITLES[13],
+    pullQuote: '',
+    depths: {
+      plain:
+        `${name} is in effect${fields.areaDesc ? ` for ${fields.areaDesc}` : ''}. ` +
+        (excerpt || 'Read the full alert text for what is happening and what to do.'),
+      applied:
+        'Follow the instructions in the alert text above — they are written by the issuing NWS office for this specific event.' +
+        (fields.expires ? ` The alert expires at ${fields.expires}.` : ''),
+      technical,
+    },
+  };
 }
 
 // Resolve a ProbSevere property name (case-insensitive) to its field hook:

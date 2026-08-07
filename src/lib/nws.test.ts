@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseObservation, pairDailyPeriods, dayAbbrev } from './nws';
+import { parseObservation, pairDailyPeriods, dayAbbrev, dayLabel } from './nws';
 import type { NwsPeriod } from './nws';
 
 // Realistic /observations/latest payload shape (trimmed). NWS frequently
@@ -169,5 +169,45 @@ describe('dayAbbrev', () => {
     expect(dayAbbrev('Tonight')).toBe('TON');
     expect(dayAbbrev('Today')).toBe('TOD');
     expect(dayAbbrev('')).toBe('—');
+  });
+});
+
+describe('dayLabel (v10.6 "THI" fix)', () => {
+  // 2026-08-04 is a Tuesday; 2026-08-05 a Wednesday (midday UTC keeps the
+  // weekday stable across test-runner timezones).
+  const tuesdayFeed = () =>
+    pairDailyPeriods([
+      period({ name: 'This Afternoon', isDaytime: true, startTime: '2026-08-04T14:00:00Z' }),
+      period({ name: 'Tonight', isDaytime: false }),
+      period({ name: 'Wednesday', isDaytime: true, startTime: '2026-08-05T14:00:00Z' }),
+      period({ name: 'Wednesday Night', isDaytime: false }),
+    ]);
+
+  it('first card reads TODAY even when the period is "This Afternoon" (never "THI")', () => {
+    const days = tuesdayFeed();
+    expect(days[0].name).toBe('This Afternoon');
+    expect(dayLabel(days[0], 0)).toBe('TODAY');
+  });
+
+  it('a feed starting with tonight labels the first card TONIGHT', () => {
+    const days = pairDailyPeriods([
+      period({ name: 'Tonight', isDaytime: false }),
+      period({ name: 'Wednesday', isDaytime: true, startTime: '2026-08-05T14:00:00Z' }),
+    ]);
+    expect(dayLabel(days[0], 0)).toBe('TONIGHT');
+    expect(dayLabel(days[1], 1)).toBe('WED');
+  });
+
+  it('later cards use the weekday from startTime, not the NWS name', () => {
+    const days = tuesdayFeed();
+    expect(dayLabel(days[1], 1)).toBe('WED');
+  });
+
+  it('falls back to the name abbrev only when startTime is unusable', () => {
+    const days = pairDailyPeriods([
+      period({ name: 'This Afternoon', isDaytime: true, startTime: 'not-a-date' }),
+      period({ name: 'Monday', isDaytime: true, startTime: 'not-a-date' }),
+    ]);
+    expect(dayLabel(days[1], 1)).toBe('MON');
   });
 });

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getRecentLocations, saveLocation, requestGeolocation } from '@/lib/location';
 import type { SavedLocation } from '@/lib/location';
@@ -44,6 +44,68 @@ function shortName(r: NominatimResult): string {
   return r.display_name.split(',').slice(0, 2).join(',');
 }
 
+// Shared, overflow-proof option list. Hard rules: the list box can never be
+// wider than the modal content (w-full max-w-full, x-overflow clipped), rows
+// shrink (min-w-0), and both text lines truncate with a title tooltip.
+function LocationOptions({
+  id,
+  options,
+  activeIdx,
+  onChoose,
+  onHover,
+}: {
+  id: string;
+  options: Array<{ key: string; name: string; detail: string; full: string; loc: SavedLocation }>;
+  activeIdx: number;
+  onChoose: (loc: SavedLocation) => void;
+  onHover: (idx: number) => void;
+}) {
+  const listRef = useRef<HTMLUListElement | null>(null);
+
+  // Keep the keyboard-active row visible while arrowing through the list.
+  useEffect(() => {
+    if (activeIdx < 0) return;
+    listRef.current
+      ?.querySelector(`[data-opt-idx="${activeIdx}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIdx]);
+
+  return (
+    <ul
+      ref={listRef}
+      id={id}
+      role="listbox"
+      aria-label="Location options"
+      className="max-h-[min(46vh,320px)] w-full max-w-full divide-y divide-line overflow-x-hidden overflow-y-auto overscroll-contain rounded-chip border border-line"
+    >
+      {options.map((o, i) => (
+        <li key={o.key} className="min-w-0">
+          <button
+            type="button"
+            role="option"
+            id={`${id}-opt-${i}`}
+            data-opt-idx={i}
+            aria-selected={i === activeIdx}
+            onClick={() => onChoose(o.loc)}
+            onMouseEnter={() => onHover(i)}
+            className={cn(
+              'flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-2.5 text-left transition-colors duration-150 hover:bg-ground-3',
+              i === activeIdx && 'bg-ground-3',
+            )}
+          >
+            <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink-1" title={o.full}>
+              {o.name}
+            </span>
+            <span className="max-w-[45%] shrink-0 truncate font-mono text-[11px] text-ink-3 sm:max-w-[55%]" title={o.full}>
+              {o.detail}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function LocationModalProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -52,6 +114,7 @@ export function LocationModalProvider({ children }: { children: ReactNode }) {
   const [geoBusy, setGeoBusy] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [recents, setRecents] = useState<SavedLocation[]>([]);
+  const [activeIdx, setActiveIdx] = useState(-1);
   const debounceRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -105,9 +168,56 @@ export function LocationModalProvider({ children }: { children: ReactNode }) {
       saveLocation(loc);
       setQuery('');
       setResults([]);
+      setActiveIdx(-1);
       setOpen(false);
     },
     [],
+  );
+
+  // Unified option list: search results when querying, recents otherwise.
+  // Keyboard nav (ArrowUp/ArrowDown/Enter) walks this list; Escape is
+  // handled by the dialog itself.
+  const showResults = query.trim().length >= 2;
+  const options = useMemo(() => {
+    if (showResults) {
+      return results.map((r, i) => ({
+        key: `${r.lat},${r.lon}-${i}`,
+        name: shortName(r),
+        detail: r.display_name,
+        full: r.display_name,
+        loc: { name: shortName(r), lat: parseFloat(r.lat), lon: parseFloat(r.lon), source: 'search' as const },
+      }));
+    }
+    return recents.map((r) => ({
+      key: r.name,
+      name: r.name,
+      detail: `${r.lat.toFixed(2)}, ${r.lon.toFixed(2)}`,
+      full: r.name,
+      loc: r,
+    }));
+  }, [showResults, results, recents]);
+
+  // Reset the keyboard cursor whenever the option set changes.
+  useEffect(() => {
+    setActiveIdx(options.length > 0 ? 0 : -1);
+  }, [options]);
+
+  const onSearchKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      if (options.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIdx((i) => (i + 1) % options.length);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIdx((i) => (i <= 0 ? options.length - 1 : i - 1));
+      } else if (e.key === 'Enter') {
+        const idx = activeIdx >= 0 && activeIdx < options.length ? activeIdx : 0;
+        e.preventDefault();
+        choose(options[idx].loc);
+      }
+    },
+    [options, activeIdx, choose],
   );
 
   const useMyLocation = useCallback(async () => {
@@ -142,12 +252,12 @@ export function LocationModalProvider({ children }: { children: ReactNode }) {
     <LocationModalContext.Provider value={value}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="w-[min(480px,calc(100vw-32px))] border-line bg-ground-2 p-0 shadow-modal sm:max-w-[480px]">
-          <DialogHeader className="border-b border-line px-5 py-4 text-left">
-            <DialogTitle className="font-serif text-[20px] font-semibold text-ink-1">Set your location</DialogTitle>
+        <DialogContent className="max-h-[min(90vh,640px)] w-[min(480px,calc(100vw-32px))] grid-cols-1 overflow-hidden border-line bg-ground-2 p-0 shadow-modal sm:max-w-[480px]">
+          <DialogHeader className="min-w-0 border-b border-line px-5 py-4 text-left">
+            <DialogTitle className="truncate font-serif text-[20px] font-semibold text-ink-1">Set your location</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 px-5 py-4">
-            <div className="relative">
+          <div className="min-w-0 space-y-4 overflow-y-auto px-5 py-4">
+            <div className="relative min-w-0">
               <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m16 16 4.5 4.5" />
@@ -156,56 +266,31 @@ export function LocationModalProvider({ children }: { children: ReactNode }) {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={onSearchKeyDown}
                 placeholder="Search city, ZIP, or place…"
                 aria-label="Search for a location"
-                className="h-11 w-full rounded-chip border border-line bg-ground-1 pr-3 pl-9 text-[15px] text-ink-1 placeholder:text-ink-3 focus:border-line-strong focus:outline-none"
+                role="combobox"
+                aria-expanded={options.length > 0}
+                aria-controls="location-options"
+                aria-activedescendant={activeIdx >= 0 ? `location-options-opt-${activeIdx}` : undefined}
+                className="h-11 w-full min-w-0 rounded-chip border border-line bg-ground-1 pr-3 pl-9 text-[15px] text-ink-1 placeholder:text-ink-3 focus:border-line-strong focus:outline-none"
               />
             </div>
 
             {searching && <p className="font-mono text-[12px] text-ink-3">SEARCHING…</p>}
 
-            {!searching && results.length > 0 && (
-              <ul className="divide-y divide-line overflow-hidden rounded-chip border border-line" role="listbox" aria-label="Search results">
-                {results.map((r, i) => (
-                  <li key={`${r.lat},${r.lon}-${i}`}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected="false"
-                      onClick={() => choose({ name: shortName(r), lat: parseFloat(r.lat), lon: parseFloat(r.lon), source: 'search' })}
-                      className="flex w-full cursor-pointer flex-col gap-0.5 px-3 py-2.5 text-left transition-colors duration-150 hover:bg-ground-3"
-                    >
-                      <span className="text-[14px] font-medium text-ink-1">{shortName(r)}</span>
-                      <span className="truncate font-mono text-[11px] text-ink-3">{r.display_name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+            {!searching && showResults && results.length > 0 && (
+              <LocationOptions id="location-options" options={options} activeIdx={activeIdx} onChoose={choose} onHover={setActiveIdx} />
             )}
 
-            {!searching && query.trim().length >= 2 && results.length === 0 && (
+            {!searching && showResults && results.length === 0 && (
               <p className="text-[13px] text-ink-3">No US matches — try a nearby city or ZIP.</p>
             )}
 
-            {query.trim().length < 2 && recents.length > 0 && (
-              <div>
+            {!showResults && recents.length > 0 && (
+              <div className="min-w-0">
                 <p className="label-caps mb-2 text-ink-3">Recent</p>
-                <ul className="divide-y divide-line overflow-hidden rounded-chip border border-line">
-                  {recents.map((r) => (
-                    <li key={r.name}>
-                      <button
-                        type="button"
-                        onClick={() => choose(r)}
-                        className="flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left transition-colors duration-150 hover:bg-ground-3"
-                      >
-                        <span className="text-[14px] text-ink-1">{r.name}</span>
-                        <span className="font-mono text-[11px] text-ink-3">
-                          {r.lat.toFixed(2)}, {r.lon.toFixed(2)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <LocationOptions id="location-options" options={options} activeIdx={activeIdx} onChoose={choose} onHover={setActiveIdx} />
               </div>
             )}
 

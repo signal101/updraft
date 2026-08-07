@@ -2,51 +2,108 @@
 // loaded on this route only. URL-synced view + layer state (/live?z&lat&lon
 // &layers=…) so analysts can share exact views.
 
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Map as MLMap } from 'maplibre-gl';
 import {
-  Crosshair,
-  ExternalLink,
-  Info,
   Layers,
-  Link2,
   LocateFixed,
   Minus,
-  Pause,
-  Play,
   Plus,
   Search,
   X,
 } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
-import { useExplain } from '@/components/ExplainDrawer';
-import type { ExplainRequest } from '@/components/ExplainDrawer';
-import { getFieldHook } from '@/data/teaching-hooks';
 import { useLocationModal } from '@/components/LocationModal';
 import { useSavedLocation } from '@/hooks/useSavedLocation';
 import { CADENCE } from '@/lib/freshness';
 import { formatUtcTime } from '@/lib/format';
 import {
   CONUS_VIEW,
+  LOOP_SPANS,
   bboxOfGeometry,
   buildLiveUrl,
   computeRadarFrames,
+  parseBasemap,
+  parseLiveMode,
   parseLiveUrl,
+  parseLoopSpan,
+  radarTileUrl,
 } from '@/lib/map-utils';
-import type { Bbox, RadarFrame } from '@/lib/map-utils';
-import { DEFAULT_RADAR, parseRadar, radarProductMeta, serializeRadar } from '@/lib/radar';
-import type { RadarSource } from '@/lib/radar';
+import type { BasemapId, Bbox, LiveMode, LoopSpan, RadarFrame } from '@/lib/map-utils';
+import { FRAME_REGIONS, computeFrameRadarFrames, frameImageUrl } from '@/lib/frames';
+import { DEFAULT_OBS, DEFAULT_RADAR, SITE_PRODUCT_META, isObsProduct, parseObsProduct, parseRadar, serializeRadar } from '@/lib/radar';
+import type { ObsProduct, RadarSource } from '@/lib/radar';
+import { DEFAULT_MODEL, FIELDS, MODELS, RUN_TOKEN_RE, forecastHour, parseModel, serializeModel } from '@/lib/models';
+import type { ModelId, ModelSelection } from '@/lib/models';
+import { parseMsndLink, serializeMsndLink } from '@/lib/msounding';
+import type { MsndSelection } from '@/lib/msounding';
+import { createPanesState, panesReducer, parsePaneParam, serializePaneParam } from '@/lib/panes';
+import type { PaneId } from '@/lib/panes';
+import { resolveNearestSiteId } from '@/lib/nexrad-net';
+import { DEFAULT_SAT, SAT_PRODUCTS, SAT_SATELLITE_META, satFrameTileUrl, satProductId } from '@/lib/satellite';
+import type { SatFrame, SatSelection } from '@/lib/satellite';
 import { cn } from '@/lib/utils';
-import { useLiveData, layersFromSlugs, layersToSlugs } from '@/components/live/useLiveData';
+import { trpc } from '@/providers/trpc';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useLiveData, layersFromSlugs, layersToSlugs, DEFAULT_LAYERS } from '@/components/live/useLiveData';
 import type { LiveLayers } from '@/components/live/useLiveData';
 import LayerPanel from '@/components/live/LayerPanel';
+import ModeSwitcher from '@/components/live/ModeSwitcher';
+import TransportBar, { SiteTransportBar } from '@/components/live/TransportBar';
+import type { SiteTransportState, TransportFrame } from '@/components/live/TransportBar';
 import SoundingsPanel from '@/components/live/SoundingsPanel';
+import SoundingModal from '@/components/live/SoundingModal';
+import type { SndViewTarget } from '@/components/live/SoundingModal';
 import Legend, { LegendContent } from '@/components/live/Legend';
-import AlertBar from '@/components/live/AlertBar';
+import ComparePane from '@/components/live/ComparePane';
+import type { ComparePanePanel } from '@/components/live/ComparePane';
 import type { HomeMarker, MapHit } from '@/components/live/LiveMap';
+import { useSiteTileVerdict } from '@/components/live/useSiteTiles';
+import { useL2Frames, useL2Status } from '@/components/live/useL2Status';
+import { angleKey, cutByNumber, cutsByAngle, elevationLabel, formatVolTime, l2ChipModel, resolutionQualifier } from '@/lib/l2';
+import { OVERLAY_KEYS, effectiveOverlays, outlooksVisible, readOverlayPrefs, writeOverlayPref } from '@/lib/overlays';
+import type { OverlayKey, OverlayState } from '@/lib/overlays';
+import { approxViewBounds, computeTilesForBounds } from '@/lib/tile-prefetch';
 
 const LiveMap = lazy(() => import('@/components/live/LiveMap'));
+const AlertCardStack = lazy(() => import('@/components/live/AlertCardStack'));
+import ProductViewer from '@/components/live/ProductViewer';
+import NadocastViewer from '@/components/live/NadocastViewer';
+import { alertCardsForHits, type AlertCardModel } from '@/lib/alert-cards';
+
+/** The national loop playlist for a span (v14 Wave 6): 1H renders via the
+ * frame engine — 10 rolling WMS-offset frames served as complete regional
+ * images (computeFrameRadarFrames), which is what makes pan/zoom cost zero
+ * requests. The longer spans stay on the timestamped USCOMP tile stack:
+ * the WMS offsets only roll ~1 h deep, and 3H/6H tiles are immutable-
+ * cached so they do not suffer the cold-trickle problem the 1H view had. */
+function loopFramesFor(span: LoopSpan): RadarFrame[] {
+  if (span === '1h') return computeFrameRadarFrames();
+  const spec = LOOP_SPANS[span];
+  return computeRadarFrames(spec.count, spec.strideMin);
+}
+
+// ------------------------------------------------- mobile overlay metrics
+// Keep in sync with MobileTabBar + TransportBar (v10.6): on <768px the fixed
+// MobileTabBar covers the bottom of the map, so the transport bar and the
+// layers pill float above it instead of sliding underneath.
+/** MobileTabBar: min-h-[52px] tab rows + 1px top border. */
+const TAB_BAR_H = 53;
+/** Mobile mode rail (v11 Wave 1B): h-10 row pinned just above the tab bar. */
+const MODE_RAIL_H = 40;
+/** Gap between the mode rail and the transport bar. */
+const TRANSPORT_GAP = 8;
+/** TransportBar mobile height, measured 90.1px at 390×844: 2px border +
+ * pt-1.5 + title row (~21px) + size-8 controls (32px) + sm:hidden label row
+ * (~22px) + pb-2. */
+const TRANSPORT_H_MOBILE = 90;
+/** Transport bottom offset on mobile — its bottom edge clears the tab bar. */
+const TRANSPORT_BOTTOM_MOBILE = TAB_BAR_H + MODE_RAIL_H + TRANSPORT_GAP; // 101
+/** Layers-pill bottom offset: ~12px above the transport bar at all heights. */
+const LAYERS_PILL_BOTTOM = TRANSPORT_BOTTOM_MOBILE + TRANSPORT_H_MOBILE + 12; // 203
+/** When no animated source is active the pill drops to just above the mode rail. */
+const LAYERS_PILL_BOTTOM_NO_TRANSPORT = TAB_BAR_H + MODE_RAIL_H + 8; // 101
 
 // ------------------------------------------------------------ small hooks
 
@@ -69,6 +126,25 @@ function parseSpcTime(v: unknown): string | null {
   return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00Z`;
 }
 
+/** IEM MCD issue/expire arrive as ISO strings or SPC "YYYYMMDDHHMM" stamps
+ * (property casing varies across the feed) — normalize to ISO. */
+function parseMcdTime(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (!s) return null;
+  const spc = /^(\d{4})(\d{2})(\d{2})\/?(\d{2})(\d{2})$/.exec(s.replace(/ UTC$/, ''));
+  if (spc) return `${spc[1]}-${spc[2]}-${spc[3]}T${spc[4]}:${spc[5]}:00Z`;
+  const t = new Date(s).getTime();
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+}
+
+/** Numeric feed property (number or numeric string), else null. */
+function feedNum(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() && Number.isFinite(Number(v))) return Number(v);
+  return null;
+}
+
 interface SelectionValue {
   k: string;
   v: string;
@@ -88,7 +164,6 @@ interface Selection {
 export default function Live() {
   const navigate = useNavigate();
   const savedLocation = useSavedLocation();
-  const { openExplain, closeExplain } = useExplain();
   const { openLocationModal } = useLocationModal();
   const isMobile = useMediaQuery('(max-width: 767px)');
   const isWide = useMediaQuery('(min-width: 1280px)');
@@ -102,16 +177,112 @@ export default function Live() {
     return { ...CONUS_VIEW, zoom: mobile ? 3.2 : CONUS_VIEW.zoom };
   });
 
-  const [layers, setLayers] = useState<LiveLayers>(
-    () => layersFromSlugs(parseLiveUrl(window.location.search)?.layers ?? null),
-  );
+  const [layers, setLayers] = useState<LiveLayers>(() => {
+    const slugs = parseLiveUrl(window.location.search)?.layers ?? null;
+    if (slugs) return layersFromSlugs(slugs);
+    // No deep link: the RADAR mode's persisted overlay choices (per-mode
+    // overlay persistence, v11 Wave 2C) re-apply over the defaults.
+    return { ...DEFAULT_LAYERS, ...readOverlayPrefs('radar') };
+  });
+  // Legacy deep link: radar=national:<MRMS product> — those products moved to
+  // OBS mode in v11 Wave 1B, so the link lands there (radar resets to n0q).
+  const [legacyObs] = useState<ObsProduct | null>(() => {
+    const r = parseRadar(new URLSearchParams(window.location.search).get('radar'));
+    return r && r.kind === 'national' && isObsProduct(r.product) ? r.product : null;
+  });
+  // Top-level mode (v11 Wave 1B): five separate map features, each owning the
+  // map. URL: &mode= (omit radar); legacy &tab=model → models; a &model= or
+  // &obs=/legacy-MRMS link without an explicit mode implies its mode.
+  const [mode, setMode] = useState<LiveMode>(() => {
+    const q = new URLSearchParams(window.location.search);
+    const explicit = q.get('mode');
+    if (explicit) return parseLiveMode(explicit);
+    if (q.get('tab') === 'model') return 'models';
+    if (parseObsProduct(q.get('obs')) || legacyObs) return 'obs';
+    if (parseModel(q.get('model'))) return 'models';
+    // A &snd=model:… deep link lands on SOUNDINGS with the model sounding open.
+    if (parseMsndLink(q.get('snd'))) return 'soundings';
+    return 'radar';
+  });
   // Outlook day tab (spec B3) + deep-link params (spec B9), all URL-restored.
   const [day, setDay] = useState<1 | 2 | 3>(() => parseLiveUrl(window.location.search)?.day ?? 1);
   // Radar source (national product / single site + product) — URL-restored
   // via ?radar= (same pattern as ?day=).
-  const [radarSource, setRadarSource] = useState<RadarSource>(
-    () => parseRadar(new URLSearchParams(window.location.search).get('radar')) ?? DEFAULT_RADAR,
+  const [radarSource, setRadarSource] = useState<RadarSource>(() => {
+    if (legacyObs) return DEFAULT_RADAR;
+    return parseRadar(new URLSearchParams(window.location.search).get('radar')) ?? DEFAULT_RADAR;
+  });
+  // OBS-mode product (MRMS Q2 / echo tops) — URL-restored via ?obs=.
+  const [obsProduct, setObsProduct] = useState<ObsProduct>(
+    () => legacyObs ?? parseObsProduct(new URLSearchParams(window.location.search).get('obs')) ?? DEFAULT_OBS,
   );
+  // OBS-mode optional composite-reflectivity backdrop (default OFF).
+  const [obsBackdrop, setObsBackdrop] = useState(false);
+  // SATELLITE-mode selection (RealEarth ABI) + GLM lightning overlay toggle.
+  const [satSel, setSatSel] = useState<SatSelection>(DEFAULT_SAT);
+  const [satGlm, setSatGlm] = useState(false);
+  const [satActive, setSatActive] = useState(0);
+  // Frames whose tiles 404 (archive gaps) are dropped from the playlist once.
+  const satDroppedStampsRef = useRef<Set<string>>(new Set());
+  const [satDropped, setSatDropped] = useState(0);
+  // SOUNDINGS mode: clicked station (null = panel default = nearest) + the
+  // bottom-drawer open flag (mobile/md; on ≥1280 the panel is docked).
+  const [soundingStation, setSoundingStation] = useState<string | null>(null);
+  // SOUNDINGS mode: model point sounding from a free-map click (v11 Wave
+  // 1D) — URL-restored via ?snd=model:hrrr@35.2,-97.45 (deep link also opens
+  // the drawer below 1280px).
+  const [modelSnd, setModelSnd] = useState<MsndSelection | null>(
+    () => parseMsndLink(new URLSearchParams(window.location.search).get('snd')),
+  );
+  const [soundingOpen, setSoundingOpen] = useState(
+    () => parseMsndLink(new URLSearchParams(window.location.search).get('snd')) != null,
+  );
+  // Full-window sounding modal (v12 Wave 3C) — URL-restored via &sndview=1
+  // (extends &snd=: model sounding when present, else the observed-RAOB
+  // default view).
+  const [sndView, setSndView] = useState<SndViewTarget | null>(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('sndview') !== '1') return null;
+    const m = parseMsndLink(q.get('snd'));
+    return m ? { kind: 'model', sel: m } : { kind: 'raob', station: null };
+  });
+  // Numerical-model preview (HRRR/GFS/NAM) — URL-restored via ?model= (same
+  // pattern as ?radar=); null = model overlay off.
+  const [modelSel, setModelSel] = useState<ModelSelection | null>(
+    () => parseModel(new URLSearchParams(window.location.search).get('model')),
+  );
+  // Pinned model run (?run=20260803_1500); null = latest run.
+  const [modelRunToken, setModelRunToken] = useState<string | null>(() => {
+    const v = new URLSearchParams(window.location.search).get('run');
+    return v && RUN_TOKEN_RE.test(v) ? v : null;
+  });
+  // Field change re-seeds the slider from the field's default opacity
+  // (full-coverage fields wash out at high opacity).
+  const [modelOpacity, setModelOpacity] = useState(() =>
+    modelSel ? FIELDS[modelSel.field].defaultOpacity : FIELDS.refc.defaultOpacity,
+  );
+  const [modelIndex, setModelIndex] = useState(0);
+  // Last successful model-frame image contact (drives the TDS freshness chip).
+  const [modelContactAt, setModelContactAt] = useState<number | null>(null);
+  // National composite loop — enabled by default. Span presets (1h/3h/6h)
+  // pick frame count + stride (map-utils LOOP_SPANS); URL-restored via ?span=.
+  const [loopEnabled, setLoopEnabled] = useState(true);
+  const [loopSpan, setLoopSpan] = useState<LoopSpan>(
+    () => parseLoopSpan(new URLSearchParams(window.location.search).get('span')),
+  );
+  // Basemap (dark CARTO / Esri satellite) — ?basemap= wins, then the
+  // persisted choice, then dark.
+  const [basemap, setBasemap] = useState<BasemapId>(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('basemap');
+    if (fromUrl) return parseBasemap(fromUrl);
+    try {
+      return parseBasemap(window.localStorage.getItem('updraft:basemap:v1'));
+    } catch {
+      return 'dark';
+    }
+  });
+  // Satellite tile failures flip this chip on (and fall back to dark).
+  const [satUnavailable, setSatUnavailable] = useState(false);
   const [initialStorm] = useState(() => parseLiveUrl(window.location.search)?.storm ?? null);
   const [initialFrameStamp] = useState(() => parseLiveUrl(window.location.search)?.t ?? null);
   const [labelsVisible, setLabelsVisible] = useState(true);
@@ -120,9 +291,9 @@ export default function Live() {
   // Radar loop state. prefers-reduced-motion → start paused (design.md §9).
   // A `t` deep link restores the frame by stamp and starts paused — the link
   // points at one specific scan, not the live loop.
-  const [frames, setFrames] = useState<RadarFrame[]>(() => computeRadarFrames());
+  const [frames, setFrames] = useState<RadarFrame[]>(() => loopFramesFor(loopSpan));
   const [radarActive, setRadarActive] = useState(() => {
-    const fr = computeRadarFrames();
+    const fr = loopFramesFor(loopSpan);
     if (initialFrameStamp) {
       const idx = fr.findIndex((f) => f.stamp === initialFrameStamp);
       if (idx >= 0) return idx;
@@ -137,8 +308,28 @@ export default function Live() {
   const [speed, setSpeed] = useState(1);
 
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [fit, setFit] = useState<{ nonce: number; bounds: Bbox } | null>(null);
+  // Which pane owns the current selection (drives which map shows the amber
+  // highlight + which map "Zoom" fits). Left unless a right-pane hit set it.
+  const [selectionPane, setSelectionPane] = useState<PaneId>('left');
+  const [fit, setFit] = useState<{ nonce: number; bounds: Bbox; padding?: number } | null>(null);
   const [mapInst, setMapInst] = useState<MLMap | null>(null);
+  // Dual-pane compare (v11 Wave 2A): the small pane store owns the split
+  // topology (split/active/linked + right-pane mode, deep-linked via &pane=).
+  // The LEFT pane's full state stays right here (single-pane behavior is
+  // byte-identical); the RIGHT pane's state is a second instance of the
+  // live-state shape inside ComparePane. Desktop ≥1280 only — the toggle is
+  // hidden and the pane unmounted below that (store state survives resizes).
+  const [panes, dispatchPanes] = useReducer(panesReducer, undefined, () =>
+    createPanesState(parsePaneParam(new URLSearchParams(window.location.search).get('pane'))),
+  );
+  const splitActive = isWide && panes.split;
+  const activePane: PaneId = splitActive ? panes.active : 'left';
+  const [rightMapInst, setRightMapInst] = useState<MLMap | null>(null);
+  const [rightPanel, setRightPanel] = useState<ComparePanePanel | null>(null);
+  // RADAR mode: NEXRAD site coverage rings (230 km) toggle + press-and-hold
+  // nearest-site result chip (transient).
+  const [coverageRings, setCoverageRings] = useState(false);
+  const [nearestChip, setNearestChip] = useState<string | null>(null);
   // Geolocate pin — the home marker normally tracks the saved location; a
   // locate-me fix overrides it until the location is set/cleared again.
   const [geoMarker, setGeoMarker] = useState<HomeMarker | null>(null);
@@ -147,10 +338,67 @@ export default function Live() {
   const [panelOpen, setPanelOpen] = useState(false); // floating (768–1279) / sheet (<768)
   const [sheetTab, setSheetTab] = useState<'layers' | 'legend' | 'sounding'>('layers');
   const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [quietVisible, setQuietVisible] = useState(false);
-  const quietShownRef = useRef(false);
 
-  const data = useLiveData(layers, day);
+  // ------------------------------------------------- per-mode overlay scoping
+  // v11 Wave 2C: outlook/watch/warning/MCD/ProbSevere overlays belong to the
+  // RADAR mode — default ON there, default OFF in every other mode so
+  // SATELLITE/OBS/etc. stay clean. Each mode's opt-in choices persist
+  // separately (updraft:overlays:{mode}:v1). RADAR's state remains the
+  // URL-synced `layers` object (deep links keep working); other modes read
+  // this persisted-overrides map. (State only here — the effective overlay
+  // memo + change handler live below the refs/callbacks they use.)
+  const [overlayPrefs, setOverlayPrefs] = useState<Partial<Record<LiveMode, Partial<OverlayState>>>>(() => ({
+    models: readOverlayPrefs('models'),
+    satellite: readOverlayPrefs('satellite'),
+    obs: readOverlayPrefs('obs'),
+    soundings: readOverlayPrefs('soundings'),
+  }));
+
+  // RealEarth satellite scan times — fetched EAGERLY on boot (v11 Wave 2D),
+  // in parallel with map init instead of waiting for SATELLITE mode entry /
+  // style load, so the first mode switch already has a playlist. One small
+  // JSON to our own proxy (5-min server TTL); keepPreviousData avoids a
+  // transport flicker on re-picks.
+  const satProduct = satProductId(satSel);
+  const satTimesQ = trpc.satellite.times.useQuery(
+    { product: satProduct },
+    {
+      enabled: true,
+      refetchInterval: 300_000,
+      retry: 1,
+      placeholderData: keepPreviousData,
+    },
+  );
+  const satFailed =
+    mode === 'satellite' && (satTimesQ.isError || satTimesQ.data?.ok === false);
+  const satStale = satTimesQ.data?.ok === true ? satTimesQ.data.stale : false;
+  // Playlist = server frames minus tiles that 404'd (archive gaps).
+  const satFrames = useMemo<SatFrame[]>(() => {
+    const all = satTimesQ.data?.ok === true ? satTimesQ.data.frames : [];
+    if (all.length === 0) return [];
+    return all.filter((f) => !satDroppedStampsRef.current.has(f.stamp));
+    // satDropped bumps when the dropped-stamp set mutates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [satTimesQ.data, satDropped]);
+
+  const onSatFrameError = useCallback((stamp: string) => {
+    if (stamp === 'latest' || satDroppedStampsRef.current.has(stamp)) return;
+    satDroppedStampsRef.current.add(stamp);
+    setSatDropped((d) => d + 1);
+  }, []);
+
+  // Land on the newest frame when a product's playlist first arrives (or the
+  // product changes); otherwise clamp the index into range.
+  const satInitRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (satFrames.length === 0) return;
+    if (satInitRef.current !== satProduct) {
+      satInitRef.current = satProduct;
+      setSatActive(satFrames.length - 1);
+    } else {
+      setSatActive((i) => Math.min(i, satFrames.length - 1));
+    }
+  }, [satFrames, satProduct]);
 
   // ----------------------------------------------------------- URL syncing
   const viewRef = useRef(initialView);
@@ -160,6 +408,29 @@ export default function Live() {
   dayRef.current = day;
   const radarRef = useRef(radarSource);
   radarRef.current = radarSource;
+  const modelRef = useRef(modelSel);
+  modelRef.current = modelSel;
+  const runRef = useRef(modelRunToken);
+  runRef.current = modelRunToken;
+  const spanRef = useRef(loopSpan);
+  spanRef.current = loopSpan;
+  const basemapRef = useRef(basemap);
+  basemapRef.current = basemap;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const obsRef = useRef(obsProduct);
+  obsRef.current = obsProduct;
+  const modelSndRef = useRef(modelSnd);
+  modelSndRef.current = modelSnd;
+  const sndViewRef = useRef(sndView);
+  sndViewRef.current = sndView;
+  // Pane store mirrors for the debounced URL sync + keyboard routing.
+  const panesRef = useRef(panes);
+  panesRef.current = panes;
+  const splitActiveRef = useRef(splitActive);
+  splitActiveRef.current = splitActive;
+  const activePaneRef = useRef(activePane);
+  activePaneRef.current = activePane;
   // Deep-link extras (spec B9): selected storm ID + active radar frame stamp.
   const stormRef = useRef<string | null>(initialStorm);
   const frameStampRef = useRef<string | null>(null);
@@ -167,12 +438,27 @@ export default function Live() {
   const pushUrl = useCallback(() => {
     window.clearTimeout(urlTimerRef.current);
     urlTimerRef.current = window.setTimeout(() => {
+      // Model/obs params only serialize in their own mode — a &model= or
+      // &obs= link without an explicit mode implies that mode on load, so
+      // leaving them on a radar-mode URL would boomerang the reload.
+      const m = modeRef.current;
       navigate(
         buildLiveUrl(viewRef.current, layersToSlugs(layersRef.current), {
           storm: stormRef.current,
           t: frameStampRef.current,
           day: dayRef.current,
           radar: serializeRadar(radarRef.current),
+          model: m === 'models' && modelRef.current ? serializeModel(modelRef.current) : null,
+          run: m === 'models' && modelRef.current ? runRef.current : null,
+          span: spanRef.current,
+          basemap: basemapRef.current,
+          mode: m,
+          obs: m === 'obs' ? obsRef.current : null,
+          snd: m === 'soundings' && modelSndRef.current ? serializeMsndLink(modelSndRef.current) : null,
+          sndview: m === 'soundings' && sndViewRef.current ? '1' : null,
+          // Dual-pane compare: the right pane's mode rides the URL only while
+          // the split is actually on screen (≥1280); single pane omits it.
+          pane: splitActiveRef.current ? serializePaneParam(panesRef.current) : null,
         }),
         { replace: true },
       );
@@ -193,6 +479,56 @@ export default function Live() {
     },
     [pushUrl],
   );
+
+  // Effective per-mode overlay enables (see the state block above): RADAR
+  // reads its URL-synced layer state; every other mode reads its persisted
+  // overrides over the quiet defaults.
+  const overlays = useMemo<OverlayState>(() => {
+    if (mode === 'radar') {
+      return {
+        cat: layers.cat,
+        torn: layers.torn,
+        hail: layers.hail,
+        wind: layers.wind,
+        watches: layers.watches,
+        warnings: layers.warnings,
+        mcd: layers.mcd,
+        probsevere: layers.probsevere,
+      };
+    }
+    return effectiveOverlays(mode, DEFAULT_LAYERS, overlayPrefs[mode]);
+  }, [mode, layers, overlayPrefs]);
+  const overlaysRef = useRef(overlays);
+  overlaysRef.current = overlays;
+  // RADAR-mode overlay toggles (the panel's main sections) persist too —
+  // per-mode persistence covers every mode (updraft:overlays:radar:v1 is
+  // re-applied on load when the URL carries no explicit layers param).
+  useEffect(() => {
+    for (const k of OVERLAY_KEYS) writeOverlayPref('radar', k, layers[k]);
+  }, [layers]);
+  const onOverlayChange = useCallback(
+    (key: OverlayKey, v: boolean) => {
+      const m = modeRef.current;
+      writeOverlayPref(m, key, v);
+      if (m === 'radar') {
+        onLayersChange({ ...layersRef.current, [key]: v });
+      } else {
+        setOverlayPrefs((p) => ({ ...p, [m]: { ...p[m], [key]: v } }));
+      }
+    },
+    [onLayersChange],
+  );
+
+  // Mode-effective layers for the data plane: the LSR feed only fetches in
+  // OBS mode (its toggle lives there), and model frames only fetch in MODELS
+  // mode. Map visibility is gated separately via modeVisibility(mode). The
+  // per-mode overlays ride along so opting into e.g. warnings in SATELLITE
+  // mode also enables the underlying query.
+  const dataLayers = useMemo<LiveLayers>(
+    () => ({ ...layers, ...overlays, lsr: layers.lsr && mode === 'obs' }),
+    [layers, overlays, mode],
+  );
+  const data = useLiveData(dataLayers, day, mode === 'models' ? modelSel : null, modelRunToken);
   const onDayChange = useCallback(
     (next: 1 | 2 | 3) => {
       setDay(next);
@@ -209,6 +545,102 @@ export default function Live() {
     },
     [pushUrl],
   );
+  // National loop span preset: rebuild the frame list at the new stride and
+  // land on the latest frame (the loop never points at a future stamp).
+  const onLoopSpanChange = useCallback(
+    (next: LoopSpan) => {
+      setLoopSpan(next);
+      spanRef.current = next;
+      const fr = loopFramesFor(next);
+      setFrames(fr);
+      setRadarActive(fr.length - 1);
+      pushUrl();
+    },
+    [pushUrl],
+  );
+
+  // Basemap switch: persist the choice (updraft:basemap:v1) + deep-link it.
+  const onBasemapChange = useCallback(
+    (next: BasemapId) => {
+      setBasemap(next);
+      basemapRef.current = next;
+      try {
+        window.localStorage.setItem('updraft:basemap:v1', next);
+      } catch {
+        /* storage unavailable */
+      }
+      pushUrl();
+    },
+    [pushUrl],
+  );
+
+  // Esri tiles failing → honest chip + fall back to dark (LiveMap counts
+  // sustained source errors before firing this).
+  const onBasemapError = useCallback(() => {
+    if (basemapRef.current !== 'satellite') return;
+    onBasemapChange('dark');
+    setSatUnavailable(true);
+    window.setTimeout(() => setSatUnavailable(false), 8000);
+  }, [onBasemapChange]);
+
+  // Top-level mode switch (buttons + r/m/s/o/u keys). Entering MODELS with
+  // the overlay off turns it on at the default selection — the mode's whole
+  // point is the model map.
+  const onModeChange = useCallback(
+    (next: LiveMode) => {
+      if (next === modeRef.current) return;
+      setMode(next);
+      modeRef.current = next;
+      if (next === 'models' && !modelRef.current) {
+        setModelSel(DEFAULT_MODEL);
+        modelRef.current = DEFAULT_MODEL;
+      }
+      pushUrl();
+    },
+    [pushUrl],
+  );
+
+  const onObsChange = useCallback(
+    (next: ObsProduct) => {
+      setObsProduct(next);
+      obsRef.current = next;
+      pushUrl();
+    },
+    [pushUrl],
+  );
+
+  const onModelChange = useCallback(
+    (next: ModelSelection | null) => {
+      const prev = modelRef.current;
+      setModelSel(next);
+      modelRef.current = next;
+      if (next && prev) {
+        // Field switch re-seeds the opacity slider from the field default.
+        if (next.field !== prev.field) {
+          setModelOpacity(FIELDS[next.field].defaultOpacity);
+        }
+        // A run token is only meaningful for its model — drop it on switch.
+        if (next.model !== prev.model) {
+          setModelRunToken(null);
+          runRef.current = null;
+        }
+      }
+      pushUrl();
+    },
+    [pushUrl],
+  );
+  // Run picker: pin a run token (null = latest). Reset the transport index —
+  // the frames query re-keys and the run-change effect then lands on the
+  // latest frame of the new run.
+  const onModelRunChange = useCallback(
+    (token: string | null) => {
+      setModelRunToken(token);
+      runRef.current = token;
+      setModelIndex(0);
+      pushUrl();
+    },
+    [pushUrl],
+  );
   // Click on a radar site dot → switch to that site (keep the current site
   // product when already in site mode, else default N0Q reflectivity).
   const onSiteSelect = useCallback(
@@ -217,11 +649,88 @@ export default function Live() {
       onRadarSourceChange({
         kind: 'site',
         site: id4,
-        product: cur.kind === 'site' ? cur.product : 'N0Q',
+        product: cur.kind === 'site' ? cur.product : 'ref',
       });
     },
     [onRadarSourceChange],
   );
+
+  // RADAR-mode press-and-hold (≥600 ms, ≤10 px travel — LiveMap owns the
+  // gesture + radial indicator): snap to the nearest tile-servable NEXRAD
+  // site via the shared fetch-bus registry and show the transient chip.
+  const onPressHold = useCallback(
+    (lat: number, lon: number) => {
+      void resolveNearestSiteId(lat, lon).then((id4) => {
+        if (!id4) return;
+        onSiteSelect(id4);
+        setNearestChip(id4);
+        window.setTimeout(() => setNearestChip((c) => (c === id4 ? null : c)), 4000);
+      });
+    },
+    [onSiteSelect],
+  );
+
+  // ------------------------------------------------------ dual-pane compare
+  // SPLIT toggle (button + 'v' key, ≥1280 only). The right pane mounts with
+  // the store's rightMode; collapsing returns focus to the left pane.
+  const onToggleSplit = useCallback(() => {
+    dispatchPanes({ type: 'toggleSplit' });
+    pushUrl();
+  }, [pushUrl]);
+  const onToggleLinked = useCallback(() => {
+    dispatchPanes({ type: 'setLinked', linked: !panesRef.current.linked });
+  }, []);
+  const onRightModeChange = useCallback(
+    (next: LiveMode) => {
+      dispatchPanes({ type: 'setRightMode', mode: next });
+      pushUrl();
+    },
+    [pushUrl],
+  );
+  // Mode keyboard shortcuts target the ACTIVE pane when split.
+  const onPaneModeKey = useCallback(
+    (next: LiveMode) => {
+      if (activePaneRef.current === 'right') onRightModeChange(next);
+      else onModeChange(next);
+    },
+    [onModeChange, onRightModeChange],
+  );
+
+  // Camera sync (LINK on, default): moving one map moves the other. The
+  // guard flag blocks the echo listener re-entry; the epsilon check stops
+  // any residual async echo from ping-ponging sub-pixel corrections.
+  useEffect(() => {
+    if (!splitActive || !panes.linked || !mapInst || !rightMapInst) return;
+    let guard = false;
+    const follow = (from: MLMap, to: MLMap) => () => {
+      if (guard) return;
+      const c = from.getCenter();
+      const z = from.getZoom();
+      const tc = to.getCenter();
+      if (
+        Math.abs(tc.lng - c.lng) < 1e-6 &&
+        Math.abs(tc.lat - c.lat) < 1e-6 &&
+        Math.abs(to.getZoom() - z) < 1e-6
+      ) {
+        return;
+      }
+      guard = true;
+      try {
+        to.jumpTo({ center: c, zoom: z, bearing: from.getBearing(), pitch: from.getPitch() });
+      } finally {
+        guard = false;
+      }
+    };
+    const leftToRight = follow(mapInst, rightMapInst);
+    const rightToLeft = follow(rightMapInst, mapInst);
+    mapInst.on('move', leftToRight);
+    rightMapInst.on('move', rightToLeft);
+    leftToRight(); // opening the split (or re-linking) aligns right to left
+    return () => {
+      mapInst.off('move', leftToRight);
+      rightMapInst.off('move', rightToLeft);
+    };
+  }, [splitActive, panes.linked, mapInst, rightMapInst]);
 
   // Single-site `-0` tiles are "latest scan" — re-key the raster source every
   // 2 min so fresh scans flow in (same trick as the composite's stamp roll).
@@ -233,28 +742,468 @@ export default function Live() {
   }, [radarSource.kind]);
 
   // Keep the deep-link radar stamp pointed at the active frame; only user
-  // scrubs push the URL (the playing loop would churn it every frame).
+  // scrubs push the URL (the playing loop would churn it every frame). The
+  // stamp is only meaningful for the national USCOMP loop.
   useEffect(() => {
-    frameStampRef.current = frames[radarActive]?.stamp ?? null;
-  }, [frames, radarActive]);
+    frameStampRef.current =
+      radarSource.kind === 'national' && radarSource.product === 'n0q'
+        ? (frames[radarActive]?.stamp ?? null)
+        : null;
+  }, [frames, radarActive, radarSource]);
+  // Wave 3B: EVERY single-site product runs through OUR Level-2 engine.
+  // Poll the engine status while site mode owns the radar layer; the chip
+  // model decides which tiles mount (engine / IEM fallback / none). The
+  // loop frame list rides the active product (frame readiness is per-product).
+  const l2Active = mode === 'radar' && layers.radar && radarSource.kind === 'site';
+  const l2Engine = useL2Status(l2Active && radarSource.kind === 'site' ? radarSource.site : null, l2Active);
+  const l2Model = useMemo(
+    () => l2ChipModel(l2Engine.state, l2Engine.status?.time ?? null),
+    [l2Engine],
+  );
+  const l2Loop = useL2Frames(
+    l2Active && radarSource.kind === 'site' ? radarSource.site : null,
+    radarSource.kind === 'site' ? radarSource.product : 'ref',
+    l2Active && l2Engine.state === 'ready',
+  );
+  // TILT selector state (1-based cut), reset per site; clamped to the cuts
+  // the active product actually carries once the engine reports.
+  const [l2Tilt, setL2Tilt] = useState(1);
+  const l2Site = radarSource.kind === 'site' ? radarSource.site : null;
+  useEffect(() => {
+    setL2Tilt(1);
+  }, [l2Site]);
+  // Site loop frame index — lands on the latest ready frame whenever the
+  // frame set changes (archive prefetch lands progressively), clamps on
+  // shrink. Scrubs/pauses stay put.
+  const [siteActive, setSiteActive] = useState(0);
+  const siteFramesKey = l2Loop.readyFrames.map((f) => f.vol).join(',');
+  const siteFramesKeyRef = useRef('');
+  useEffect(() => {
+    if (siteFramesKeyRef.current !== siteFramesKey) {
+      siteFramesKeyRef.current = siteFramesKey;
+      setSiteActive(Math.max(0, l2Loop.readyFrames.length - 1));
+    } else {
+      setSiteActive((i) => Math.min(i, Math.max(0, l2Loop.readyFrames.length - 1)));
+    }
+  }, [siteFramesKey, l2Loop.readyFrames.length]);
+  // TILT selector entries — ONE button per unique elevation ANGLE (split-cut
+  // VCPs scan 0.5° twice: surveillance cut carries REF/ZDR/CC/KDP, Doppler
+  // cut carries VEL/SRV/SW). Each angle maps to the cut carrying the ACTIVE
+  // product, so a velocity tilt never 404s every tile.
+  const l2TiltCuts = useMemo(() => {
+    if (!l2Engine.status?.cuts || !radarSource || radarSource.kind !== 'site') return null;
+    return cutsByAngle(l2Engine.status.cuts, l2Engine.status.products ?? null, radarSource.product);
+  }, [l2Engine.status, radarSource]);
+  // Product change → remap the current ANGLE to its valid cut, keeping the
+  // angle whenever the new product scans it.
+  useEffect(() => {
+    if (!l2TiltCuts || l2TiltCuts.length === 0) return;
+    const curCut = l2Engine.status?.cuts?.find((c) => c.cut === l2Tilt);
+    const curAngle = curCut ? angleKey(curCut.elevation) : null;
+    const keep = curAngle ? l2TiltCuts.find((a) => angleKey(a.angle) === curAngle) : undefined;
+    const next = keep ?? l2TiltCuts[0];
+    if (next.cut !== l2Tilt) setL2Tilt(next.cut);
+  }, [l2TiltCuts, l2Tilt, l2Engine.status]);
 
-  // ------------------------------------------------------------ radar loop
+
+  // ---------------------------------------------------- unified transport
+  // One play/pause/scrub transport drives the ACTIVE MODE's animated source —
+  // radar loop only in RADAR, model frames only in MODELS, satellite frames
+  // only in SATELLITE; never two transports at once. Site mode is NOT a
+  // transport target — single-site recency indexes are byte-identical copies
+  // of the latest scan (verified 2026-08), so scrubbing them would be fake;
+  // site mode shows a static LATEST SCAN chip instead. Loops wrap (last frame
+  // → first); speed 1×/2×/4× ≈ 900/450/225 ms.
+  const isNatLoop = radarSource.kind === 'national' && radarSource.product === 'n0q';
+  const modelActive =
+    mode === 'models' && modelSel != null && !data.modelFailed && data.modelTimes.length > 0;
+  const radarAnimated = layers.radar && loopEnabled;
+  // Wave 3B: site mode IS a transport target again — REAL frames from the
+  // TDS archive (last 12 volumes, engine-decoded). The fake-recency-index
+  // wound is healed honestly: frames exist only when the archive prefetch
+  // has decoded them; the warming chip counts down the rest.
+  const siteLoopActive =
+    mode === 'radar' &&
+    radarSource.kind === 'site' &&
+    radarAnimated &&
+    l2Engine.state === 'ready' &&
+    l2Loop.readyFrames.length > 1;
+  const transportTarget: 'model' | 'national' | 'satellite' | 'site' | null =
+    mode === 'models'
+      ? modelActive
+        ? 'model'
+        : null
+      : mode === 'radar'
+        ? siteLoopActive
+          ? 'site'
+          : isNatLoop && radarAnimated
+            ? 'national'
+            : null
+        : mode === 'satellite'
+          ? satFrames.length > 0
+            ? 'satellite'
+            : null
+          : null;
+
+  const transportFrames = useMemo<TransportFrame[]>(() => {
+    if (transportTarget === 'model' && modelSel) {
+      return data.modelTimes.map((iso, i) => {
+        const d = new Date(iso);
+        const fh = forecastHour(modelSel.model, i);
+        return {
+          key: iso,
+          label: `f${String(fh).padStart(2, '0')} · ${formatUtcTime(d)}`,
+          title: `Forecast hour ${fh} · valid ${iso}`,
+        };
+      });
+    }
+    if (transportTarget === 'national') {
+      const newest = frames[frames.length - 1]?.date;
+      return frames.map((f) => ({
+        key: f.stamp,
+        label: formatUtcTime(f.date),
+        title: `Valid ${formatUtcTime(f.date)}${
+          newest ? ` · −${Math.max(0, Math.round((newest.getTime() - f.date.getTime()) / 60000))} min` : ''
+        }`,
+      }));
+    }
+    if (transportTarget === 'satellite') {
+      return satFrames.map((f) => ({
+        key: f.stamp,
+        label: f.label,
+        title: `Valid ${f.label}`,
+      }));
+    }
+    if (transportTarget === 'site') {
+      return l2Loop.readyFrames.map((f) => ({
+        key: f.vol,
+        label: formatVolTime(f.time),
+        title: `Volume ${f.vol} · valid ${formatVolTime(f.time)}`,
+      }));
+    }
+    return [];
+  }, [transportTarget, modelSel, data.modelTimes, frames, satFrames, l2Loop.readyFrames]);
+
+  const transportIndex =
+    transportTarget === 'model'
+      ? modelIndex
+      : transportTarget === 'satellite'
+        ? satActive
+        : transportTarget === 'site'
+          ? siteActive
+          : radarActive;
+  // "SUPER-RES REFLECTIVITY · 0.5° · 12 FRAMES" — honest qualifier: SUPER-RES
+  // only when the tilt-1 gate spacing is ≤ 250 m, LEGACY otherwise.
+  const siteTransportTitle = useMemo(() => {
+    if (radarSource.kind !== 'site') return '';
+    const qual = resolutionQualifier(l2Engine.status);
+    const product = SITE_PRODUCT_META[radarSource.product].label.toUpperCase();
+    const cut = cutByNumber(l2Engine.status, l2Tilt);
+    const tilt = cut ? ` · ${elevationLabel(cut.elevation)}` : '';
+    const n = l2Loop.readyFrames.length;
+    return `${qual} ${product}${tilt} · ${n} FRAME${n === 1 ? '' : 'S'}`;
+  }, [radarSource, l2Engine.status, l2Tilt, l2Loop.readyFrames.length]);
+  const transportTitle =
+    transportTarget === 'model' && modelSel
+      ? `${MODELS[modelSel.model].label} · ${FIELDS[modelSel.field].short}`
+      : transportTarget === 'satellite'
+        ? `${SAT_SATELLITE_META[satSel.sat].label.toUpperCase()} · ${
+            SAT_PRODUCTS[satSel.product]?.label.toUpperCase() ?? satSel.product.toUpperCase()
+          }`
+        : transportTarget === 'site'
+          ? siteTransportTitle
+          : `NATIONAL LOOP · ${LOOP_SPANS[loopSpan].label}`;
+
+  // Site mode = static latest scan: the transport slot still renders (Wave
+  // 2C — an empty slot read as broken), with a visibly-disabled play button
+  // that explains WHY, a VIEW NATIONAL LOOP quick action, and an honest
+  // tile-health status (loading → echoes / no-echoes / unavailable). The
+  // time is the last successful tile contact — IEM does not expose the
+  // scan's valid time.
+  const showSiteChip =
+    mode === 'radar' && radarSource.kind === 'site' && layers.radar && !transportTarget;
+  const siteVerdict = useSiteTileVerdict(radarSource, siteTick);
+  // Dismissal is keyed to site+product+verdict: a verdict CHANGE (clear air
+  // → echoes, or the 2-min refresh flipping the state) re-shows the chip.
+  const [siteStatusDismissed, setSiteStatusDismissed] = useState<string | null>(null);
+  // L2 engine owns the N0Q tile-health story while it's alive; an engine
+  // error falls back to the IEM tile verdict (the mounted source IS IEM).
+  const siteTransportState: SiteTransportState =
+    l2Active && l2Engine.state !== 'error'
+      ? l2Engine.state === 'ready'
+        ? 'ok'
+        : 'loading'
+      : siteVerdict === 'idle' || siteVerdict === 'loading'
+        ? 'loading'
+        : siteStatusDismissed === `${radarSource.kind === 'site' ? radarSource.site : ''}:${radarSource.kind === 'site' ? radarSource.product : ''}:${siteVerdict}`
+          ? 'ok'
+          : siteVerdict;
+  const onViewNationalLoop = useCallback(() => {
+    // The map is already centered on the site (selection flies there) — the
+    // national mosaic loop simply takes over the same view.
+    onRadarSourceChange({ kind: 'national', product: 'n0q' });
+  }, [onRadarSourceChange]);
+
+  const onTransportIndex = useCallback(
+    (i: number) => {
+      if (transportTarget === 'model') {
+        setModelIndex(i);
+      } else if (transportTarget === 'satellite') {
+        setSatActive(i);
+      } else if (transportTarget === 'site') {
+        setSiteActive(i);
+      } else {
+        setRadarActive(i);
+        pushUrl(); // scrubbed national frame → t deep link
+      }
+    },
+    [transportTarget, pushUrl],
+  );
+
+  // Reset/clamp the model frame index when the run (or frame count) changes:
+  // a new run starts on the latest frame; a shrink clamps in place.
+  const modelRunRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => setRadarActive((a) => (a + 1) % frames.length), 500 / speed);
+    const count = data.modelTimes.length;
+    if (data.modelRun && data.modelRun !== modelRunRef.current) {
+      modelRunRef.current = data.modelRun;
+      setModelIndex(Math.max(0, count - 1));
+    } else {
+      setModelIndex((i) => Math.min(i, Math.max(0, count - 1)));
+    }
+  }, [data.modelRun, data.modelTimes.length]);
+
+  // Cold-run warming hint: a fresh run's first GetMap can take 15–40 s
+  // (cold GRIB read upstream). Show "warming model…" in the transport until
+  // the first model frame image actually produces a sourcedata contact for
+  // the current model key, capped at 45 s.
+  const modelWarmKey = modelActive
+    ? `${serializeModel(modelSel!)}|${data.modelRunToken ?? ''}|${data.modelTimes.join(',')}`
+    : null;
+  const [modelWarming, setModelWarming] = useState(false);
+  const warmKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (modelWarmKey === null) {
+      warmKeyRef.current = null;
+      setModelWarming(false);
+      return undefined;
+    }
+    if (warmKeyRef.current !== modelWarmKey) {
+      warmKeyRef.current = modelWarmKey;
+      setModelWarming(true);
+      const id = window.setTimeout(() => setModelWarming(false), 45_000);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+  }, [modelWarmKey]);
+  const onModelContact = useCallback((t: number) => {
+    setModelContactAt(t);
+    setModelWarming(false);
+  }, []);
+
+  // Frame-level honesty (v11 Wave 1C): a frame whose upstream GetMap 400s
+  // (e.g. RAP 1-h precip has no f00 — the accumulation starts at f01) must
+  // never read as a silent blank map. LiveMap reports failed frame indexes
+  // per model key; the active frame being failed shows the amber chip.
+  const modelFailedFramesRef = useRef<Set<number>>(new Set());
+  const [modelFailedFrames, setModelFailedFrames] = useState<ReadonlySet<number>>(new Set());
+  useEffect(() => {
+    modelFailedFramesRef.current = new Set();
+    setModelFailedFrames(new Set());
+  }, [modelWarmKey]);
+  const onModelFrameError = useCallback((index: number) => {
+    if (modelFailedFramesRef.current.has(index)) return;
+    modelFailedFramesRef.current.add(index);
+    setModelFailedFrames(new Set(modelFailedFramesRef.current));
+  }, []);
+  const modelFrameFailed = modelActive && modelFailedFrames.has(modelIndex);
+
+  // ------------------------------------------------------------ play loop
+  useEffect(() => {
+    if (!playing || !transportTarget) return;
+    const count = transportFrames.length;
+    if (count === 0) return;
+    const id = window.setInterval(() => {
+      if (transportTarget === 'model') setModelIndex((a) => (a + 1) % count);
+      else if (transportTarget === 'satellite') setSatActive((a) => (a + 1) % count);
+      else if (transportTarget === 'site') setSiteActive((a) => (a + 1) % count);
+      else setRadarActive((a) => (a + 1) % count);
+    }, 900 / speed);
     return () => window.clearInterval(id);
-  }, [playing, speed, frames.length]);
+  }, [playing, speed, transportTarget, transportFrames.length]);
 
   // Roll the frame list forward every minute (new 5-min boundary).
   useEffect(() => {
     const id = window.setInterval(() => {
       setFrames((prev) => {
-        const next = computeRadarFrames();
-        return next[next.length - 1].stamp !== prev[prev.length - 1].stamp ? next : prev;
+        const next = loopFramesFor(spanRef.current);
+        return next[next.length - 1].stamp !== prev[prev.length - 1]?.stamp ? next : prev;
       });
     }, 60_000);
     return () => window.clearInterval(id);
   }, []);
+
+  // ---------------------------------------------------- first-paint boost
+  // (v11 Wave 2D) — on a RADAR-mode boot, immediately warm the LATEST mosaic
+  // frame's tiles for the initial viewport at zoom−1 and zoom+1 (coarse first
+  // paint, sharp follows) through the tile proxy. This fires at first commit —
+  // before MapLibre finishes initializing and before the loop sources attach —
+  // so the map's first tile requests hit an already-warm browser/server cache
+  // instead of paying ~0.7–0.9 s per tile direct-from-origin. Small, parallel,
+  // low-priority; failures are silent (the normal source path still loads).
+  useEffect(() => {
+    if (mode !== 'radar' || radarSource.kind !== 'national' || radarSource.product !== 'n0q') return;
+    // v14 Wave 6 frame path (1H): first paint needs the newest frame's 15
+    // regional images, not tiles — warm those through the SW/server frame
+    // cache so MapLibre's image-source fetch hits an already-warm cache.
+    if (loopSpan === '1h') {
+      const latestFrame = computeFrameRadarFrames().at(-1);
+      if (!latestFrame) return;
+      let frameCancelled = false;
+      void Promise.allSettled(
+        FRAME_REGIONS.map(async (region) => {
+          const res = await fetch(frameImageUrl(region.id, latestFrame.frameOffset, Date.now()), {
+            priority: 'low',
+          } as RequestInit);
+          await res.arrayBuffer().catch(() => undefined);
+          if (frameCancelled) return;
+        }),
+      );
+      return () => {
+        frameCancelled = true;
+      };
+    }
+    const spec = LOOP_SPANS[loopSpan];
+    const latest = computeRadarFrames(1, spec.strideMin)[0];
+    if (!latest) return;
+    const template = radarTileUrl(latest.stamp);
+    const zBase = Math.max(2, Math.round(initialView.zoom));
+    const urls = new Set<string>();
+    for (const z of [zBase - 1, Math.min(zBase + 1, 7)]) {
+      const bounds = approxViewBounds(initialView, z, window.innerWidth, window.innerHeight);
+      for (const u of computeTilesForBounds(bounds, z, template, 12)) urls.add(u);
+    }
+    let cancelled = false;
+    void Promise.allSettled(
+      [...urls].map(async (u) => {
+        const res = await fetch(u, { priority: 'low' } as RequestInit);
+        // Read the body so the response fully lands in the HTTP/SW cache.
+        await res.arrayBuffer().catch(() => undefined);
+        if (cancelled) return;
+      }),
+    );
+    return () => {
+      cancelled = true;
+    };
+    // Mount-only first paint; mode/radar/span/view are boot-time constants.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------------------------------------------------- loop tile warming
+  // (v11 Wave 2C) — warm the browser HTTP cache for every frame of the
+  // active loop at the current viewport so scrub/play is instant after one
+  // pass (the "map loads in sections" complaint). Serial, low-priority,
+  // capped at 200 requests; aborted on mode/playlist change; tiles the
+  // service worker or a previous pass already holds are skipped. Progress
+  // shows as a subtle "WARMING LOOP…" in the transport title area and
+  // disappears when done.
+  const [loopWarm, setLoopWarm] = useState<{ done: number; total: number } | null>(null);
+  const warmedTilesRef = useRef<Set<string>>(new Set());
+  const framesKey = frames.map((f) => f.stamp).join(',');
+  const satFramesKey = satFrames.map((f) => f.stamp).join(',');
+  useEffect(() => {
+    if (!mapInst || (transportTarget !== 'national' && transportTarget !== 'satellite')) {
+      setLoopWarm(null);
+      return;
+    }
+    // v14 Wave 6: the national 1H playlist renders via the frame engine —
+    // warm the 150 regional frame images (10 offsets × 15 regions) instead
+    // of per-zoom tile sets. Bucket-busted URLs make each content roll a
+    // fresh pass; the SW frame cache + server warmer do the heavy lifting,
+    // so this is mostly a no-op confirming warmth.
+    const framePath = transportTarget === 'national' && frames.length > 0 && frames.every((f) => f.frameOffset);
+    const templates =
+      transportTarget === 'national'
+        ? frames.map((f) => radarTileUrl(f.stamp))
+        : satFrames.map((f) => satFrameTileUrl(satProduct, f.stamp));
+    if (!framePath && templates.length === 0) {
+      setLoopWarm(null);
+      return;
+    }
+    const b = mapInst.getBounds();
+    const bounds: [number, number, number, number] = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+    const z = Math.max(3, Math.min(7, Math.floor(mapInst.getZoom())));
+    const urls: string[] = [];
+    if (framePath) {
+      const warmNow = Date.now();
+      for (const f of frames) {
+        if (!f.frameOffset) continue;
+        for (const r of FRAME_REGIONS) urls.push(frameImageUrl(r.id, f.frameOffset, warmNow));
+      }
+    } else {
+      for (const t of templates) {
+        for (const u of computeTilesForBounds(bounds, z, t)) urls.push(u);
+      }
+    }
+    // Frame URLs re-warm every content roll (bucket-busted), tile URLs are
+    // stamp-immutable so the session Set skips repeats.
+    const todo = framePath
+      ? urls.slice(0, 220)
+      : urls.filter((u) => !warmedTilesRef.current.has(u)).slice(0, 200);
+    if (todo.length === 0) {
+      setLoopWarm(null);
+      return;
+    }
+    const abort = new AbortController();
+    setLoopWarm({ done: 0, total: todo.length });
+    void (async () => {
+      let done = 0;
+      for (const u of todo) {
+        if (abort.signal.aborted) return;
+        try {
+          // Skip tiles the service worker already caches (SWR tile cache).
+          const swHit = 'caches' in window ? await window.caches.match(u) : undefined;
+          if (!swHit) {
+            let res: Response | null = null;
+            try {
+              res = await fetch(u, { signal: abort.signal, priority: 'low' } as RequestInit);
+            } catch {
+              if (abort.signal.aborted) return;
+              // Host without CORS headers — an opaque no-cors fetch still
+              // warms the HTTP cache MapLibre reads tiles from.
+              try {
+                res = await fetch(u, { signal: abort.signal, mode: 'no-cors' });
+              } catch {
+                res = null;
+              }
+            }
+            if (res && (res.ok || res.type === 'opaque')) {
+              try {
+                await res.arrayBuffer();
+              } catch {
+                /* body optional — the response itself warms the cache */
+              }
+            }
+          }
+          if (!framePath) warmedTilesRef.current.add(u);
+        } catch {
+          if (abort.signal.aborted) return;
+        }
+        done += 1;
+        if (done % 8 === 0 || done === todo.length) setLoopWarm({ done, total: todo.length });
+      }
+      setLoopWarm(null);
+      // Bound the warmed-set memory (session-lifetime).
+      if (warmedTilesRef.current.size > 4000) warmedTilesRef.current.clear();
+    })();
+    return () => {
+      abort.abort();
+      setLoopWarm(null);
+    };
+    // Viewport changes deliberately do NOT re-warm (spec: abort on
+    // mode/frame-count change only); framesKey tracks playlist identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapInst, transportTarget, framesKey, satFramesKey, satProduct, mode]);
 
   // Pause the loop when the tab is hidden (live.md page notes).
   useEffect(() => {
@@ -265,173 +1214,158 @@ export default function Live() {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  const onRadarChange = useCallback(
-    (patch: Partial<{ playing: boolean; speed: number; active: number }>) => {
-      if (patch.playing !== undefined) setPlaying(patch.playing);
-      if (patch.speed !== undefined) setSpeed(patch.speed);
-      if (patch.active !== undefined) {
-        setRadarActive(patch.active);
-        setPlaying(false);
-        pushUrl(); // scrubbed frame → t deep link
+  // ----------------------------------------------------- keyboard shortcuts
+  // Live page only (this component unmounts off-route). Ignored while typing
+  // in an input/select/textarea/contenteditable or while a modal/sheet is
+  // open. Space/arrows stay owned by TransportBar; [ ] step frames here.
+  const transportRef = useRef({ target: transportTarget, index: transportIndex, count: transportFrames.length });
+  transportRef.current = { target: transportTarget, index: transportIndex, count: transportFrames.length };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement) {
+        const tag = t.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return;
       }
-    },
-    [pushUrl],
-  );
+      // A modal/sheet (location search, explain drawer, mobile layers) owns
+      // the keyboard while open.
+      if (document.querySelector('[role="dialog"]')) return;
+      const step = (dir: -1 | 1) => {
+        const { target, index, count } = transportRef.current;
+        if (!target || count === 0) return;
+        onTransportIndex((index + dir + count) % count);
+      };
+      switch (e.key) {
+        // Top-level modes (v11 Wave 1B) — the same swaps as the mode bar.
+        // In dual-pane compare these target the ACTIVE pane (v11 Wave 2A).
+        case 'r':
+        case 'R':
+          onPaneModeKey('radar');
+          break;
+        case 'm':
+        case 'M':
+          onPaneModeKey('models');
+          break;
+        case 's':
+        case 'S':
+          onPaneModeKey('satellite');
+          break;
+        case 'o':
+        case 'O':
+          onPaneModeKey('obs');
+          break;
+        case 'u':
+        case 'U':
+          onPaneModeKey('soundings');
+          break;
+        case 'v':
+        case 'V':
+          // Dual-pane compare toggle — desktop ≥1280 only (hidden below).
+          if (isWide) onToggleSplit();
+          break;
+        case 'l':
+        case 'L':
+          setPanelOpen((v) => !v);
+          break;
+        case '[':
+          step(-1);
+          break;
+        case ']':
+          step(1);
+          break;
+        case '1':
+        case '2':
+        case '3':
+          // Outlook-day shortcut only acts where outlooks are actually
+          // visible (per-mode overlay scoping, v11 Wave 2C).
+          if (outlooksVisible(overlaysRef.current)) onDayChange(Number(e.key) as 1 | 2 | 3);
+          break;
+        case 'n':
+        case 'N':
+          (activePane === 'right' ? rightMapInst : mapInst)?.easeTo({ bearing: 0, pitch: 0, duration: 300 });
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isWide, mapInst, rightMapInst, activePane, onDayChange, onPaneModeKey, onToggleSplit, onTransportIndex]);
 
-  // ------------------------------------------------------- inspect → explain
-  const handleHit = useCallback(
-    (hit: MapHit | null) => {
-      if (!hit) {
+  // ------------------------------------------------- inspect → card stack
+  // v14 Wave 7: map clicks produce WeatherFront-style floating CARDS (one
+  // per stacked product, paginated) instead of the explain drawer — the
+  // generic explainers were removed from default views at the user's
+  // direction. The FULL product text (warning/MCD/watch/outlook) opens from
+  // each card's ⓘ button in the ProductViewer.
+  const [cardStack, setCardStack] = useState<AlertCardModel[] | null>(null);
+  const [viewerCard, setViewerCard] = useState<AlertCardModel | null>(null);
+  const [nadocastOpen, setNadocastOpen] = useState(false);
+
+  const handleHits = useCallback(
+    (hits: MapHit[]) => {
+      if (hits.length === 0) {
         setSelection(null);
+        setCardStack(null);
+        setViewerCard(null);
         stormRef.current = null;
         pushUrl();
-        closeExplain();
         return;
       }
-      const p = hit.properties;
-      let req: ExplainRequest;
-      let values: SelectionValue[] = [];
-      let link: Selection['link'];
 
-      if (hit.kind === 'probsevere') {
-        const pt = typeof p.__pt === 'number' ? Math.round(p.__pt) : null;
-        req = {
-          hookId: 'probsevere.probtor',
-          contextLabel: `STORM OBJECT${pt != null ? ` · P(TOR) ${pt}%` : ''}`,
-          issuedAt: data.psFetchedAt,
-          sourceLabel: 'PS',
-          lastOk: data.psFetchedAt,
-          cadenceSec: CADENCE.probSevere,
-        };
-        // Each row carries its ProbSevere property name so the readout can
-        // offer a per-field ⓘ chip (spec A4 → getFieldHook).
-        const rows: Array<[string, unknown, string]> = [
-          ['P(TOR)', p.ProbTor, 'ProbTor'],
-          ['P(SEVERE)', p.ProbSevere, 'ProbSevere'],
-          ['P(HAIL)', p.ProbHail, 'ProbHail'],
-          ['P(WIND)', p.ProbWind, 'ProbWind'],
-          ['MESH (in)', p.MESH, 'MESH'],
-          ['VIL', p.VIL, 'VIL'],
-          ['MLCAPE (J/kg)', p.MLCAPE, 'MLCAPE'],
-          ['EBSHEAR (kt)', p.EBSHEAR, 'EBSHEAR'],
-          ['SRH01 (m²/s²)', p.SRH01, 'SRH01KM'],
-          ['ID', p.ID, 'ID'],
-        ];
-        values = rows
-          .filter(([, v]) => v != null && String(v) !== 'N/A' && String(v) !== '')
-          .map(([k, v, field]) => ({ k, v: String(v), field }));
-        // Trend line (spec B4): "ProbTor 18% ▲ (+6 in ~2 min)".
-        const dTor = typeof p.__dTor === 'number' ? p.__dTor : null;
-        const trend = typeof p.__trend === 'string' ? p.__trend : null;
-        if (dTor != null && (trend === 'up' || trend === 'down' || trend === 'flat')) {
-          const glyph = trend === 'up' ? '▲' : trend === 'down' ? '▼' : '→';
-          const sign = dTor > 0 ? '+' : '';
-          values.push({
-            k: 'TREND',
-            v: `ProbTor ${pt != null ? `${pt}% ` : ''}${glyph} (${sign}${dTor} in ~2 min)`,
-          });
+      // Outlook click-to-radar (preserved): zoom to the clicked categorical
+      // risk area AND make sure the national composite reflectivity is on.
+      const catHit = hits.find((h) => h.kind === 'outlook-cat');
+      if (catHit) {
+        const bounds = bboxOfGeometry(catHit.geometry);
+        if (bounds) setFit({ nonce: Date.now(), bounds, padding: 60 });
+        if (!layersRef.current.radar) {
+          const nextLayers = { ...layersRef.current, radar: true };
+          setLayers(nextLayers);
+          layersRef.current = nextLayers;
         }
-      } else if (hit.kind === 'watch') {
-        // SPC watch parallelogram (ActiveWW.kmz feed): WW number, type, and
-        // the SPC watch page as an external link (spec C/watch polygons).
-        const event = String(p.event ?? 'Watch');
-        const wwRaw = p.wwnum;
-        const ww =
-          typeof wwRaw === 'number' && Number.isFinite(wwRaw)
-            ? wwRaw
-            : typeof wwRaw === 'string' && Number.isFinite(Number(wwRaw))
-              ? Number(wwRaw)
-              : null;
-        const url = typeof p.url === 'string' ? p.url : null;
-        req = {
-          hookId: 'watch.counties',
-          contextLabel: `${event.toUpperCase()}${ww != null ? ` · WW ${ww}` : ''}`,
-          sourceLabel: 'SPC',
-          lastOk: data.watchesFetchedAt,
-          cadenceSec: CADENCE.spcWatch,
-        };
-        values = [
-          { k: 'EVENT', v: event },
-          ...(ww != null ? [{ k: 'WATCH', v: `WW ${ww}` }] : []),
-        ];
-        if (url) link = { href: url, label: ww != null ? `SPC WW ${ww}` : 'SPC watch page' };
-      } else if (hit.kind === 'warning') {
-        const event = String(p.event ?? 'Warning');
-        const hookId = event.includes('Tornado')
-          ? 'alert.Tornado Warning'
-          : 'alert.Severe Thunderstorm Warning';
-        req = {
-          hookId,
-          contextLabel: `${event.toUpperCase()}${p.senderName ? ` · ${String(p.senderName)}` : ''}`,
-          issuedAt: typeof p.effective === 'string' ? p.effective : null,
-          expiresAt: typeof p.expires === 'string' ? p.expires : null,
-          sourceLabel: 'NWS',
-          lastOk: data.warningsFetchedAt,
-          cadenceSec: CADENCE.nwsAlerts,
-          // Full NWS alert text for the drawer's scrollable block (spec A5).
-          alertText:
-            typeof p.description === 'string'
-              ? {
-                  description: p.description,
-                  instruction: typeof p.instruction === 'string' ? p.instruction : undefined,
-                }
-              : null,
-        };
-        const rows: Array<[string, unknown]> = [
-          ['EVENT', p.event],
-          ['SEVERITY', p.severity],
-          ['CERTAINTY', p.certainty],
-          ['URGENCY', p.urgency],
-          ['OFFICE', p.senderName],
-        ];
-        values = rows.filter(([, v]) => v != null).map(([k, v]) => ({ k, v: String(v) }));
-      } else {
-        // outlook contours — each hazard layer has its own registry entry.
-        const label = String(p.LABEL2 ?? p.LABEL ?? '').trim();
-        const hookId =
-          hit.kind === 'outlook-cat'
-            ? 'outlook.cat'
-            : hit.kind === 'outlook-hail'
-              ? 'outlook.hail'
-              : hit.kind === 'outlook-wind'
-                ? 'outlook.wind'
-                : 'outlook.torn';
-        req = {
-          hookId,
-          contextLabel: `DAY ${day} OUTLOOK${label ? ` · ${label.toUpperCase()}` : ''}`,
-          issuedAt: parseSpcTime(p.ISSUE),
-          expiresAt: parseSpcTime(p.VALID),
-          sourceLabel: 'SPC',
-          lastOk: data.catFetchedAt,
-          cadenceSec: CADENCE.spcOutlook,
-        };
-        const rows: Array<[string, unknown]> = [
-          ['LABEL', p.LABEL],
-          ['CATEGORY', p.LABEL2],
-          ['DN (%)', p.DN],
-        ];
-        values = rows
-          .filter(([, v]) => v != null && String(v) !== '')
-          .map(([k, v]) => ({ k, v: String(v) }));
+        if (radarRef.current.kind !== 'national' || radarRef.current.product !== 'n0q') {
+          const nextRadar: RadarSource = { kind: 'national', product: 'n0q' };
+          setRadarSource(nextRadar);
+          radarRef.current = nextRadar;
+        }
       }
 
       // Deep link (spec B9): a selected storm rides the URL as ?storm=<ID>.
-      stormRef.current = hit.kind === 'probsevere' && p.ID != null ? String(p.ID) : null;
-      setSelection({ hit, values, link });
+      const psHit = hits.find((h) => h.kind === 'probsevere');
+      stormRef.current =
+        psHit && psHit.properties.ID != null ? String(psHit.properties.ID) : null;
+
+      const cards = alertCardsForHits(hits, day as 1 | 2 | 3);
+      if (cards.length === 0) {
+        // Nothing card-worthy at the point (e.g. a bare prob fill) — treat
+        // like an empty-map click.
+        setSelection(null);
+        setCardStack(null);
+        setViewerCard(null);
+        pushUrl();
+        return;
+      }
+      const front = cards[0];
+      setSelection({
+        hit: { kind: front.kind, properties: front.properties, geometry: front.geometry },
+        values: [],
+      });
+      setCardStack(cards);
+      setViewerCard(null);
       pushUrl();
-      openExplain(req);
     },
-    [
-      closeExplain,
-      openExplain,
-      pushUrl,
-      day,
-      data.psFetchedAt,
-      data.warningsFetchedAt,
-      data.watchesFetchedAt,
-      data.catFetchedAt,
-    ],
+    [pushUrl, day],
   );
+
+  // Paginating the stack moves the amber map highlight to the front card.
+  const handleFrontCardChange = useCallback((card: AlertCardModel) => {
+    setSelection((sel) =>
+      sel
+        ? { ...sel, hit: { kind: card.kind, properties: card.properties, geometry: card.geometry } }
+        : sel,
+    );
+  }, []);
+
 
   // Restore a ?storm=<ID> deep link once the first ProbSevere snapshot
   // arrives (spec B9). A vanished storm is dropped silently.
@@ -442,56 +1376,32 @@ export default function Live() {
     const f = data.psFc.features.find((ft) => String(ft.properties?.ID ?? '') === want);
     if (!f) return;
     stormRestoreRef.current = null;
-    handleHit({
-      kind: 'probsevere',
-      properties: (f.properties ?? {}) as Record<string, unknown>,
-      geometry: f.geometry ?? null,
-    });
-  }, [data.psFc, handleHit]);
+    handleHits([
+      {
+        kind: 'probsevere',
+        properties: (f.properties ?? {}) as Record<string, unknown>,
+        geometry: f.geometry ?? null,
+      },
+    ]);
+  }, [data.psFc, handleHits]);
 
-  // Per-field ⓘ chip in the selection readout (spec A4) — swaps the drawer
-  // content without touching the map selection.
-  const explainField = useCallback(
-    (field: string, label: string) => {
-      const hook = getFieldHook(field);
-      if (!hook) return;
-      openExplain({
-        hookId: hook.id,
-        contextLabel: `STORM OBJECT · ${label}`,
-        issuedAt: data.psFetchedAt,
-        sourceLabel: 'PS',
-        lastOk: data.psFetchedAt,
-        cadenceSec: CADENCE.probSevere,
-      });
+  // Per-pane hit wrappers: the shared selection/explain path stays single,
+  // but the pane that produced the hit owns the amber map highlight (and the
+  // "Zoom" fit target below).
+  const handleHitLeft = useCallback(
+    (hits: MapHit[]) => {
+      setSelectionPane('left');
+      handleHits(hits);
     },
-    [openExplain, data.psFetchedAt],
+    [handleHits],
   );
-
-  const zoomToSelection = useCallback(() => {
-    if (!selection?.hit.geometry) return;
-    const bounds = bboxOfGeometry(selection.hit.geometry);
-    if (bounds) setFit({ nonce: Date.now(), bounds });
-  }, [selection]);
-
-  // -------------------------------------------------------------- alert bar
-  const fitFirstTornadoWarning = useCallback(() => {
-    const f = data.tornadoWarnings[0];
-    const bounds = f ? bboxOfGeometry(f.geometry) : null;
-    if (bounds) setFit({ nonce: Date.now(), bounds });
-  }, [data.tornadoWarnings]);
-
-  // ------------------------------------------------------------- quiet card
-  const quiet =
-    data.warningsLoaded && !data.warningsDown && data.warningsFc.features.length === 0;
-  useEffect(() => {
-    if (quiet && !quietShownRef.current) {
-      quietShownRef.current = true;
-      setQuietVisible(true);
-      const id = window.setTimeout(() => setQuietVisible(false), 8000);
-      return () => window.clearTimeout(id);
-    }
-    return undefined;
-  }, [quiet]);
+  const handleHitRight = useCallback(
+    (hits: MapHit[]) => {
+      setSelectionPane('right');
+      handleHits(hits);
+    },
+    [handleHits],
+  );
 
   // React to saved-location changes while on /live (live.md §7.8): fly to the
   // new location and let the marker follow it; on clear, drop the marker.
@@ -531,10 +1441,12 @@ export default function Live() {
 
   // Probabilistic outlook contours are day-1 products — force them off the
   // map when the Day 2/3 tab is active (the panel disables their toggles).
-  const mapLayers = useMemo<LiveLayers>(
-    () => (day === 1 ? layers : { ...layers, torn: false, hail: false, wind: false }),
-    [layers, day],
-  );
+  // The per-mode overlay scoping (Wave 2C) merges over the RADAR layer state
+  // so other modes only see the overlays they opted into.
+  const mapLayers = useMemo<LiveLayers>(() => {
+    const merged = { ...layers, ...overlays };
+    return day === 1 ? merged : { ...merged, torn: false, hail: false, wind: false };
+  }, [layers, overlays, day]);
 
   const mapData = useMemo(
     () => ({
@@ -545,63 +1457,207 @@ export default function Live() {
       warningsFc: data.warningsFc,
       watchesFc: data.watchesFc,
       mcdFc: data.mcdFc,
+      spsFc: data.spsFc,
       psFc: data.psFc,
+      lsrFc: data.lsrFc,
     }),
     [data],
   );
 
-  // Copy the full deep link (view + layers + day + storm + frame stamp).
-  const [linkCopied, setLinkCopied] = useState(false);
-  const copyLink = useCallback(() => {
-    const url = `${window.location.origin}${buildLiveUrl(viewRef.current, layersToSlugs(layersRef.current), {
-      storm: stormRef.current,
-      t: frameStampRef.current,
-      day: dayRef.current,
-      radar: serializeRadar(radarRef.current),
-    })}`;
-    try {
-      void navigator.clipboard?.writeText(url);
-    } catch {
-      /* clipboard unavailable */
-    }
-    setLinkCopied(true);
-    window.setTimeout(() => setLinkCopied(false), 2000);
-  }, []);
+  // SOUNDINGS mode: a station click selects that station and returns to the
+  // observed-RAOB view (any open model sounding closes); a free-map click
+  // opens a MODEL point sounding at the clicked coordinate (v11 Wave 1D).
+  // Both open the sounding drawer on mobile/md — on ≥1280 the panel is
+  // docked and already visible.
+  const onStationSelect = useCallback(
+    (id: string) => {
+      setSoundingStation(id);
+      setModelSnd(null);
+      modelSndRef.current = null;
+      pushUrl();
+      if (!isWide) setSoundingOpen(true);
+    },
+    [isWide, pushUrl],
+  );
+  const onSoundingMapClick = useCallback(
+    (lat: number, lon: number) => {
+      const next: MsndSelection = { model: modelSndRef.current?.model ?? 'hrrr', lat, lon };
+      setModelSnd(next);
+      modelSndRef.current = next;
+      pushUrl();
+      if (!isWide) setSoundingOpen(true);
+    },
+    [isWide, pushUrl],
+  );
+  // Model-chip switch inside the model sounding view (same point, new grid).
+  const onModelSndChange = useCallback(
+    (model: ModelId) => {
+      const prev = modelSndRef.current;
+      if (!prev) return;
+      const next = { ...prev, model };
+      setModelSnd(next);
+      modelSndRef.current = next;
+      pushUrl();
+    },
+    [pushUrl],
+  );
+  // Back to the observed-RAOB station view.
+  const onModelSndClose = useCallback(() => {
+    setModelSnd(null);
+    modelSndRef.current = null;
+    pushUrl();
+  }, [pushUrl]);
 
-  const activeFrame = frames[radarActive] ?? frames[frames.length - 1];
-  void activeFrame;
-  // Only the national USCOMP mosaic animates — static products and
-  // single-site scans have no loop to play/scrub.
-  const radarLoop = radarProductMeta(radarSource).loop;
+  // Full-window sounding modal (v12 Wave 3C). Open paths: FULL VIEW button
+  // on the sounding drawer/panels, double-click on a station dot, and the
+  // &sndview=1 deep link (initial state above).
+  const openSndView = useCallback(
+    (target: SndViewTarget) => {
+      setSndView(target);
+      sndViewRef.current = target;
+      pushUrl();
+    },
+    [pushUrl],
+  );
+  const closeSndView = useCallback(() => {
+    setSndView(null);
+    sndViewRef.current = null;
+    pushUrl();
+  }, [pushUrl]);
+  const onStationDblClick = useCallback(
+    (id: string) => {
+      setSoundingStation(id);
+      setModelSnd(null);
+      modelSndRef.current = null;
+      openSndView({ kind: 'raob', station: id });
+    },
+    [openSndView],
+  );
+  const onOpenFullView = useCallback(() => {
+    const sel = modelSndRef.current;
+    openSndView(sel ? { kind: 'model', sel } : { kind: 'raob', station: soundingStation });
+  }, [openSndView, soundingStation]);
 
   const layerPanelProps = {
     layers,
     onLayersChange,
+    onOpenNadocast: () => setNadocastOpen(true),
     day,
     onDayChange,
     data,
+    mode,
     radar: {
-      playing,
-      speed,
-      frameCount: frames.length,
-      active: radarActive,
       // Freshness = last successful tile contact, not frame valid time —
       // frame times lag by design and would read permanently stale.
       newestFrameAt: radarContactAt ? new Date(radarContactAt) : null,
     },
-    onRadarChange,
+    loopEnabled,
+    onLoopEnabled: setLoopEnabled,
+    loopSpan,
+    onLoopSpanChange,
+    basemap,
+    onBasemapChange,
     radarSource,
     onRadarSourceChange,
+    l2TiltCuts,
+    l2Products: l2Engine.status?.products ?? null,
+    l2Tilt,
+    onL2TiltChange: setL2Tilt,
+    obs: obsProduct,
+    onObsChange,
+    obsBackdrop,
+    onObsBackdrop: setObsBackdrop,
+    sat: satSel,
+    onSatChange: setSatSel,
+    satGlm,
+    onSatGlm: setSatGlm,
+    satStale,
+    satFailed,
+    satDropped,
+    satFetchedAt: satTimesQ.data?.ok === true ? new Date(satTimesQ.data.fetchedAt) : null,
+    model: modelSel,
+    onModelChange,
+    modelRunToken,
+    onModelRunChange,
+    modelOpacity,
+    onModelOpacity: setModelOpacity,
+    modelContactAt: modelContactAt ? new Date(modelContactAt) : null,
+    modelFrameFailed,
     labelsVisible,
     onLabelsVisible: setLabelsVisible,
     reducedClutter,
     onReducedClutter: setReducedClutter,
+    coverageRings,
+    onCoverageRings: setCoverageRings,
+    overlays,
+    onOverlayChange,
   };
 
   return (
-    <div className="relative flex min-h-0 flex-1">
+    // Viewport-bounded instrument layout (v10.5): the page must be exactly
+    // viewport-height below the 56px header (h-14, verified in Navbar.tsx —
+    // it only shrinks to 48px after a page scroll, which this fix makes
+    // impossible) so the absolute-bottom transport can never land below the
+    // fold and the page itself never scrolls. Only the panel internals scroll.
+    <div className="relative flex h-[calc(100dvh-56px)] min-h-0 flex-1 overflow-hidden">
       {/* Map area */}
-      <div className="relative min-w-0 flex-1 overflow-hidden">
+      <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Mode switcher — docked strip at the top of the map area (≥768px).
+            On <768px a fixed rail above the tab bar (rendered below) carries
+            the same five buttons. Zero drawer opens at every breakpoint. */}
+        <div className="hidden shrink-0 border-b border-line bg-ground-1 px-3 py-1.5 md:block">
+          <div className="mx-auto flex max-w-[680px] items-center gap-2">
+            <ModeSwitcher mode={mode} onChange={onModeChange} className="flex-1" />
+            {/* Dual-pane compare (v11 Wave 2A) — desktop ≥1280 only; hidden
+                entirely on smaller breakpoints. LINK (visible while split)
+                toggles camera sync; cameras are synced by default. */}
+            {isWide && (
+              <>
+                <button
+                  type="button"
+                  onClick={onToggleSplit}
+                  aria-pressed={splitActive}
+                  title="Split compare (v) — two maps, independent modes"
+                  className={cn(
+                    'h-8 shrink-0 cursor-pointer rounded-chip border px-2.5 font-mono text-[11px] tracking-wide uppercase transition-colors duration-150',
+                    splitActive
+                      ? 'border-amber bg-amber-dim text-amber'
+                      : 'border-transparent text-ink-3 hover:border-line hover:text-ink-2',
+                  )}
+                >
+                  Split
+                </button>
+                {splitActive && (
+                  <button
+                    type="button"
+                    onClick={onToggleLinked}
+                    aria-pressed={panes.linked}
+                    title={panes.linked ? 'Cameras synced — click to unlink' : 'Cameras independent — click to sync'}
+                    className={cn(
+                      'h-8 shrink-0 cursor-pointer rounded-chip border px-2.5 font-mono text-[11px] tracking-wide uppercase transition-colors duration-150',
+                      panes.linked
+                        ? 'border-amber bg-amber-dim text-amber'
+                        : 'border-line text-ink-3 hover:text-ink-2',
+                    )}
+                  >
+                    Link
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* LEFT pane — the original single map. In single-pane mode this
+            wrapper is the full map area (identical layout to pre-split); in
+            compare mode it shares the row 50/50 and takes the active-pane
+            amber outline when targeted. */}
+        <div
+          className="relative min-w-0 flex-1 overflow-hidden"
+          style={splitActive && activePane === 'left' ? { boxShadow: 'inset 0 0 0 2px var(--accent)' } : undefined}
+          onPointerDownCapture={splitActive ? () => dispatchPanes({ type: 'setActive', pane: 'left' }) : undefined}
+          data-testid="left-pane"
+        >
         <Suspense
           fallback={
             <div className="absolute inset-0 flex items-center justify-center bg-ground-0">
@@ -617,16 +1673,44 @@ export default function Live() {
             reducedClutter={reducedClutter}
             frames={frames}
             radarActive={radarActive}
+            loopEnabled={loopEnabled}
             radar={radarSource}
             siteTick={siteTick}
+            l2Tiles={l2Model.tiles}
+            l2VolumeTime={l2Engine.status?.time ?? null}
+            l2Tilt={l2Tilt}
+            l2Frames={l2Loop.readyFrames}
+            l2FrameActive={siteActive}
+            basemap={basemap}
+            onBasemapError={onBasemapError}
+            mode={mode}
+            obs={obsProduct}
+            obsBackdrop={obsBackdrop}
+            satProduct={satProduct}
+            satFrames={satFrames}
+            satActive={satActive}
+            satGlm={satGlm}
+            onSatFrameError={onSatFrameError}
+            onStationSelect={onStationSelect}
+            onStationDblClick={onStationDblClick}
+            onSoundingMapClick={onSoundingMapClick}
+            model={mode === 'models' && modelSel && !data.modelFailed ? modelSel : null}
+            modelFrames={data.modelTimes}
+            modelRunToken={data.modelRunToken}
+            modelIndex={modelIndex}
+            modelOpacity={modelOpacity}
             data={mapData}
-            selectedGeometry={selection?.hit.geometry ?? null}
+            selectedGeometry={selectionPane === 'left' ? (selection?.hit.geometry ?? null) : null}
             fit={fit}
             onMoveEnd={onMoveEnd}
-            onHit={handleHit}
+            onHit={handleHitLeft}
             onSiteSelect={onSiteSelect}
+            coverageRings={coverageRings}
+            onPressHold={onPressHold}
             onReady={setMapInst}
             onRadarContact={setRadarContactAt}
+            onModelContact={onModelContact}
+            onModelFrameError={onModelFrameError}
           />
         </Suspense>
 
@@ -652,10 +1736,40 @@ export default function Live() {
           </div>
         )}
 
-        {/* Alert bar — national Tornado Warnings (live.md §8 / brief) */}
-        {data.tornadoWarnings.length > 0 && (
-          <div className="pointer-events-none absolute inset-x-3 top-3 z-10 mx-auto max-w-[640px]">
-            <AlertBar warnings={data.tornadoWarnings} onView={fitFirstTornadoWarning} />
+        {/* SATELLITE mode: resolution/zoom honesty chip + archive-gap count. */}
+        {mode === 'satellite' && (
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col items-center gap-1.5">
+            <span className="rounded-chip border border-line bg-[color-mix(in_srgb,var(--bg-1)_92%,transparent)] px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink-2 shadow-drawer backdrop-blur-[8px]">
+              Geostationary ~2 km pixels — zoom capped at 7. Mesoscale sectors scan every 60 s.
+            </span>
+            {satDropped > 0 && (
+              <span
+                role="status"
+                className="rounded-chip border border-amber/40 bg-amber-dim px-2.5 py-1 font-mono text-[10.5px] tracking-wide text-amber shadow-drawer"
+              >
+                {satDropped} {satDropped === 1 ? 'frame' : 'frames'} dropped (archive gaps)
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* SATELLITE mode: times API down → single latest image, honest chip. */}
+        {mode === 'satellite' && satFailed && (
+          <div
+            role="status"
+            style={isMobile ? { bottom: TRANSPORT_BOTTOM_MOBILE } : undefined}
+            className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-chip border border-amber/40 bg-amber-dim px-3 py-1.5 font-mono text-[11px] tracking-wide text-amber shadow-drawer backdrop-blur-sm"
+          >
+            SATELLITE TIMES UNAVAILABLE — SHOWING LATEST IMAGE
+          </div>
+        )}
+
+        {/* SOUNDINGS mode empty-state hint — clears after the first pick. */}
+        {mode === 'soundings' && !soundingStation && !modelSnd && (
+          <div className="pointer-events-none absolute bottom-24 left-1/2 z-10 -translate-x-1/2 md:bottom-16">
+            <span className="rounded-chip border border-line bg-[color-mix(in_srgb,var(--bg-1)_92%,transparent)] px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink-2 shadow-drawer backdrop-blur-[8px]">
+              Click a station for observed RAOB · click anywhere for a model sounding.
+            </span>
           </div>
         )}
 
@@ -680,19 +1794,8 @@ export default function Live() {
           </button>
         </div>
 
-        {/* Top-right: layers toggle (below xl) + radar play/pause */}
+        {/* Top-right: layers toggle (below xl) */}
         <div className="absolute top-3 right-3 z-10 flex gap-2">
-          {layers.radar && radarLoop && (
-            <button
-              type="button"
-              onClick={() => setPlaying((v) => !v)}
-              aria-label={playing ? 'Pause radar loop' : 'Play radar loop'}
-              title={playing ? 'Pause radar loop' : 'Play radar loop'}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-panel border border-line bg-[color-mix(in_srgb,var(--bg-1)_92%,transparent)] text-ink-2 shadow-drawer backdrop-blur-[8px] transition-colors duration-150 hover:text-ink-1"
-            >
-              {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-            </button>
-          )}
           {!isWide && (
             <button
               type="button"
@@ -711,6 +1814,24 @@ export default function Live() {
           )}
         </div>
 
+        {/* WeatherFront-style alert card stack (v14 Wave 7) — one compact
+            card per stacked product at the clicked point, paginated. */}
+        {cardStack && (
+          <Suspense fallback={null}>
+            <AlertCardStack
+              className="absolute top-14 left-3 z-20"
+              cards={cardStack}
+              onClose={() => {
+                setCardStack(null);
+                setViewerCard(null);
+                setSelection(null);
+              }}
+              onOpenViewer={setViewerCard}
+              onFrontCardChange={handleFrontCardChange}
+            />
+          </Suspense>
+        )}
+
         {/* Floating layers card (768–1279) */}
         {!isWide && !isMobile && panelOpen && (
           <div className="absolute top-14 right-3 z-10 h-[min(560px,calc(100%-5rem))] w-[320px] overflow-hidden rounded-panel border border-line bg-[color-mix(in_srgb,var(--bg-1)_96%,transparent)] shadow-drawer backdrop-blur-[8px]">
@@ -718,94 +1839,154 @@ export default function Live() {
           </div>
         )}
 
-        {/* Legend (desktop) */}
-        <Legend className="absolute bottom-10 left-3 z-10 hidden md:block" radar={radarSource} />
-
-        {/* Selection readout — the clicked object's real values (mono) */}
-        {selection && selection.values.length > 0 && (
-          <div className="absolute bottom-10 left-1/2 z-10 hidden w-[min(520px,calc(100%-2rem))] -translate-x-1/2 rounded-panel border border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] px-3 py-2.5 shadow-drawer backdrop-blur-[8px] md:left-auto md:right-[372px] md:block md:translate-x-0 xl:right-[376px]">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="label-caps text-amber">Selected</span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  title="Copy a deep link to this view and selection"
-                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-chip border border-line px-2 text-[11.5px] text-ink-2 hover:text-ink-1"
-                >
-                  <Link2 className="size-3" aria-hidden />
-                  {linkCopied ? 'Copied' : 'Copy link'}
-                </button>
-                {selection.hit.geometry && (
-                  <button
-                    type="button"
-                    onClick={zoomToSelection}
-                    className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-chip border border-line px-2 text-[11.5px] text-ink-2 hover:text-ink-1"
-                  >
-                    <Crosshair className="size-3" aria-hidden />
-                    Zoom
-                  </button>
-                )}
-                <button
-                  type="button"
-                  aria-label="Clear selection"
-                  onClick={() => handleHit(null)}
-                  className="inline-flex size-6 cursor-pointer items-center justify-center rounded-chip border border-line text-ink-3 hover:text-ink-1"
-                >
-                  <X className="size-3" aria-hidden />
-                </button>
-              </div>
-            </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
-              {selection.values.slice(0, 12).map(({ k, v, field }) => {
-                const hasHook = field != null && getFieldHook(field) != null;
-                return (
-                  <div key={k} className="flex items-baseline justify-between gap-1.5 font-mono text-[11.5px]">
-                    <dt className="text-ink-3">{k}</dt>
-                    <dd className="flex min-w-0 items-baseline gap-1">
-                      <span className="truncate text-ink-1">{v}</span>
-                      {hasHook && (
-                        <button
-                          type="button"
-                          aria-label={`Explain ${k}`}
-                          title={`What is ${k}?`}
-                          onClick={() => explainField(field, k)}
-                          className="inline-flex size-4 shrink-0 translate-y-[1.5px] cursor-pointer items-center justify-center rounded-full text-ink-3 transition-colors duration-150 hover:text-amber"
-                        >
-                          <Info className="size-3" aria-hidden />
-                        </button>
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            {selection.link && (
-              <a
-                href={selection.link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11.5px] text-amber hover:text-amber-hover"
-              >
-                <ExternalLink className="size-3" aria-hidden />
-                {selection.link.label}
-              </a>
-            )}
+        {/* Unified transport (model > national loop). On mobile the fixed
+            tab bar covers the bottom of the map — float above it. */}
+        {transportTarget && transportFrames.length > 0 && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center md:bottom-4"
+            style={isMobile ? { bottom: TRANSPORT_BOTTOM_MOBILE } : undefined}
+          >
+            <TransportBar
+              title={transportTitle}
+              frames={transportFrames}
+              index={transportIndex}
+              playing={playing}
+              speed={speed}
+              onIndex={onTransportIndex}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onSpeed={setSpeed}
+              stale={
+                transportTarget === 'model'
+                  ? data.modelStale
+                  : transportTarget === 'satellite'
+                    ? satStale
+                    : undefined
+              }
+              warming={
+                transportTarget === 'model'
+                  ? modelWarming
+                  : transportTarget === 'site'
+                    ? l2Loop.readyFrames.length < l2Loop.frames.length
+                    : loopWarm != null
+              }
+              warmingText={
+                transportTarget === 'site'
+                  ? l2Loop.readyFrames.length < l2Loop.frames.length
+                    ? `WARMING LOOP… ${l2Loop.readyFrames.length}/${l2Loop.frames.length}`
+                    : undefined
+                  : transportTarget !== 'model' && loopWarm
+                    ? `WARMING LOOP… ${loopWarm.done}/${loopWarm.total}`
+                    : undefined
+              }
+            />
           </div>
         )}
 
-        {/* Quiet state (live.md §7) — auto-dismiss 8s */}
-        {quietVisible && (
-          <div className="absolute bottom-24 left-1/2 z-10 w-[min(420px,calc(100%-2rem))] -translate-x-1/2 rounded-panel border border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] p-4 text-center shadow-drawer backdrop-blur-[8px] md:bottom-14">
-            <img src="/empty-quiet.svg" alt="" width={160} height={80} className="mx-auto mb-2" />
-            <p className="text-[13px] text-ink-2">
-              No active warnings. Radar and outlook layers are live.
-            </p>
-            <Link to="/learn" className="mt-1.5 inline-block text-[13px] text-amber hover:text-amber-hover">
-              Explore the textbook →
-            </Link>
+        {/* Site mode: the transport slot is NEVER empty — a static bar with
+            a disabled play control (single-site archives aren't published;
+            recency indexes are byte-identical copies of the latest scan), an
+            honest tile-health status, and a national-loop quick action. */}
+        {showSiteChip && radarSource.kind === 'site' && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center md:bottom-4"
+            style={isMobile ? { bottom: TRANSPORT_BOTTOM_MOBILE } : undefined}
+          >
+            <SiteTransportBar
+              title={
+                l2Active && l2Engine.state === 'ready'
+                  ? `${radarSource.site} · ${SITE_PRODUCT_META[radarSource.product].label.toUpperCase()} · UPDRAFT L2 VOL ${
+                      l2Engine.status?.time ? formatVolTime(l2Engine.status.time) : '—'
+                    }`
+                  : `${radarSource.site} · ${SITE_PRODUCT_META[radarSource.product].label.toUpperCase()} · LATEST SCAN ${
+                      radarContactAt ? formatUtcTime(radarContactAt) : '—'
+                    }`
+              }
+              state={siteTransportState}
+              onDismissStatus={() =>
+                setSiteStatusDismissed(
+                  `${radarSource.kind === 'site' ? radarSource.site : ''}:${
+                    radarSource.kind === 'site' ? radarSource.product : ''
+                  }:${siteVerdict}`,
+                )
+              }
+              onViewNational={onViewNationalLoop}
+            />
           </div>
         )}
+
+        {/* SRV honesty chip (Wave 3B): when the HRRR-sounding storm motion
+            is unavailable, SRV is raw velocity — SAY SO, never fake it. When
+            the motion IS live, show what was subtracted. */}
+        {l2Active && radarSource.kind === 'site' && radarSource.product === 'srv' && l2Engine.state === 'ready' && (
+          <div
+            role="status"
+            className={`absolute top-10 left-1/2 z-20 -translate-x-1/2 rounded-chip border px-3 py-1 font-mono text-[10.5px] tracking-wide shadow-drawer backdrop-blur-sm ${
+              l2Engine.status?.srv?.motion
+                ? 'border-line bg-[color-mix(in_srgb,var(--bg-1)_92%,transparent)] text-ink-2'
+                : 'border-amber/40 bg-amber-dim text-amber'
+            }`}
+          >
+            {l2Engine.status?.srv?.motion
+              ? `STORM MOTION ${String(l2Engine.status.srv.motion.dir).padStart(3, '0')}°/${l2Engine.status.srv.motion.spdKt}KT · BUNKERS RM (HRRR SOUNDING)`
+              : 'SRV = RAW VELOCITY · NO STORM MOTION'}
+          </div>
+        )}
+
+        {/* Press-and-hold result chip (RADAR mode) — transient 4 s. */}
+        {nearestChip && (
+          <div
+            role="status"
+            className="absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-chip border border-amber/40 bg-amber-dim px-3 py-1.5 font-mono text-[11px] tracking-wide text-amber shadow-drawer backdrop-blur-sm"
+          >
+            NEAREST SITE: {nearestChip}
+          </div>
+        )}
+
+        {/* Satellite basemap failed → fell back to dark (auto-dismiss 8s). */}
+        {satUnavailable && (
+          <div
+            role="status"
+            className="absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-chip border border-amber/40 bg-amber-dim px-3 py-1.5 font-mono text-[11px] tracking-wide text-amber shadow-drawer backdrop-blur-sm"
+          >
+            SATELLITE BASEMAP UNAVAILABLE — USING DARK
+          </div>
+        )}
+
+        {/* Model feed failure — honest amber chip, transport stays hidden. */}
+        {mode === 'models' && modelSel && data.modelFailed && (
+          <div
+            role="status"
+            style={isMobile ? { bottom: TRANSPORT_BOTTOM_MOBILE } : undefined}
+            className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-chip border border-amber/40 bg-amber-dim px-3 py-1.5 font-mono text-[11px] tracking-wide text-amber shadow-drawer backdrop-blur-sm"
+          >
+            MODEL DATA UNAVAILABLE
+          </div>
+        )}
+        {/* Active model frame failed upstream (e.g. RAP precip f00) — the map
+            would otherwise read as a silent blank. */}
+        {mode === 'models' && modelSel && !data.modelFailed && modelFrameFailed && (
+          <div
+            role="status"
+            style={isMobile ? { bottom: TRANSPORT_BOTTOM_MOBILE } : undefined}
+            className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-chip border border-amber/40 bg-amber-dim px-3 py-1.5 font-mono text-[11px] tracking-wide text-amber shadow-drawer backdrop-blur-sm"
+          >
+            THIS FRAME UNAVAILABLE UPSTREAM
+          </div>
+        )}
+
+        {/* Legend (desktop) — only entries for layers actually visible in
+            the current mode (per-mode overlay scoping, Wave 2C). */}
+        <Legend
+          className="absolute bottom-10 left-3 z-10 hidden md:block"
+          radar={radarSource}
+          model={modelSel}
+          mode={mode}
+          obs={obsProduct}
+          layers={overlays}
+          day={day}
+          radarVisible={layers.radar}
+        />
 
         {/* Zoom / compass (bottom-right, above scale bar) */}
         <div className="absolute right-3 bottom-14 z-10 flex flex-col gap-1.5 md:bottom-12">
@@ -836,98 +2017,192 @@ export default function Live() {
           </button>
         </div>
 
-        {/* Mobile layers FAB (above zoom controls) */}
+        {/* Mobile layers entry — labeled pill (v10.6: the ghost-icon FAB was
+            never found). Sits ~12px above the transport bar via the shared
+            overlay metrics above; drops to just above the tab bar when no
+            animated source is active. */}
         <button
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label="Open layers"
-          className={cn(
-            'absolute right-3 bottom-52 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border shadow-drawer backdrop-blur-[8px] md:hidden',
-            'border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] text-ink-1',
-          )}
+          style={{
+            bottom:
+              (transportTarget && transportFrames.length > 0) || showSiteChip
+                ? LAYERS_PILL_BOTTOM
+                : LAYERS_PILL_BOTTOM_NO_TRANSPORT,
+          }}
+          className="absolute right-3 z-10 inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-amber/40 bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] px-4 text-amber shadow-drawer backdrop-blur-[8px] transition-colors duration-150 hover:bg-amber-dim md:hidden"
         >
-          <Layers className="size-5" aria-hidden />
+          <Layers className="size-4" aria-hidden />
+          <span className="label-caps">Layers</span>
         </button>
-
-        {/* Mobile radar pill (live.md §9): ◀ time ▶ + play */}
-        {layers.radar && radarLoop && isMobile && (
-          <div className="absolute bottom-20 left-1/2 z-10 flex h-10 -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] px-2 shadow-drawer backdrop-blur-[8px]">
-            <button
-              type="button"
-              aria-label={playing ? 'Pause radar' : 'Play radar'}
-              onClick={() => setPlaying((v) => !v)}
-              className="inline-flex size-8 cursor-pointer items-center justify-center text-amber"
-            >
-              {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-            </button>
-            <button
-              type="button"
-              aria-label="Previous frame"
-              onClick={() => onRadarChange({ active: (radarActive - 1 + frames.length) % frames.length })}
-              className="cursor-pointer px-1 font-mono text-[12px] text-ink-2"
-            >
-              ◀
-            </button>
-            <span className="px-1 font-mono text-[12px] text-ink-1 tabular-nums">
-              {activeFrame ? formatUtcTime(activeFrame.date) : '—'}
-            </span>
-            <button
-              type="button"
-              aria-label="Next frame"
-              onClick={() => onRadarChange({ active: (radarActive + 1) % frames.length })}
-              className="cursor-pointer px-1 font-mono text-[12px] text-ink-2"
-            >
-              ▶
-            </button>
-          </div>
-        )}
 
         {/* Mobile layer sheet with Layers / Legend tabs (live.md §3–4) */}
         <Drawer open={isMobile && panelOpen} onOpenChange={setPanelOpen}>
           <DrawerContent className="max-h-[60vh] border-line bg-ground-1">
             <DrawerTitle className="sr-only">Map layers and legend</DrawerTitle>
             <div className="flex gap-1 border-b border-line px-4 pt-3 pb-2">
-              {(['layers', 'legend', 'sounding'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setSheetTab(tab)}
-                  aria-pressed={sheetTab === tab}
-                  className={cn(
-                    'h-8 flex-1 cursor-pointer rounded-chip text-[13px] font-medium capitalize transition-colors duration-150',
-                    sheetTab === tab ? 'bg-amber-dim text-amber' : 'text-ink-3 hover:text-ink-2',
-                  )}
-                >
-                  {tab}
-                </button>
-              ))}
+              {(mode === 'soundings' ? (['layers', 'legend', 'sounding'] as const) : (['layers', 'legend'] as const)).map(
+                (tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setSheetTab(tab)}
+                    aria-pressed={sheetTab === tab}
+                    className={cn(
+                      'h-8 flex-1 cursor-pointer rounded-chip text-[13px] font-medium capitalize transition-colors duration-150',
+                      sheetTab === tab ? 'bg-amber-dim text-amber' : 'text-ink-3 hover:text-ink-2',
+                    )}
+                  >
+                    {tab}
+                  </button>
+                ),
+              )}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              {sheetTab === 'layers' ? (
-                <LayerPanel {...layerPanelProps} />
-              ) : sheetTab === 'sounding' ? (
-                <SoundingsPanel />
-              ) : (
+              {sheetTab === 'sounding' && mode === 'soundings' ? (
+                <SoundingsPanel
+                  station={soundingStation}
+                  onStationChange={setSoundingStation}
+                  modelSnd={modelSnd}
+                  onModelSndChange={onModelSndChange}
+                  onModelSndClose={onModelSndClose}
+                  onOpenFullView={onOpenFullView}
+                />
+              ) : sheetTab === 'legend' ? (
                 <div className="p-4">
-                  <LegendContent radar={radarSource} />
+                  <LegendContent
+                    radar={radarSource}
+                    model={modelSel}
+                    mode={mode}
+                    obs={obsProduct}
+                    layers={overlays}
+                    day={day}
+                    radarVisible={layers.radar}
+                  />
                 </div>
+              ) : (
+                <LayerPanel {...layerPanelProps} />
               )}
             </div>
           </DrawerContent>
         </Drawer>
+
+        {/* Sounding drawer (mobile + md) — opened by station/map clicks in
+            SOUNDINGS mode. On ≥1280 the panel is docked in the aside. */}
+        <Drawer open={!isWide && soundingOpen} onOpenChange={setSoundingOpen}>
+          <DrawerContent className="max-h-[72vh] border-line bg-ground-1">
+            <DrawerTitle className="sr-only">{modelSnd ? 'Model point sounding' : 'Observed sounding'}</DrawerTitle>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <SoundingsPanel
+                station={soundingStation}
+                onStationChange={setSoundingStation}
+                modelSnd={modelSnd}
+                onModelSndChange={onModelSndChange}
+                onModelSndClose={onModelSndClose}
+                onOpenFullView={onOpenFullView}
+              />
+            </div>
+          </DrawerContent>
+        </Drawer>
+
+        {/* Mobile mode rail — fixed horizontal bar above the tab bar; the
+            same five buttons as the docked desktop strip. */}
+        <div
+          className="absolute inset-x-0 z-20 border-t border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] px-2 py-1 backdrop-blur-[8px] md:hidden"
+          style={{ bottom: TAB_BAR_H }}
+        >
+          <ModeSwitcher mode={mode} onChange={onModeChange} />
+        </div>
+        </div>
+
+        {/* RIGHT pane — dual-pane compare (≥1280 only). A second instance of
+            the live-state shape: own mode (mini picker), own transport slot,
+            own layers; the docked panel edits it while it's active. */}
+        {splitActive && (
+          <ComparePane
+            mode={panes.rightMode}
+            onModeChange={onRightModeChange}
+            active={activePane === 'right'}
+            onActivate={() => dispatchPanes({ type: 'setActive', pane: 'right' })}
+            initialView={viewRef.current}
+            basemap={basemap}
+            onBasemapChange={onBasemapChange}
+            onBasemapError={onBasemapError}
+            labelsVisible={labelsVisible}
+            onLabelsVisible={setLabelsVisible}
+            reducedClutter={reducedClutter}
+            onReducedClutter={setReducedClutter}
+            onHit={handleHitRight}
+            selectedGeometry={selectionPane === 'right' ? (selection?.hit.geometry ?? null) : null}
+            onMapReady={setRightMapInst}
+            onPanelProps={setRightPanel}
+            onOpenSndView={openSndView}
+          />
+        )}
+      </div>
       </div>
 
-      {/* Docked layers panel ≥1280 (live.md §3) */}
+      {/* Docked layers panel ≥1280 (live.md §3) — bounded to the row height
+          with internal-only scrolling (see the root layout note above). In
+          SOUNDINGS mode the sounding panel owns the prime slot. */}
       {isWide && (
-        <aside className="flex w-[360px] shrink-0 flex-col border-l border-line bg-ground-1">
-          <div className="min-h-0 flex-1">
-            <LayerPanel {...layerPanelProps} />
-          </div>
-          <div className="max-h-[46%] shrink-0 overflow-y-auto border-t border-line">
-            <SoundingsPanel />
-          </div>
+        <aside className="flex h-full min-h-0 w-[400px] shrink-0 flex-col overflow-hidden border-l border-line bg-ground-1">
+          {activePane === 'right' && rightPanel ? (
+            // Dual-pane compare: the panel edits the ACTIVE pane. Same
+            // layout contract as the left pane (soundings owns the prime
+            // slot in SOUNDINGS mode).
+            rightPanel.mode === 'soundings' ? (
+              <>
+                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                  <SoundingsPanel {...rightPanel.soundingsProps} />
+                </div>
+                <div className="max-h-[45%] shrink-0 overflow-y-auto border-t border-line">
+                  <LayerPanel {...rightPanel.layerPanelProps} />
+                </div>
+              </>
+            ) : (
+              // Right pane in a non-soundings mode: its layer panel only —
+              // the OBSERVED SOUNDING card stays SOUNDINGS-mode-only (2C).
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <LayerPanel {...rightPanel.layerPanelProps} />
+              </div>
+            )
+          ) : mode === 'soundings' ? (
+            <>
+              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <SoundingsPanel
+                  station={soundingStation}
+                  onStationChange={setSoundingStation}
+                  modelSnd={modelSnd}
+                  onModelSndChange={onModelSndChange}
+                  onModelSndClose={onModelSndClose}
+                  onOpenFullView={onOpenFullView}
+                />
+              </div>
+              <div className="max-h-[45%] shrink-0 overflow-y-auto border-t border-line">
+                <LayerPanel {...layerPanelProps} />
+              </div>
+            </>
+          ) : (
+            // OBSERVED SOUNDING is SOUNDINGS-mode only (Wave 2C) — every
+            // other mode's aside is just its own layer panel.
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <LayerPanel {...layerPanelProps} />
+            </div>
+          )}
         </aside>
       )}
+
+      {/* Full-window point sounding (v12 Wave 3C) — model and observed. */}
+      <SoundingModal target={sndView} onClose={closeSndView} />
+
+      {/* Full product text modal (v14 Wave 7) — the ⓘ from any alert card:
+          real SPC/NWS graphic + complete raw text, never an explainer. */}
+      <ProductViewer card={viewerCard} onClose={() => setViewerCard(null)} />
+
+      {/* NADOCAST product viewer (v14 Wave 7) — server-proxied ML guidance. */}
+      <NadocastViewer open={nadocastOpen} onClose={() => setNadocastOpen(false)} />
     </div>
   );
 }

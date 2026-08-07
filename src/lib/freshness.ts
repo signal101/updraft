@@ -38,8 +38,11 @@ export const CADENCE = {
   nwsAlerts: 60,
   spcOutlook: 600,
   spcWatch: 60,
+  mcd: 300, // IEM spc_mcd.geojson, 5-min server cache
+  sps: 120, // IEM sps.geojson, 2-min server cache
   probSevere: 120,
   iemRadar: 300,
+  lsr: 600, // IEM local storm reports, 10-min server cache
 } as const;
 
 // ---------------------------------------------------------------- fetch bus

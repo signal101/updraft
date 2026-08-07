@@ -28,7 +28,8 @@ const P0 = 1000; // hPa reference
 export const SKEW_K = 30; // °C per log10 decade — skew factor
 export const P_BOT = 1050; // hPa — bottom of plot
 export const P_TOP = 100; // hPa — top of plot
-export const SKEW_MIN = -45; // skewed-x coordinate range (°C-ish units)
+export const SKEW_MIN = -55; // skewed-x coordinate range (°C-ish units) — wide
+// enough that very cold upper-level dewpoints (~−80 °C at 150 hPa) stay on-plot
 export const SKEW_MAX = 45;
 
 // -------------------------------------------------------------- thermo helpers
@@ -284,8 +285,10 @@ export function liftParcel(levels: CleanLevel[], p0: number, t0C: number, td0C: 
   };
 }
 
-/** Mean mixed layer: pressure-weighted theta (K) and mixing ratio (g/kg). */
-function mixedParcel(levels: CleanLevel[], pSfc: number, depthHpa: number): { tC: number; tdC: number } | null {
+/** Mean mixed layer: pressure-weighted theta (K) and mixing ratio (g/kg).
+ * Exported (v12 Wave 3C) so parcel.ts builds the ML parcel without
+ * duplicating the mixing math. */
+export function mixedParcel(levels: CleanLevel[], pSfc: number, depthHpa: number): { tC: number; tdC: number } | null {
   const layer = levels.filter((l) => l.pres <= pSfc && l.pres >= pSfc - depthHpa && l.tdC != null);
   if (layer.length === 0) return null;
   let numTh = 0;
@@ -313,13 +316,17 @@ function mixedParcel(levels: CleanLevel[], pSfc: number, depthHpa: number): { tC
 
 // ---------------------------------------------------------------------- winds
 
-interface WindLevel {
+export interface WindLevel {
   agl: number; // m above surface
   uKt: number;
   vKt: number;
 }
 
-function windColumn(levels: CleanLevel[], sfcHghtM: number): WindLevel[] {
+// windColumn/interpWind/bulkShear/meanWind/bunkersRightMover/srh are exported
+// (v11 Wave 1D) so the model point-sounding path (src/lib/msounding.ts) can
+// run the SAME validated hodograph kinematics on gridded profiles instead of
+// duplicating them. Physics unchanged.
+export function windColumn(levels: CleanLevel[], sfcHghtM: number): WindLevel[] {
   return levels
     .filter((l) => l.hght != null && l.uKt != null && l.vKt != null)
     .map((l) => ({ agl: (l.hght as number) - sfcHghtM, uKt: l.uKt as number, vKt: l.vKt as number }))
@@ -327,7 +334,7 @@ function windColumn(levels: CleanLevel[], sfcHghtM: number): WindLevel[] {
     .sort((a, b) => a.agl - b.agl);
 }
 
-function interpWind(col: WindLevel[], agl: number): { u: number; v: number } | null {
+export function interpWind(col: WindLevel[], agl: number): { u: number; v: number } | null {
   if (col.length === 0) return null;
   if (agl <= col[0].agl) return { u: col[0].uKt, v: col[0].vKt };
   if (agl >= col[col.length - 1].agl) return null;
@@ -342,7 +349,7 @@ function interpWind(col: WindLevel[], agl: number): { u: number; v: number } | n
 }
 
 /** Bulk shear magnitude (kt) between the surface and `agl` meters AGL. */
-function bulkShear(col: WindLevel[], agl: number): number | null {
+export function bulkShear(col: WindLevel[], agl: number): number | null {
   const sfc = col.length > 0 ? { u: col[0].uKt, v: col[0].vKt } : null;
   const top = interpWind(col, agl);
   if (!sfc || !top) return null;
@@ -350,7 +357,7 @@ function bulkShear(col: WindLevel[], agl: number): number | null {
 }
 
 /** Height-weighted mean wind (kt) over 0..topAgl. */
-function meanWind(col: WindLevel[], topAgl: number): { u: number; v: number } | null {
+export function meanWind(col: WindLevel[], topAgl: number): { u: number; v: number } | null {
   let numU = 0;
   let numV = 0;
   let den = 0;
@@ -371,7 +378,7 @@ function meanWind(col: WindLevel[], topAgl: number): { u: number; v: number } | 
  * 0–6 km shear vector — the deviant motion rides perpendicular to the RIGHT
  * of the shear (Bunkers et al. 2000). 7.5 m/s ≈ 14.6 kt.
  */
-function bunkersRightMover(col: WindLevel[]): { uKt: number; vKt: number; dir: number; spdKt: number } | null {
+export function bunkersRightMover(col: WindLevel[]): { uKt: number; vKt: number; dir: number; spdKt: number } | null {
   const sfc = col.length > 0 ? { u: col[0].uKt, v: col[0].vKt } : null;
   const top = interpWind(col, 6000);
   const mean = meanWind(col, 6000);
@@ -396,7 +403,7 @@ function bunkersRightMover(col: WindLevel[]): { uKt: number; vKt: number; dir: n
  * Veering-with-height profiles score positive. Validated against IEM
  * sharppy srh_sfc_*km totals for KOUN 2026-07-30 00Z and 2026-08-03 12Z.
  */
-function srh(col: WindLevel[], c: { uKt: number; vKt: number }, topAgl: number): number | null {
+export function srh(col: WindLevel[], c: { uKt: number; vKt: number }, topAgl: number): number | null {
   const sfc = interpWind(col, 0);
   const top = interpWind(col, topAgl);
   if (!sfc || !top) return null;

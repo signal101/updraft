@@ -3,6 +3,9 @@ import {
   DEFAULT_RADAR,
   NATIONAL_PRODUCTS,
   SITE_PRODUCTS,
+  SITE_PRODUCT_GROUPS,
+  SITE_PRODUCT_IEM_FALLBACK,
+  SITE_PRODUCT_META,
   filterSites,
   nationalTileUrl,
   nearestSite,
@@ -31,14 +34,42 @@ describe('nationalTileUrl', () => {
   });
 });
 
-describe('siteTileUrl', () => {
-  it('builds the ridge single-site URL with the -0 latest index', () => {
-    expect(siteTileUrl('KOHX', 'N0U')).toBe(
+describe('siteTileUrl (IEM fallback only, Wave 3B)', () => {
+  it('builds the ridge fallback URL for products with an IEM analog', () => {
+    expect(siteTileUrl('KOHX', 'vel')).toBe(
       'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/ridge::KOHX-N0U-0/{z}/{x}/{y}.png',
     );
+    expect(siteTileUrl('ktlx', 'ref')).toContain('ridge::KTLX-N0Q-0');
+    expect(siteTileUrl('KOHX', 'srv')).toContain('ridge::KOHX-N0S-0');
   });
-  it('uppercases the site id', () => {
-    expect(siteTileUrl('ktlx', 'N0Q')).toContain('ridge::KTLX-N0Q-0');
+  it('returns null for products with no honest fallback', () => {
+    expect(siteTileUrl('KOHX', 'sw')).toBeNull();
+    expect(siteTileUrl('KOHX', 'cc')).toBeNull();
+    expect(siteTileUrl('KOHX', 'zdr')).toBeNull();
+    expect(siteTileUrl('KOHX', 'kdp')).toBeNull();
+  });
+});
+
+describe('site product tree (Wave 3B: the L2 engine owns site mode)', () => {
+  it('registers the WeatherFront-parity product set', () => {
+    expect(SITE_PRODUCTS).toEqual(['ref', 'vel', 'srv', 'sw', 'cc', 'zdr', 'kdp']);
+  });
+  it('groups STANDARD then DUAL-POLARIZATION like the reference UI', () => {
+    expect(SITE_PRODUCT_GROUPS.map((g) => g.label)).toEqual(['Standard', 'Dual-Polarization']);
+    expect(SITE_PRODUCT_GROUPS[0].products).toEqual(['ref', 'vel', 'srv', 'sw']);
+    expect(SITE_PRODUCT_GROUPS[1].products).toEqual(['cc', 'zdr', 'kdp']);
+  });
+  it('every site product honestly loops now (real TDS archive frames)', () => {
+    for (const p of SITE_PRODUCTS) {
+      expect(SITE_PRODUCT_META[p].loop, `${p} loops on the L2 engine`).toBe(true);
+    }
+    expect(radarProductMeta({ kind: 'national', product: 'n0q' }).loop).toBe(true);
+  });
+  it('fallback mapping is honest: only ref/vel/srv have IEM analogs', () => {
+    expect(SITE_PRODUCT_IEM_FALLBACK.ref).toBe('N0Q');
+    expect(SITE_PRODUCT_IEM_FALLBACK.vel).toBe('N0U');
+    expect(SITE_PRODUCT_IEM_FALLBACK.srv).toBe('N0S');
+    expect(SITE_PRODUCT_IEM_FALLBACK.kdp).toBeNull();
   });
 });
 
@@ -57,8 +88,8 @@ describe('serializeRadar / parseRadar round-trip', () => {
   });
   it('parses the documented examples', () => {
     expect(parseRadar('radar=national:n0q'.slice(6))).toEqual({ kind: 'national', product: 'n0q' });
-    expect(parseRadar('site:KOHX:N0U')).toEqual({ kind: 'site', site: 'KOHX', product: 'N0U' });
-    expect(parseRadar('site:TJUA:N0Q')).toEqual({ kind: 'site', site: 'TJUA', product: 'N0Q' });
+    expect(parseRadar('site:KOHX:vel')).toEqual({ kind: 'site', site: 'KOHX', product: 'vel' });
+    expect(parseRadar('site:TJUA:ref')).toEqual({ kind: 'site', site: 'TJUA', product: 'ref' });
   });
   it('rejects malformed values, unknown products, and unknown sites', () => {
     expect(parseRadar(null)).toBeNull();
@@ -66,9 +97,10 @@ describe('serializeRadar / parseRadar round-trip', () => {
     expect(parseRadar('national')).toBeNull();
     expect(parseRadar('national:br')).toBeNull();
     expect(parseRadar('site:KOHX')).toBeNull();
-    expect(parseRadar('site:KOHX:N0R')).toBeNull(); // N0R is not served (503)
-    expect(parseRadar('site:XXXX:N0Q')).toBeNull(); // not a known site
-    expect(parseRadar('site:kohx:n0u')).toEqual({ kind: 'site', site: 'KOHX', product: 'N0U' }); // case-insensitive
+    expect(parseRadar('site:KOHX:N0R')).toBeNull(); // legacy codes are gone
+    expect(parseRadar('site:KOHX:N0Q')).toBeNull();
+    expect(parseRadar('site:XXXX:ref')).toBeNull(); // not a known site
+    expect(parseRadar('site:kohx:VEL')).toEqual({ kind: 'site', site: 'KOHX', product: 'vel' }); // case-insensitive
     expect(parseRadar('other:n0q')).toBeNull();
   });
 });
@@ -106,9 +138,9 @@ describe('radarProductMeta', () => {
     expect(radarProductMeta({ kind: 'national', product: 'q2-n1p' }).sub).toContain('MRMS Q2');
     expect(radarProductMeta({ kind: 'national', product: 'q2-p24h' }).unit).toBe('in');
   });
-  it('marks only USCOMP n0q as a loop product', () => {
+  it('marks only USCOMP n0q as a national loop product', () => {
     expect(radarProductMeta(DEFAULT_RADAR).loop).toBe(true);
     expect(radarProductMeta({ kind: 'national', product: 'eet' }).loop).toBe(false);
-    expect(radarProductMeta({ kind: 'site', site: 'KOHX', product: 'N0U' }).unit).toBe('kt');
+    expect(radarProductMeta({ kind: 'site', site: 'KOHX', product: 'vel' }).unit).toBe('kt');
   });
 });

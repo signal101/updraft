@@ -27,6 +27,11 @@ function maplibreWorkerAssets(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    // Build stamp — versions the service-worker caches (updraft-*-v{build})
+    // and the /sw.js?v= registration URL (src/lib/sw-register.ts).
+    __UPDRAFT_BUILD__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     devServer({ entry: "api/boot.ts", exclude: [/^\/(?!api\/).*$/] }),
     inspectAttr(), react(), maplibreWorkerAssets()],
