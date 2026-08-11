@@ -19,6 +19,7 @@ import type { MapHit } from '@/components/live/LiveMap';
 function warningHit(parameters: Record<string, unknown>, over: Record<string, unknown> = {}): MapHit {
   return {
     kind: 'warning',
+    geometry: null,
     properties: {
       event: 'Severe Thunderstorm Warning',
       severity: 'Severe',
@@ -131,6 +132,7 @@ describe('alertCardForHit — watch / mcd / outlook', () => {
   it('watch card carries SPC text + graphic viewer spec (ActiveWW.kmz property names)', () => {
     const card = alertCardForHit({
       kind: 'watch',
+      geometry: null,
       properties: {
         event: 'Severe Thunderstorm Watch',
         wwnum: 538,
@@ -152,6 +154,7 @@ describe('alertCardForHit — watch / mcd / outlook', () => {
   it('mcd card carries md{NNNN} text + mcd{NNNN}.png graphic', () => {
     const card = alertCardForHit({
       kind: 'mcd',
+      geometry: null,
       properties: { num: 1742, concerning: 'Severe potential... Watch unlikely', watch_confidence: 20, expire: '2026-08-06T22:00:00Z' },
     });
     expect(card?.title).toBe('Mesoscale Discussion 1742');
@@ -168,7 +171,7 @@ describe('alertCardForHit — watch / mcd / outlook', () => {
 
   it('outlook card labels by day and level with a fetch viewer for the real SPC text', () => {
     const card = alertCardForHit(
-      { kind: 'outlook-cat', properties: { LABEL: 'ENH', LABEL2: 'Enhanced' } },
+      { kind: 'outlook-cat', geometry: null, properties: { LABEL: 'ENH', LABEL2: 'Enhanced' } },
       1,
     );
     expect(card?.title).toBe('Day 1 Convective Outlook');
@@ -183,7 +186,7 @@ describe('alertCardForHit — watch / mcd / outlook', () => {
   });
 
   it('outlook day param switches the fetched product', () => {
-    const d2 = alertCardForHit({ kind: 'outlook-cat', properties: { LABEL: 'SLGT' } }, 2);
+    const d2 = alertCardForHit({ kind: 'outlook-cat', geometry: null, properties: { LABEL: 'SLGT' } }, 2);
     expect(d2?.title).toBe('Day 2 Convective Outlook');
     expect((d2?.viewer as { url: string }).url).toBe('https://www.spc.noaa.gov/products/outlook/day2otlk.html');
   });
@@ -216,28 +219,28 @@ describe('spsCard', () => {
 describe('alertCardsForHits — the stack', () => {
   it('orders warning above watch above mcd above outlook (WeatherFront stacking)', () => {
     const cards = alertCardsForHits([
-      { kind: 'mcd', properties: { num: 1742 } },
-      { kind: 'outlook-cat', properties: { LABEL: 'SLGT' } },
-      { kind: 'warning', properties: { event: 'Tornado Warning', id: 'a' } },
-      { kind: 'watch', properties: { event: 'Tornado Watch', wwnum: 538 } },
+      { kind: 'mcd', geometry: null, properties: { num: 1742 } },
+      { kind: 'outlook-cat', geometry: null, properties: { LABEL: 'SLGT' } },
+      { kind: 'warning', geometry: null, properties: { event: 'Tornado Warning', id: 'a' } },
+      { kind: 'watch', geometry: null, properties: { event: 'Tornado Watch', wwnum: 538 } },
     ]);
     expect(cards.map((c) => c.kind)).toEqual(['warning', 'watch', 'mcd', 'outlook-cat']);
   });
 
   it('dedups identical cards (multi-polygon features of one product)', () => {
     const cards = alertCardsForHits([
-      { kind: 'mcd', properties: { num: 1742 } },
-      { kind: 'mcd', properties: { num: 1742 } },
-      { kind: 'watch', properties: { event: 'Tornado Watch', wwnum: 538 } },
-      { kind: 'watch', properties: { event: 'Tornado Watch', wwnum: 538 } },
+      { kind: 'mcd', geometry: null, properties: { num: 1742 } },
+      { kind: 'mcd', geometry: null, properties: { num: 1742 } },
+      { kind: 'watch', geometry: null, properties: { event: 'Tornado Watch', wwnum: 538 } },
+      { kind: 'watch', geometry: null, properties: { event: 'Tornado Watch', wwnum: 538 } },
     ]);
     expect(cards).toHaveLength(2);
   });
 
   it('keeps two different warnings as two cards', () => {
     const cards = alertCardsForHits([
-      { kind: 'warning', properties: { event: 'Tornado Warning', id: 'a' } },
-      { kind: 'warning', properties: { event: 'Severe Thunderstorm Warning', id: 'b' } },
+      { kind: 'warning', geometry: null, properties: { event: 'Tornado Warning', id: 'a' } },
+      { kind: 'warning', geometry: null, properties: { event: 'Severe Thunderstorm Warning', id: 'b' } },
     ]);
     expect(cards).toHaveLength(2);
     expect(cards[0].title).toBe('Tornado Warning');
@@ -246,8 +249,8 @@ describe('alertCardsForHits — the stack', () => {
 
   it('skips hits with no card mapping instead of crashing', () => {
     const cards = alertCardsForHits([
-      { kind: 'outlook-torn', properties: {} },
-      { kind: 'warning', properties: { event: 'Tornado Warning', id: 'a' } },
+      { kind: 'outlook-torn', geometry: null, properties: {} },
+      { kind: 'warning', geometry: null, properties: { event: 'Tornado Warning', id: 'a' } },
     ]);
     expect(cards).toHaveLength(1);
   });

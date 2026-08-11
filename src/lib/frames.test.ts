@@ -9,6 +9,8 @@ import {
   FRAME_TTL_MS,
   computeFrameRadarFrames,
   frameCacheBucket,
+  frameContentSig,
+  frameDoubleBufferOK,
   frameImageUrl,
   frameUrl,
   frameWmsUrl,
@@ -91,11 +93,12 @@ describe("frame URLs", () => {
     expect(FRAME_OFFSETS[FRAME_OFFSETS.length - 1]).toBe("m55m");
   });
 
-  it("freshness bucket rolls every 4 minutes", () => {
+  it("freshness bucket rolls every 5 minutes, aligned with IEM's roll", () => {
+    expect(FRAME_TTL_MS).toBe(300_000);
     expect(frameCacheBucket(0)).toBe(0);
-    expect(frameCacheBucket(239_999)).toBe(0);
-    expect(frameCacheBucket(240_000)).toBe(1);
-    expect(frameCacheBucket(8 * 240_000 + 5)).toBe(8);
+    expect(frameCacheBucket(299_999)).toBe(0);
+    expect(frameCacheBucket(300_000)).toBe(1);
+    expect(frameCacheBucket(8 * 300_000 + 5)).toBe(8);
   });
 
   it("frameImageUrl cache-busts the stable path with the content bucket", () => {
@@ -150,6 +153,30 @@ describe('hi-DPI detail frames (v14 Wave 7)', () => {
     expect(frameWmsUrl(r, 'm10m')).toContain('WIDTH=1024&HEIGHT=1024');
     expect(frameWmsUrl(r, 'm10m', FRAME_IMAGE_PX_HI)).toContain('WIDTH=2048&HEIGHT=2048');
   });
+  it('frameDoubleBufferOK gates on memory + pointer (v14 Wave 8)', () => {
+    expect(frameDoubleBufferOK({ deviceMemory: 8, coarsePointer: false })).toBe(true);
+    expect(frameDoubleBufferOK({ deviceMemory: 4, coarsePointer: false })).toBe(true);
+    expect(frameDoubleBufferOK({ deviceMemory: 2, coarsePointer: false })).toBe(false); // low-memory
+    expect(frameDoubleBufferOK({ deviceMemory: 8, coarsePointer: true })).toBe(false); // mobile
+    expect(frameDoubleBufferOK({ deviceMemory: null, coarsePointer: false })).toBe(true); // unknown memory, desktop
+  });
+
+  it('frameContentSig identifies offset × bucket × hi-set (the sync guard)', () => {
+    const t = 8 * FRAME_TTL_MS + 5_000;
+    const sig = frameContentSig('m10m', t, null);
+    expect(sig).toBe('m10m|8|std');
+    // Same inputs → same sig (opacity ticks must not refetch).
+    expect(frameContentSig('m10m', t + 60_000, null)).toBe(sig);
+    // Bucket roll → new sig (content changed under the same offset).
+    expect(frameContentSig('m10m', t + FRAME_TTL_MS, null)).not.toBe(sig);
+    // Hi-DPI viewport set is part of the identity, order-normalized.
+    expect(frameContentSig('m10m', t, [3, 1])).toBe('m10m|8|hi:1,3');
+    expect(frameContentSig('m10m', t, [1, 3])).toBe('m10m|8|hi:1,3');
+    expect(frameContentSig('m10m', t, [])).toBe('m10m|8|std'); // empty hi set = std
+    // Different frame offsets never collide.
+    expect(frameContentSig('m15m', t, null)).not.toBe(sig);
+  });
+
   it('regionIdsInBounds returns only intersecting regions', () => {
     // A tight box over the central CONUS hits a strict subset of the 15.
     const some = regionIdsInBounds(-100, 35, -95, 40);

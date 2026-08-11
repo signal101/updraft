@@ -2,19 +2,24 @@
 // (V_sr = V_radial − |SM|·cos(az − az_SM)), the synthetic-moment build, the
 // Bunkers-from-sounding provider, and the per-site+hour cache.
 
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { RaobProfile } from "../../contracts/raob";
 import type { L2Cut } from "./decoder";
 import { momentValue } from "./decoder";
 import {
   SRV_QUANT_OFFSET,
   SRV_QUANT_SCALE,
+  bunkersRightMoverKt,
   createStormMotionCache,
   deriveSrvMoment,
   motionFromUV,
   stormMotionFromSounding,
   stormMotionRadial,
   subtractStormMotion,
+  windColumnFromProfile,
 } from "./srv";
+import type { RaobSoundingFn } from "./srv";
 
 describe("stormMotionRadial / subtractStormMotion (azimuthal correction)", () => {
   it("subtracts the full speed looking along the motion, zero across it", () => {
@@ -112,42 +117,90 @@ describe("deriveSrvMoment", () => {
   });
 });
 
-describe("stormMotionFromSounding + cache", () => {
-  const veering = { ok: true as const, levels: [] as never[] };
+describe("Bunkers RM from OBSERVED soundings", () => {
+  // Real IEM raob.py KOUN 2026-07-30T00:00:00Z response.
+  const fixtureProfile: RaobProfile = JSON.parse(
+    readFileSync(new URL("../../src/lib/raob-fixture.json", import.meta.url), "utf8"),
+  ).profiles[0];
 
-  it("computes a Bunkers RM from a veering HRRR-like sounding", async () => {
-    // 0–6 km: southerly 20 kt at sfc → westerly 40 kt at 6 km (classic
-    // veering profile; RM = mean + deviant right of shear).
-    const levels = [
-      { p: 1000, h: 100, t: 20, td: 15, u: 0, v: 20 },
-      { p: 925, h: 800, t: 18, td: 14, u: 3.5, v: 26 },
-      { p: 850, h: 1500, t: 15, td: 12, u: 8.7, v: 30 },
-      { p: 700, h: 3100, t: 8, td: 5, u: 21, v: 30 },
-      { p: 500, h: 5700, t: -5, td: -10, u: 36, v: 26 },
-      { p: 400, h: 7300, t: -15, td: -20, u: 42, v: 20 },
-    ];
-    const soundingFn = (() => Promise.resolve({ ok: true, levels })) as never;
-    const motion = await stormMotionFromSounding(36.2, -86.5, { soundingFn });
-    expect(motion).not.toBeNull();
-    expect(motion!.spdKt).toBeGreaterThan(10);
-    expect(motion!.spdKt).toBeLessThan(60);
-    // RM deviates RIGHT of the 0–6 km shear: mean wind here is toward
-    // ~36°, the shear points ~east, so the deviant push is southward and
-    // the RM lands between the mean wind and due east (verified 58°).
-    expect(motion!.dir).toBeGreaterThan(20);
-    expect(motion!.dir).toBeLessThan(100);
-    void veering;
+  it("windColumnFromProfile builds an AGL column, skipping null-wind rows", () => {
+    const col = windColumnFromProfile(fixtureProfile);
+    expect(col.length).toBeGreaterThan(5);
+    expect(col[0].agl).toBeCloseTo(0, 0);
+    for (let i = 1; i < col.length; i++) expect(col[i].agl).toBeGreaterThan(col[i - 1].agl);
+    // Null-wind rows (e.g. the 965 hPa level in this fixture) are dropped.
+    const usable = fixtureProfile.profile.filter((l) => l.hght != null && l.drct != null && l.sknt != null);
+    expect(col.length).toBe(usable.length);
   });
 
-  it("returns null for a failed sounding and caches per site+hour", async () => {
+  it("matches SHARPpy's Bunkers RM for the real KOUN fixture", () => {
+    // Ground truth: vendor/sharppy non_parcel_bunkers_motion on this exact
+    // profile gives RM u=−10.6, v=−6.6 kt → toward 238° at 12.4 kt.
+    // (SHARPpy pressure-weights over MSL heights; this port integrates
+    // 100 m AGL steps, so agreement within a few degrees / knots is the
+    // honest bar.)
+    const rm = bunkersRightMoverKt(windColumnFromProfile(fixtureProfile))!;
+    expect(rm).not.toBeNull();
+    const m = motionFromUV(rm.uKt, rm.vKt);
+    expect(m.dir).toBeGreaterThan(220);
+    expect(m.dir).toBeLessThan(255);
+    expect(m.spdKt).toBeGreaterThan(8);
+    expect(m.spdKt).toBeLessThan(17);
+  });
+
+  it("stormMotionFromSounding drives the RM through the RAOB injection seam", async () => {
+    const soundingFn: RaobSoundingFn = () => Promise.resolve(fixtureProfile);
+    const motion = await stormMotionFromSounding(35.23, -97.46, { soundingFn });
+    expect(motion).not.toBeNull();
+    expect(motion!.spdKt).toBeGreaterThan(5);
+    expect(motion!.spdKt).toBeLessThan(30);
+  });
+
+  it("computes a Bunkers RM from a classic veering profile", () => {
+    // 0–6 km: southerly 20 kt at sfc → westerly 40 kt at 6 km.
+    const uv = (u: number, v: number) => ({
+      drct: (((Math.atan2(-u, -v) * 180) / Math.PI) + 360) % 360,
+      sknt: Math.hypot(u, v),
+    });
+    const mk = (pres: number, hght: number, u: number, v: number) => ({
+      pres, hght, tmpc: 10, dwpc: 5, ...uv(u, v),
+    });
+    const profile: RaobProfile = {
+      station: "KTST",
+      valid: "2026-08-03T00:00:00Z",
+      profile: [
+        mk(1000, 100, 0, 20),
+        mk(925, 800, 3.5, 26),
+        mk(850, 1500, 8.7, 30),
+        mk(700, 3100, 21, 30),
+        mk(500, 5700, 36, 26),
+        mk(400, 7300, 42, 20),
+      ],
+    };
+    const rm = bunkersRightMoverKt(windColumnFromProfile(profile))!;
+    const m = motionFromUV(rm.uKt, rm.vKt);
+    expect(m.spdKt).toBeGreaterThan(10);
+    expect(m.spdKt).toBeLessThan(60);
+    // RM deviates RIGHT of the 0–6 km shear: mean wind is toward ~36°,
+    // the shear points ~east, so the deviant push is southward.
+    expect(m.dir).toBeGreaterThan(20);
+    expect(m.dir).toBeLessThan(100);
+  });
+
+  it("returns null for a missing sounding and caches per site+hour", async () => {
     let calls = 0;
-    const failFn = (() => {
+    const failFn: RaobSoundingFn = () => {
       calls++;
-      return Promise.resolve({ ok: false, reason: "nope" });
-    }) as never;
+      return Promise.resolve(null);
+    };
     const cache = createStormMotionCache({ soundingFn: failFn, now: () => 1_000_000 });
     expect(await cache.get("KOHX", 36.2, -86.5)).toBeNull();
     expect(await cache.get("KOHX", 36.2, -86.5)).toBeNull();
     expect(calls).toBe(1); // cached, even for the null verdict
+  });
+
+  it("returns null when the soundingFn throws (fail-soft → raw-velocity SRV)", async () => {
+    const boom: RaobSoundingFn = () => Promise.reject(new Error("iem down"));
+    expect(await stormMotionFromSounding(35.23, -97.46, { soundingFn: boom })).toBeNull();
   });
 });

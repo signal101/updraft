@@ -30,14 +30,25 @@ const DISCOVERY_TTL_MS = 30 * 60_000;
 const IMG_CACHE_CAP = 60;
 const UPSTREAM_TIMEOUT_MS = 15_000;
 
+export interface NadocastRunEntry {
+  /** Run directory token, e.g. 't12z'. */
+  run: string;
+  /** Forecast windows published for the tornado field in this run. */
+  windows: string[];
+}
+
 export interface NadocastManifest {
   ok: true;
   /** YYYYMMDD of the run date. */
   date: string;
-  /** e.g. 't12z'. */
+  /** Default (preferred) run, e.g. 't12z'. */
   run: string;
   /** Forecast windows available for the tornado field, e.g. ['02-23','24-47']. */
   windows: string[];
+  /** Every listed run on `date` carrying tornado windows, in RUN_PRIORITY
+   * order — windows differ per run (12Z: f02-23/f24-47; 0Z: f12-35; 18Z:
+   * f02-17, verified 2026-08-10), so a run picker needs the per-run lists. */
+  runs: NadocastRunEntry[];
   models: readonly NadocastModel[];
   fields: readonly NadocastField[];
   fetchedAt: string;
@@ -64,10 +75,22 @@ export function parseRunDirs(html: string): string[] {
   return [...out];
 }
 
+/** Run dir token → filename token(s). The archive zero-pads single-digit
+ * hours in FILE names while the DIRECTORY stays unpadded (dir `t0z/` holds
+ * `…_t00z_…png`, verified 2026-08-10); two-digit runs spell both the same
+ * (`t12z`). Both spellings are accepted/probed so any archive period works. */
+export function runFileTokens(run: string): string[] {
+  const m = /^t(\d{1,2})z$/.exec(run);
+  if (!m) return [run];
+  const padded = `t${m[1].padStart(2, "0")}z`;
+  return padded === run ? [run] : [padded, run];
+}
+
 /** Forecast windows for one field from a run-directory listing. */
 export function parseWindows(html: string, model: string, field: string, date: string, run: string): string[] {
   const out = new Set<string>();
-  const re = new RegExp(`nadocast_${model}_conus_${field}_${date}_${run}_f(\\d{2}-\\d{2})\\.png`, "g");
+  const tokens = runFileTokens(run).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp(`nadocast_${model}_conus_${field}_${date}_(?:${tokens.join("|")})_f(\\d{2}-\\d{2})\\.png`, "g");
   for (const m of html.matchAll(re)) out.add(m[1]);
   return [...out].sort();
 }
@@ -85,7 +108,8 @@ export function validateImageParams(p: Record<string, unknown>): NadocastImagePa
 
 export function imageUpstreamUrl(p: NadocastImageParams): string {
   const yyyymm = p.date.slice(0, 6);
-  return `${NADOCAST_BASE}/${yyyymm}/${p.date}/${p.run}/nadocast_${p.model}_conus_${p.field}_${p.date}_${p.run}_f${p.win}.png`;
+  const token = runFileTokens(p.run)[0]; // canonical padded spelling
+  return `${NADOCAST_BASE}/${yyyymm}/${p.date}/${p.run}/nadocast_${p.model}_conus_${p.field}_${p.date}_${token}_f${p.win}.png`;
 }
 
 // ------------------------------------------------------------------ discovery
@@ -136,23 +160,30 @@ export async function discoverLatestRun(
     if (!listing) continue;
     const runs = parseRunDirs(listing);
     const ordered = RUN_PRIORITY.filter((r) => runs.includes(r));
+    // Collect EVERY run carrying tornado windows (the viewer's run picker
+    // needs each run's own window list); the priority-first entry stays the
+    // default run.
+    const entries: NadocastRunEntry[] = [];
     for (const run of ordered) {
       const runHtml = await fetchText(`${NADOCAST_BASE}/${yyyymm}/${date}/${run}/`);
       if (!runHtml) continue;
       const windows = parseWindows(runHtml, "2022_models", "tornado", date, run);
       if (windows.length === 0) continue;
-      const res: NadocastManifest = {
-        ok: true,
-        date,
-        run,
-        windows,
-        models: NADOCAST_MODELS,
-        fields: NADOCAST_FIELDS,
-        fetchedAt: new Date().toISOString(),
-      };
-      discoveryCache = { res, at: cacheNow };
-      return res;
+      entries.push({ run, windows });
     }
+    if (entries.length === 0) continue;
+    const res: NadocastManifest = {
+      ok: true,
+      date,
+      run: entries[0].run,
+      windows: entries[0].windows,
+      runs: entries,
+      models: NADOCAST_MODELS,
+      fields: NADOCAST_FIELDS,
+      fetchedAt: new Date().toISOString(),
+    };
+    discoveryCache = { res, at: cacheNow };
+    return res;
   }
   return null;
 }
@@ -169,26 +200,38 @@ export interface NadocastImageResult {
   cache?: "hit" | "miss";
 }
 
-/** Fetch one product PNG upstream (or serve the immutable cache hit). */
+/** Fetch one product PNG upstream (or serve the immutable cache hit). Run
+ * dir tokens and file tokens can differ (t0z dir → t00z files) — every
+ * spelling is probed before declaring an honest 404. */
 export async function getNadocastImage(p: NadocastImageParams): Promise<NadocastImageResult> {
-  const url = imageUpstreamUrl(p);
-  const hit = imgCache.get(url);
-  if (hit) return { status: 200, body: hit.body, contentType: "image/png", cache: "hit" };
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      headers: SOURCE_CONFIGS["spc-watch"].headers,
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
-  } catch {
-    return { status: 502 };
+  const yyyymm = p.date.slice(0, 6);
+  const urls = runFileTokens(p.run).map(
+    (token) =>
+      `${NADOCAST_BASE}/${yyyymm}/${p.date}/${p.run}/nadocast_${p.model}_conus_${p.field}_${p.date}_${token}_f${p.win}.png`,
+  );
+  for (const url of urls) {
+    const hit = imgCache.get(url);
+    if (hit) return { status: 200, body: hit.body, contentType: "image/png", cache: "hit" };
   }
-  if (!res.ok) return { status: res.status === 404 ? 404 : 502 };
-  const body = Buffer.from(await res.arrayBuffer());
-  if (imgCache.size >= IMG_CACHE_CAP) {
-    const oldest = imgCache.keys().next().value;
-    if (oldest) imgCache.delete(oldest);
+  for (const url of urls) {
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        headers: SOURCE_CONFIGS["spc-watch"].headers,
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+    } catch {
+      return { status: 502 };
+    }
+    if (res.status === 404) continue; // try the other filename spelling
+    if (!res.ok) return { status: 502 };
+    const body = Buffer.from(await res.arrayBuffer());
+    if (imgCache.size >= IMG_CACHE_CAP) {
+      const oldest = imgCache.keys().next().value;
+      if (oldest) imgCache.delete(oldest);
+    }
+    imgCache.set(url, { body, at: Date.now() });
+    return { status: 200, body, contentType: "image/png", cache: "miss" };
   }
-  imgCache.set(url, { body, at: Date.now() });
-  return { status: 200, body, contentType: "image/png", cache: "miss" };
+  return { status: 404 };
 }

@@ -94,11 +94,13 @@ export function parseLoopSpan(v: string | null | undefined): LoopSpan {
 // (never removed). Deep-linked via &mode= (omitted for the radar default);
 // legacy &tab=model links map to models.
 
-export const LIVE_MODES = ['radar', 'models', 'satellite', 'obs', 'soundings'] as const;
+export const LIVE_MODES = ['radar', 'models', 'satellite', 'obs', 'soundings', 'nadocast'] as const;
 export type LiveMode = (typeof LIVE_MODES)[number];
 
 export function parseLiveMode(v: string | null | undefined): LiveMode {
-  return v === 'models' || v === 'satellite' || v === 'obs' || v === 'soundings' ? v : 'radar';
+  return v === 'models' || v === 'satellite' || v === 'obs' || v === 'soundings' || v === 'nadocast'
+    ? v
+    : 'radar';
 }
 
 /** Which map feature families a mode shows. Everything not listed true here
@@ -317,6 +319,36 @@ export function bboxOfGeometry(g: Geometry | null | undefined): Bbox | null {
   return [w, s, e, n];
 }
 
+// ------------------------------------------------- sounding deep links
+// SOUNDINGS-mode observed-RAOB deep link: `obs:KOUN` opens the station at
+// its latest cycle; `obs:KOUN@2026-08-07T00:00:00Z` pins an exact 00/12Z
+// cycle (raob.sounding requires one). Legacy `model:…` tokens (removed with
+// model soundings) parse to null and no-op gracefully.
+
+export interface ObsSndLink {
+  station: string; // 4-char RAOB id
+  /** Exact 00/12Z cycle (ISO UTC); null = latest cycle. */
+  valid: string | null;
+}
+
+const OBS_SND_RE = /^obs:([A-Z0-9]{4})(?:@(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?Z))?$/;
+
+export function parseObsSndLink(v: string | null | undefined): ObsSndLink | null {
+  if (!v) return null;
+  const m = OBS_SND_RE.exec(v.trim());
+  if (!m) return null;
+  if (m[2] == null) return { station: m[1], valid: null };
+  const d = new Date(m[2]);
+  // Exact 00Z/12Z cycles only — anything else can never have a real profile.
+  if (!Number.isFinite(d.getTime())) return null;
+  if (d.getUTCHours() % 12 !== 0 || d.getUTCMinutes() !== 0 || d.getUTCSeconds() !== 0) return null;
+  return { station: m[1], valid: m[2] };
+}
+
+export function serializeObsSndLink(station: string, valid: string | null): string {
+  return valid ? `obs:${station}@${valid}` : `obs:${station}`;
+}
+
 // ------------------------------------------------------------- url state
 export interface LiveUrlState {
   lng: number;
@@ -339,6 +371,10 @@ export interface LiveUrlState {
   span: LoopSpan;
   /** Basemap selection (dark|satellite). */
   basemap: BasemapId;
+  /** SOUNDINGS-mode observed-RAOB deep link token (`obs:KOUN[@ISO]`,
+   * validated by parseObsSndLink); null when absent or invalid — legacy
+   * `model:…` links included, which therefore no-op cleanly. */
+  snd: string | null;
 }
 
 export function parseLiveDay(v: string | null): 1 | 2 | 3 {
@@ -357,6 +393,7 @@ export function parseLiveUrl(search: string): LiveUrlState | null {
   const storm = p.get('storm');
   const t = p.get('t');
   const radar = p.get('radar');
+  const snd = p.get('snd')?.trim() || null;
   return {
     lat,
     lng,
@@ -370,6 +407,7 @@ export function parseLiveUrl(search: string): LiveUrlState | null {
     basemap: parseBasemap(p.get('basemap')),
     // &mode= wins; legacy &tab=model deep links land on MODELS.
     mode: parseLiveMode(p.get('mode') ?? (p.get('tab') === 'model' ? 'models' : null)),
+    snd: snd && parseObsSndLink(snd) ? snd : null,
   };
 }
 
@@ -389,11 +427,11 @@ export interface LiveUrlExtras {
   mode?: LiveMode;
   /** OBS-mode product (radar.ts ObsProduct); omitted when the default. */
   obs?: string | null;
-  /** SOUNDINGS-mode model point sounding (msounding.ts format
-   * `model:hrrr@35.2,-97.45`); omitted when no model sounding is open. */
+  /** SOUNDINGS-mode observed-RAOB deep link (parseObsSndLink format
+   * `obs:KOUN[@2026-08-07T00:00:00Z]`); omitted when no station is open. */
   snd?: string | null;
   /** Full-window sounding modal open (v12 Wave 3C); '1' = open. Extends
-   * snd= (model modal) — alone it opens the observed-RAOB default. */
+   * snd= (that station/cycle) — alone it opens the observed-RAOB default. */
   sndview?: string | null;
   /** Dual-pane compare (v11 Wave 2A): right pane's mode while split;
    * omitted = single pane (panes.ts parsePaneParam on load). */

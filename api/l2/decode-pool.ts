@@ -35,6 +35,7 @@
 // build step.
 
 import * as fs from "node:fs";
+import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { createVolumeStore } from "./volume-store";
 import type {
@@ -84,11 +85,22 @@ function defaultWorkerFile(): string {
   return new URL("./l2-decode-worker.mjs", import.meta.url).pathname;
 }
 
-/** Stable pin: (site|stamp) → worker slot index. */
+/** Stable pin: a key (SITE id for lane assignment — v14 Wave 8) → worker
+ * slot index. */
 function pinOf(key: string, size: number): number {
   let h = 5381;
   for (let i = 0; i < key.length; i++) h = ((h << 5) + h + key.charCodeAt(i)) | 0;
   return (h >>> 0) % size;
+}
+
+/** Default pool size from available parallelism (min 2, max 4), reserving
+ * one core for the main event loop. v14 Wave 8: the old fixed size of 2
+ * thrashed — with per-worker volume stores and (site|stamp) hashing, two
+ * active sites' 12-frame loops scattered across two lanes and every other
+ * frame paid a ~2 s re-decode + 7–16 MB re-transfer. */
+export function defaultEnginePoolSize(parallelism: number = os.availableParallelism()): number {
+  const n = Number.isFinite(parallelism) && parallelism > 0 ? Math.floor(parallelism) : 2;
+  return Math.min(4, Math.max(2, n - 1));
 }
 
 type Task =
@@ -149,9 +161,9 @@ export function createEnginePool(opts: EnginePoolOptions = {}): EnginePool {
   }
 
   /** Render routing: any worker KNOWN to hold the volume — idle first, then
-   * least-loaded; none → the pinned worker (it will answer "missing" and
-   * the manager re-registers). */
-  function renderPin(key: string): number {
+   * least-loaded; none → the site's pinned worker (it will answer "missing"
+   * and the manager re-registers it there). */
+  function renderPin(key: string, site: string): number {
     let best = -1;
     let bestLoad = Infinity;
     for (let i = 0; i < size; i++) {
@@ -164,7 +176,7 @@ export function createEnginePool(opts: EnginePoolOptions = {}): EnginePool {
         best = i;
       }
     }
-    return best >= 0 ? best : pinOf(key, size);
+    return best >= 0 ? best : pinOf(site, size);
   }
 
   function pumpInline(pin: number): void {
@@ -288,7 +300,11 @@ export function createEnginePool(opts: EnginePoolOptions = {}): EnginePool {
     },
     register(req) {
       const task: Task = { kind: "register", req, broadcast: req.replicate === true };
-      const pinned = pinOf(taskKey(task), size);
+      // v14 Wave 8: pin by SITE, not (site|stamp) — a 12-frame loop's
+      // volumes then all live on ONE worker's store (cap ≥ loop frames +
+      // headroom), instead of half the loop re-registering onto a second
+      // worker every frame (~2 s re-decode + 7–16 MB re-transfer per frame).
+      const pinned = pinOf(task.req.site, size);
       if (useWorkers && task.broadcast && size > 1) {
         // Latest (all-moments) volume → every worker, so tile bursts fan
         // out across the pool. The pinned slot's result is authoritative;
@@ -305,7 +321,7 @@ export function createEnginePool(opts: EnginePoolOptions = {}): EnginePool {
     },
     render(req) {
       const task: Task = { kind: "render", req };
-      const pin = useWorkers ? renderPin(taskKey(task)) : pinOf(taskKey(task), size);
+      const pin = useWorkers ? renderPin(taskKey(task), task.req.site) : pinOf(task.req.site, size);
       return enqueueAt(task, pin) as Promise<RenderTileOutcome>;
     },
     async close() {

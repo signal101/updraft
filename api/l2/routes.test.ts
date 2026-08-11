@@ -179,8 +179,7 @@ describe.skipIf(loadFixture() === null)("l2 routes with mocked TDS (KOHX fixture
   }) as unknown as typeof fetch;
 
   // No storm-motion sounding in tests — SRV honesty path (motion: null).
-  const noSounding = (() =>
-    Promise.resolve({ ok: false as const, reason: "test stub" })) as never;
+  const noSounding = () => Promise.resolve(null);
 
   async function readyApp(managerOpts: Record<string, unknown> = {}) {
     const manager = createL2Manager({

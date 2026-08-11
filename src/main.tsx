@@ -26,3 +26,19 @@ requestAnimationFrame(() => {
     /* ignore */
   }
 });
+
+// Idle-prefetch the maplibre chunk: it's a lazy ~800 KB dynamic import that
+// every /live visit needs. Fetching it while the browser is idle (after the
+// shell paints) takes it off the critical path without competing with boot.
+// (A static <link rel="prefetch"> can't name the content-hashed chunk.)
+{
+  const prefetchMaplibre = () => {
+    void import('maplibre-gl').catch(() => {
+      /* best-effort warm — the real import retries on demand */
+    });
+  };
+  const ric = (window as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+    .requestIdleCallback;
+  if (ric) ric(prefetchMaplibre, { timeout: 4000 });
+  else window.setTimeout(prefetchMaplibre, 2500);
+}

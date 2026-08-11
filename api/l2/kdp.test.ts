@@ -3,7 +3,7 @@
 // fixture-backed sanity pass over the real KOHX PHI moment (CI-safe skip).
 
 import * as fs from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { decodeVolume, momentValue } from "./decoder";
 import {
   KDP_QUANT_OFFSET,
@@ -102,7 +102,11 @@ describe("quantization round-trip", () => {
 });
 
 describe.skipIf(loadFixture() === null)("deriveKdpMoment (KOHX fixture)", () => {
-  const vol = decodeVolume(loadFixture()!, { moments: ["PHI", "REF", "RHO"] });
+  // Lazy decode — see decoder.test.ts; skipIf callbacks still run at collection.
+  let vol!: ReturnType<typeof decodeVolume>;
+  beforeAll(() => {
+    vol = decodeVolume(loadFixture()!, { moments: ["PHI", "REF", "RHO"] });
+  });
 
   it("derives a full-cut KDP moment with plausible physical stats", () => {
     const cut = vol.cuts.find((c) => c.cut === 1)!; // 0.53° surveillance cut

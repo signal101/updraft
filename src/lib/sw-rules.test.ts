@@ -15,7 +15,10 @@ import {
   isStaleUpdraftCache,
   isTileHost,
   swCacheNames,
+  swParseMaxAgeSec,
   swRouteFor,
+  swTileFreshUntilMs,
+  swTileServeFresh,
   tileCacheTrimCount,
 } from './sw-rules';
 import { FRAME_TTL_MS } from './frames';
@@ -69,9 +72,8 @@ describe('swRouteFor', () => {
     expect(swRouteFor(new URL(`${ORIGIN}/api/tiles/glm/3/2/4.png`), 'POST', ORIGIN)).toBe('pass-through');
   });
 
-  it('never caches non-GETs (sounding/mcd POSTs pass straight through)', () => {
+  it('never caches non-GETs (mcd POSTs pass straight through)', () => {
     expect(swRouteFor(new URL(`${ORIGIN}/api/trpc/spc.mcd`), 'POST', ORIGIN)).toBe('pass-through');
-    expect(swRouteFor(new URL(`${ORIGIN}/api/models/sounding`), 'POST', ORIGIN)).toBe('pass-through');
     expect(swRouteFor(new URL(`https://mesonet.agron.iastate.edu/cache/tile.py/x.png`), 'POST', ORIGIN)).toBe(
       'pass-through',
     );
@@ -151,9 +153,40 @@ describe('cache windows + trim', () => {
   it('frame cache freshness is the server content bucket, cap covers two buckets (v14 Wave 6)', () => {
     // Single source of truth: src/lib/frames.ts FRAME_TTL_MS.
     expect(SW_FRAME_TTL_MS).toBe(FRAME_TTL_MS);
-    expect(SW_FRAME_TTL_MS).toBe(240_000);
+    expect(SW_FRAME_TTL_MS).toBe(300_000);
     // 15 regions × 10 offsets = 150 frames per bucket; cap ≥ 2 buckets.
     expect(SW_FRAME_CACHE_MAX).toBeGreaterThanOrEqual(300);
+  });
+
+  it('swParseMaxAgeSec reads the origin max-age contract', () => {
+    expect(swParseMaxAgeSec('public, max-age=300')).toBe(300);
+    expect(swParseMaxAgeSec('public, max-age=86400, immutable')).toBe(86400);
+    expect(swParseMaxAgeSec('MAX-AGE=60')).toBe(60);
+    expect(swParseMaxAgeSec('no-store')).toBeNull();
+    expect(swParseMaxAgeSec('max-age=0')).toBeNull();
+    expect(swParseMaxAgeSec(null)).toBeNull();
+  });
+
+  it('swTileFreshUntilMs honors origin max-age over the 24 h blanket window (v14 Wave 8)', () => {
+    const t0 = 1_800_000_000_000;
+    // Non-timestamped "latest" products (site RIDGE -0, MRMS q2, GLM/sat
+    // latest) carry ~5-min max-ages — they must go stale after 5 min, not 24 h.
+    expect(swTileFreshUntilMs(t0, 'public, max-age=300')).toBe(t0 + 300_000);
+    // Timestamped immutable frames keep their 24 h serve window.
+    expect(swTileFreshUntilMs(t0, 'public, max-age=86400, immutable')).toBe(t0 + 86_400_000);
+    // Headerless/opaque fallback stays 24 h.
+    expect(swTileFreshUntilMs(t0, null)).toBe(t0 + SW_TILE_MAX_AGE_MS);
+  });
+
+  it('swTileServeFresh serves first only inside the fresh-until stamp', () => {
+    const t0 = 1_800_000_000_000;
+    const until = swTileFreshUntilMs(t0, 'public, max-age=300');
+    expect(swTileServeFresh(until, 60_000, t0 + 60_000)).toBe(true); // inside origin window
+    expect(swTileServeFresh(until, 301_000, t0 + 301_000)).toBe(false); // past origin max-age
+    // Legacy entries (no stamp): 24 h age window, age-unknown = always fresh.
+    expect(swTileServeFresh(null, 60_000, t0 + 60_000)).toBe(true);
+    expect(swTileServeFresh(null, SW_TILE_MAX_AGE_MS + 1, t0 + SW_TILE_MAX_AGE_MS + 1)).toBe(false);
+    expect(swTileServeFresh(null, null, t0 + 999_000_000)).toBe(true);
   });
 
   it('frameSwSameBucket serves instantly only inside the current bucket', () => {

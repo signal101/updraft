@@ -7,15 +7,15 @@
 // swaps them atomically — zero per-pan requests.
 //
 // Freshness model: mXXm WMS layers roll to a new snapshot every 5-min
-// boundary under a STABLE URL, so cache keys include the absolute 4-min
-// bucket the image was fetched in (frameCacheBucket). Within a bucket the
-// entry is served from mem/disk; at the roll the key changes and one new
-// upstream render is fetched (never more than ~4 min stale, never
-// refetched within a bucket). If the upstream render fails outright, the
-// previous bucket's image is served marked stale — a slightly-old complete
-// frame beats a hole in the loop.
+// boundary under a STABLE URL, so cache keys include the absolute 5-min
+// bucket the image was fetched in (frameCacheBucket — aligned with IEM's
+// roll). Within a bucket the entry is served from mem/disk; at the roll the
+// key changes and one new upstream render is fetched (never more than ~5
+// min stale, never refetched within a bucket). If the upstream render fails
+// outright, the previous bucket's image is served marked stale — a
+// slightly-old complete frame beats a hole in the loop.
 //
-// Fair-load note: steady state is 150 renders per 4-min bucket ≈ 0.6
+// Fair-load note: steady state is 150 renders per 5-min bucket ≈ 0.5
 // req/s against IEM's WMS, comparable to one busy tile client; the
 // warmer's concurrency is capped and its timer is unref'd.
 
@@ -24,6 +24,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Hono } from "hono";
+import type { Context } from "hono";
 import type { HttpBindings } from "@hono/node-server";
 import {
   FRAME_IMAGE_PX,
@@ -37,18 +38,23 @@ import {
   type FrameOffset,
   type FrameRegion,
 } from "../../src/lib/frames";
+import { etagMatches, weakEtag } from "../etag";
 import { USER_AGENT } from "./upstream";
 
 /** WMS renders measured 2–10 s at 1024 px — worse than the tile proxy's
  * 12 s budget under IEM load, so frames get 20 s. */
 export const FRAME_UPSTREAM_TIMEOUT_MS = 20_000;
+/** Hi-DPI (2048 px) WMS renders take 35 s+ uncached upstream — the 20 s std
+ * budget made EVERY first hi frame time out (v14 Wave 8 audit). 45 s + the
+ * stale fallback keeps hi-DPI honest: slow, never dead. */
+export const FRAME_UPSTREAM_TIMEOUT_HI_MS = 45_000;
 export const FRAME_UPSTREAM_ATTEMPTS = 2;
 export const FRAME_RETRY_DELAY_MS = 250;
 const MAX_FRAME_BYTES = 4 * 1024 * 1024;
 /** 2 full buckets (300) + margin so a rolling bucket never evicts the
  * stale-fallback copy from memory. */
 export const FRAME_MEM_CAP = 340;
-/** How many buckets back the stale fallback may reach (2 ≈ 8–12 min old
+/** How many buckets back the stale fallback may reach (2 ≈ 10–15 min old
  * worst case — visibly old but a complete, correctly-georeferenced frame). */
 export const FRAME_STALE_BUCKETS = 2;
 
@@ -67,6 +73,9 @@ export interface FrameProxyOptions {
   attempts?: number;
   retryDelayMs?: number;
   timeoutMs?: number;
+  /** Upstream timeout for the 2048 px hi variant (default
+   * FRAME_UPSTREAM_TIMEOUT_HI_MS — 2048 px renders run 35 s+ uncached). */
+  timeoutMsHi?: number;
 }
 
 export function defaultFrameCacheDir(): string {
@@ -108,6 +117,7 @@ export function createFrameProxy(opts: FrameProxyOptions = {}): FrameProxy {
   const attempts = Math.max(1, opts.attempts ?? FRAME_UPSTREAM_ATTEMPTS);
   const retryDelayMs = opts.retryDelayMs ?? FRAME_RETRY_DELAY_MS;
   const timeoutMs = opts.timeoutMs ?? FRAME_UPSTREAM_TIMEOUT_MS;
+  const timeoutMsHi = opts.timeoutMsHi ?? FRAME_UPSTREAM_TIMEOUT_HI_MS;
 
   const mem = new Map<string, StoredFrame>();
   const diskIndex = new Map<string, { meta: DiskMeta; lastAccess: number }>();
@@ -227,11 +237,11 @@ export function createFrameProxy(opts: FrameProxyOptions = {}): FrameProxy {
 
   const inflight = new Map<string, Promise<StoredFrame | null>>();
 
-  async function fetchOnce(url: string): Promise<Uint8Array | null> {
+  async function fetchOnce(url: string, budgetMs: number): Promise<Uint8Array | null> {
     try {
       const res = await fetchImpl(url, {
         headers: { "User-Agent": USER_AGENT, Accept: "image/png,image/*" },
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(budgetMs),
       });
       // WMS render failures (5xx) fall through to retry/stale/502 — a
       // never-cached region must not poison the cache with an error body.
@@ -244,9 +254,9 @@ export function createFrameProxy(opts: FrameProxyOptions = {}): FrameProxy {
     }
   }
 
-  async function fetchUpstream(url: string): Promise<Uint8Array | null> {
+  async function fetchUpstream(url: string, budgetMs: number): Promise<Uint8Array | null> {
     for (let attempt = 1; ; attempt++) {
-      const body = await fetchOnce(url);
+      const body = await fetchOnce(url, budgetMs);
       if (body || attempt >= attempts) return body;
       await new Promise((r) => setTimeout(r, retryDelayMs));
     }
@@ -277,7 +287,7 @@ export function createFrameProxy(opts: FrameProxyOptions = {}): FrameProxy {
       let p = inflight.get(key);
       if (!p) {
         const url = frameWmsUrl(region, offset, hi ? FRAME_IMAGE_PX_HI : FRAME_IMAGE_PX);
-        p = fetchUpstream(url)
+        p = fetchUpstream(url, hi ? timeoutMsHi : timeoutMs)
           .then((body) => {
             if (!body) return null;
             const frame: StoredFrame = {
@@ -392,51 +402,44 @@ export function registerFrameRoutes(
   proxy: FrameProxy = createFrameProxy(),
   now: () => number = () => Date.now(),
 ): void {
+  const handler = (hi: boolean) => async (c: Context) => {
+    const region = c.req.param("region");
+    const offsetFile = c.req.param("offsetFile");
+    const parsed = region && offsetFile ? parseFrameRequest(region, offsetFile) : null;
+    if (!parsed) {
+      return c.json({ error: "frame path not allowed" }, 400);
+    }
+    const resolved = await proxy.get(parsed.region, parsed.offset, hi);
+    if (!resolved) {
+      return c.json({ error: "upstream frame unavailable" }, 502);
+    }
+    const { frame, via } = resolved;
+    const maxAge = via === "stale" ? FRAME_STALE_MAX_AGE_SEC : frameFreshMaxAgeSec(now());
+    const cacheControl = `public, max-age=${maxAge}`;
+    // Weak ETag keyed on path + storedAt: repeat serves of the same bucket's
+    // frame revalidate free (304), a bucket roll yields a new tag.
+    const etag = weakEtag(c.req.path, frame.storedAt);
+    if (etagMatches(c.req.header("if-none-match"), etag)) {
+      return new Response(null, {
+        status: 304,
+        headers: { etag, "cache-control": cacheControl, "access-control-allow-origin": "*" },
+      });
+    }
+    return new Response(frame.body as unknown as ConstructorParameters<typeof Response>[0], {
+      status: 200,
+      headers: {
+        "content-type": frame.contentType,
+        "cache-control": cacheControl,
+        "access-control-allow-origin": "*",
+        "x-updraft-cache": via,
+        etag,
+        ...(via === "stale" ? { "x-updraft-stale": "1" } : {}),
+      },
+    });
+  };
+
   // 2048 px viewport-detail variant (v14 Wave 7) — same doctrine, separate
   // namespace; lazily cached (the warmer can't know user viewports).
-  app.get("/api/frames/n0q/hi/:region/:offsetFile", async (c) => {
-    const parsed = parseFrameRequest(c.req.param("region"), c.req.param("offsetFile"));
-    if (!parsed) {
-      return c.json({ error: "frame path not allowed" }, 400);
-    }
-    const resolved = await proxy.get(parsed.region, parsed.offset, true);
-    if (!resolved) {
-      return c.json({ error: "upstream frame unavailable" }, 502);
-    }
-    const { frame, via } = resolved;
-    const maxAge = via === "stale" ? FRAME_STALE_MAX_AGE_SEC : frameFreshMaxAgeSec(now());
-    return new Response(frame.body as unknown as ConstructorParameters<typeof Response>[0], {
-      status: 200,
-      headers: {
-        "content-type": frame.contentType,
-        "cache-control": `public, max-age=${maxAge}`,
-        "access-control-allow-origin": "*",
-        "x-updraft-cache": via,
-        ...(via === "stale" ? { "x-updraft-stale": "1" } : {}),
-      },
-    });
-  });
-
-  app.get("/api/frames/n0q/:region/:offsetFile", async (c) => {
-    const parsed = parseFrameRequest(c.req.param("region"), c.req.param("offsetFile"));
-    if (!parsed) {
-      return c.json({ error: "frame path not allowed" }, 400);
-    }
-    const resolved = await proxy.get(parsed.region, parsed.offset);
-    if (!resolved) {
-      return c.json({ error: "upstream frame unavailable" }, 502);
-    }
-    const { frame, via } = resolved;
-    const maxAge = via === "stale" ? FRAME_STALE_MAX_AGE_SEC : frameFreshMaxAgeSec(now());
-    return new Response(frame.body as unknown as ConstructorParameters<typeof Response>[0], {
-      status: 200,
-      headers: {
-        "content-type": frame.contentType,
-        "cache-control": `public, max-age=${maxAge}`,
-        "access-control-allow-origin": "*",
-        "x-updraft-cache": via,
-        ...(via === "stale" ? { "x-updraft-stale": "1" } : {}),
-      },
-    });
-  });
+  app.get("/api/frames/n0q/hi/:region/:offsetFile", handler(true));
+  app.get("/api/frames/n0q/:region/:offsetFile", handler(false));
 }

@@ -77,11 +77,19 @@ describe("frame routes", () => {
     expect(a.status).toBe(200);
     expect(a.headers.get("content-type")).toBe("image/png");
     expect(a.headers.get("x-updraft-cache")).toBe("origin");
-    // 5 s into the bucket → max-age = 235 s (revalidate exactly at the roll).
-    expect(a.headers.get("cache-control")).toBe("public, max-age=235");
+    // 5 s into the bucket → max-age = 295 s (revalidate exactly at the roll).
+    expect(a.headers.get("cache-control")).toBe("public, max-age=295");
     const b = await app.request("/api/frames/n0q/3/m10m.png");
     expect(b.status).toBe(200);
     expect(b.headers.get("x-updraft-cache")).toBe("mem");
+    // v14 Wave 8: weak ETag — a conditional revalidation of the same cached
+    // bucket costs a 304 (no body), and a bucket roll yields a NEW tag.
+    const etag = b.headers.get("etag");
+    expect(etag).toMatch(/^W\/"/);
+    const cond = await app.request("/api/frames/n0q/3/m10m.png", { headers: { "if-none-match": etag! } });
+    expect(cond.status).toBe(304);
+    expect(cond.headers.get("etag")).toBe(etag);
+    expect(calls).toBe(1); // still a single upstream render
     expect(calls).toBe(1);
 
     // The bucket rolls → exactly one new upstream render.
@@ -192,8 +200,8 @@ describe("frame cache helpers", () => {
 
   it("frameFreshMaxAgeSec counts down to the bucket roll", () => {
     const bucket = frameCacheBucket(T0);
-    expect(frameFreshMaxAgeSec(bucket * FRAME_TTL_MS)).toBe(240);
-    expect(frameFreshMaxAgeSec(bucket * FRAME_TTL_MS + 100_000)).toBe(140);
+    expect(frameFreshMaxAgeSec(bucket * FRAME_TTL_MS)).toBe(300);
+    expect(frameFreshMaxAgeSec(bucket * FRAME_TTL_MS + 100_000)).toBe(200);
     expect(frameFreshMaxAgeSec(bucket * FRAME_TTL_MS + FRAME_TTL_MS - 1)).toBe(1);
   });
 });

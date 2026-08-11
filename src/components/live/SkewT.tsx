@@ -39,14 +39,6 @@ export interface SkewTProps {
   analysis: SoundingAnalysis;
   /** ExplainDrawer bridge: chip click → hookId (e.g. 'sounding.cape'). */
   onExplain: (hookId: string, contextLabel: string) => void;
-  /** 'model' (v11 Wave 1D): gridded point sounding — parcel path, CAPE/CIN
-   * fills and LCL/LFC/EL markers are hidden (parcel math is out of scope on
-   * model grids; HRRR serves only 5 isobaric levels). Traces, wind barbs,
-   * hodograph and RM marker render identically. */
-  variant?: 'observed' | 'model';
-  /** Model-mode chip set (freezing level / SRH / shear / surface readouts);
-   * overrides the observed parcel-index chips. */
-  chipsOverride?: ChipSpec[];
   className?: string;
 }
 
@@ -169,34 +161,31 @@ function levelMarkers(a: SoundingAnalysis): LevelMarker[] {
  * renderer at a larger size. */
 export function SkewTSvg({
   a,
-  variant = 'observed',
   svgClassName,
 }: {
   a: SoundingAnalysis;
-  variant?: 'observed' | 'model';
   /** Optional override for the <svg> class (e.g. height-capped in the modal). */
   svgClassName?: string;
 }) {
-  const isModel = variant === 'model';
   const tPath = useMemo(() => tracePath(a.levels, 'tC', PLOT), [a]);
   const tdPath = useMemo(() => tracePath(a.levels, 'tdC', PLOT), [a]);
-  const pPath = useMemo(() => (isModel ? '' : parcelPath(a.sb.path, PLOT)), [a, isModel]);
+  const pPath = useMemo(() => parcelPath(a.sb.path, PLOT), [a]);
   const capeArea = useMemo(
     () =>
-      !isModel && a.sb.lfcPres != null && a.sb.elPres != null
+      a.sb.lfcPres != null && a.sb.elPres != null
         ? areaBetweenPath(a.sb.path, a.levels, a.sb.lfcPres, a.sb.elPres, PLOT)
         : '',
-    [a, isModel],
+    [a],
   );
   const cinArea = useMemo(
     () =>
-      !isModel && a.sb.lfcPres != null && a.sb.cin < -5
+      a.sb.lfcPres != null && a.sb.cin < -5
         ? areaBetweenPath(a.sb.path, a.levels, a.sfcPres, a.sb.lfcPres, PLOT)
         : '',
-    [a, isModel],
+    [a],
   );
   const barbs = useMemo(() => barbLevels(a.levels), [a]);
-  const markers = useMemo(() => (isModel ? [] : levelMarkers(a)), [a, isModel]);
+  const markers = useMemo(() => levelMarkers(a), [a]);
 
   return (
     <svg
@@ -464,12 +453,12 @@ function HodographSvg({ a }: { a: SoundingAnalysis }) {
   );
 }
 
-export default function SkewT({ analysis, onExplain, variant = 'observed', chipsOverride, className }: SkewTProps) {
+export default function SkewT({ analysis, onExplain, className }: SkewTProps) {
   const a = analysis;
-  const chipSet = chipsOverride ?? chips(a);
+  const chipSet = chips(a);
   return (
     <div className={cn('min-w-0', className)}>
-      <SkewTSvg a={a} variant={variant} />
+      <SkewTSvg a={a} />
 
       {/* hodograph + storm motion */}
       <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">

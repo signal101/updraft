@@ -323,9 +323,9 @@ export interface WindLevel {
 }
 
 // windColumn/interpWind/bulkShear/meanWind/bunkersRightMover/srh are exported
-// (v11 Wave 1D) so the model point-sounding path (src/lib/msounding.ts) can
-// run the SAME validated hodograph kinematics on gridded profiles instead of
-// duplicating them. Physics unchanged.
+// so the hodograph views (SoundingModal) and the server-side SRV storm-motion
+// port (api/l2/srv.ts mirrors this math) run the SAME validated kinematics.
+// Physics unchanged.
 export function windColumn(levels: CleanLevel[], sfcHghtM: number): WindLevel[] {
   return levels
     .filter((l) => l.hght != null && l.uKt != null && l.vKt != null)

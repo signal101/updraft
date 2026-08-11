@@ -7,7 +7,7 @@ import { registerModelRoutes } from "./weather/models-router";
 import { registerLsrRoutes } from "./weather/lsr";
 import { registerNexradRoutes } from "./weather/nexrad";
 import { registerSatRoutes } from "./weather/sat";
-import { registerMsoundingRoutes } from "./weather/msounding";
+import { ensureSharppyStackStaged, registerSharppyRoutes } from "./weather/sharppy";
 import { createTileProxy, registerTileRoutes, startRidgeWarmer } from "./weather/tiles";
 import { createFrameProxy, registerFrameRoutes, startFrameWarmer } from "./weather/frames";
 import { getNadocastImage, validateImageParams } from "./weather/nadocast";
@@ -37,8 +37,8 @@ registerLsrRoutes(app);
 registerNexradRoutes(app);
 // RealEarth satellite times proxy (plain GET) — also before the catch-all.
 registerSatRoutes(app);
-// Model point soundings (plain GET JSON) — same.
-registerMsoundingRoutes(app);
+// SHARPpy observed-sounding PNG renderer (plain GET for <img> tags) — same.
+registerSharppyRoutes(app);
 // Two-tier cached radar/satellite/GLM tile proxy (plain GET PNG) — same.
 // ONE shared proxy instance so the background ridge warmer (production
 // block below) heats the exact cache the routes serve from.
@@ -109,6 +109,10 @@ if (env.isProduction) {
   // v14 Wave 6: keep the current bucket's 150 national-radar frames hot —
   // first-visit users must never pay the 2–10 s cold WMS render per region.
   startFrameWarmer(frameProxy);
+  // SHARPpy: fire-and-forget staging of the vendored python stack off the
+  // (flaky) FUSE mount onto local disk. Never blocks boot; the first sharppy
+  // request piggybacks on the same memoized in-flight copy.
+  void ensureSharppyStackStaged().catch(() => {});
 
   const port = parseInt(process.env.PORT || "3000");
   serve({ fetch: app.fetch, port }, () => {

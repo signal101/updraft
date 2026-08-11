@@ -11,6 +11,16 @@
     <meta name="theme-color" content="#0A101D" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Tile/frame hosts: warm DNS+TLS before the map's first requests
+         (removes ~100-300 ms of handshake from first paint per host). -->
+    <link rel="dns-prefetch" href="https://mesonet.agron.iastate.edu" />
+    <link rel="preconnect" href="https://mesonet.agron.iastate.edu" crossorigin />
+    <link rel="dns-prefetch" href="https://realearth.ssec.wisc.edu" />
+    <link rel="preconnect" href="https://realearth.ssec.wisc.edu" crossorigin />
+    <link rel="dns-prefetch" href="https://basemaps.cartocdn.com" />
+    <link rel="preconnect" href="https://basemaps.cartocdn.com" crossorigin />
+    <link rel="dns-prefetch" href="https://server.arcgisonline.com" />
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
     <!-- Fonts load non-blocking: a slow font host must never hold first paint.
          display=swap handles the swap once the CSS arrives. -->
     <link

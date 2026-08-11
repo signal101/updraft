@@ -16,6 +16,7 @@ const MODE_LABELS: Record<LiveMode, string> = {
   satellite: 'Satellite',
   obs: 'Obs',
   soundings: 'Soundings',
+  nadocast: 'Nadocast',
 };
 
 /** Keyboard shortcut per mode (guarded in Live.tsx — never fires in
@@ -26,6 +27,7 @@ const MODE_KEYS: Record<LiveMode, string> = {
   satellite: 's',
   obs: 'o',
   soundings: 'u',
+  nadocast: 'd',
 };
 
 export default function ModeSwitcher({

@@ -172,6 +172,14 @@ describe("tile proxy routes", () => {
     expect(b.status).toBe(200);
     expect(calls).toBe(1); // second hit came from cache
     expect(["mem", "disk"]).toContain(b.headers.get("x-updraft-cache"));
+    // v14 Wave 8: weak ETag — conditional revalidation of the same cached
+    // tile costs a 304 (no body) instead of a full re-serve.
+    const etag = b.headers.get("etag");
+    expect(etag).toMatch(/^W\/"/);
+    const cond = await app.request(url, { headers: { "if-none-match": etag! } });
+    expect(cond.status).toBe(304);
+    expect(cond.headers.get("etag")).toBe(etag);
+    expect(calls).toBe(1); // a 304 never touches upstream
   });
 
   it("dedups parallel in-flight requests for the same tile", async () => {

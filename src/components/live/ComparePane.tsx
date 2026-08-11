@@ -23,8 +23,7 @@ import type { BasemapId, LiveMode, LoopSpan, RadarFrame } from '@/lib/map-utils'
 import { DEFAULT_OBS, DEFAULT_RADAR, SITE_PRODUCT_META } from '@/lib/radar';
 import type { ObsProduct, RadarSource } from '@/lib/radar';
 import { DEFAULT_MODEL, FIELDS, MODELS, forecastHour, serializeModel } from '@/lib/models';
-import type { ModelId, ModelSelection } from '@/lib/models';
-import type { MsndSelection } from '@/lib/msounding';
+import type { ModelSelection } from '@/lib/models';
 import type { SndViewTarget } from '@/components/live/SoundingModal';
 import { DEFAULT_SAT, SAT_PRODUCTS, SAT_SATELLITE_META, satProductId } from '@/lib/satellite';
 import type { SatFrame, SatSelection } from '@/lib/satellite';
@@ -43,7 +42,7 @@ import { useSiteTileVerdict } from '@/components/live/useSiteTiles';
 import { useL2Status } from '@/components/live/useL2Status';
 import { l2ChipModel } from '@/lib/l2';
 import { effectiveOverlays, readOverlayPrefs, writeOverlayPref, OVERLAY_KEYS } from '@/lib/overlays';
-import type { OverlayKey, OverlayState } from '@/lib/overlays';
+import type { LayerPrefKey, LayerPrefs, OverlayState } from '@/lib/overlays';
 
 const LiveMap = lazy(() => import('@/components/live/LiveMap'));
 
@@ -54,10 +53,7 @@ export interface ComparePanePanel {
   soundingsProps: {
     station: string | null;
     onStationChange: (id: string) => void;
-    modelSnd: MsndSelection | null;
-    onModelSndChange: (model: ModelId) => void;
-    onModelSndClose: () => void;
-    onOpenFullView?: () => void;
+    onOpenFullView?: (view: { station: string | null; valid: string | null }) => void;
   };
   /** Route a "zoom to selection" request at this pane's map. */
   fitToGeometry: (g: Geometry) => void;
@@ -80,8 +76,8 @@ export interface ComparePaneProps {
   onLabelsVisible: (v: boolean) => void;
   reducedClutter: boolean;
   onReducedClutter: (v: boolean) => void;
-  /** Map hits route to the shared explain drawer / selection (Live.tsx). */
-  onHit: (hit: MapHit | null) => void;
+  /** Map hits route to the shared alert-card stack / selection (Live.tsx). */
+  onHit: (hits: MapHit[]) => void;
   /** Amber highlight for THIS pane's selection (null when the left pane owns it). */
   selectedGeometry: Geometry | null;
   onMapReady: (map: MLMap | null) => void;
@@ -107,7 +103,6 @@ export default function ComparePane(props: ComparePaneProps) {
   const satDroppedStampsRef = useRef<Set<string>>(new Set());
   const [satDropped, setSatDropped] = useState(0);
   const [soundingStation, setSoundingStation] = useState<string | null>(null);
-  const [modelSnd, setModelSnd] = useState<MsndSelection | null>(null);
   const [modelSel, setModelSel] = useState<ModelSelection | null>(null);
   const [modelRunToken, setModelRunToken] = useState<string | null>(null);
   const [modelOpacity, setModelOpacity] = useState(FIELDS.refc.defaultOpacity);
@@ -129,6 +124,14 @@ export default function ComparePane(props: ComparePaneProps) {
   const [nearestChip, setNearestChip] = useState<string | null>(null);
   const [fit, setFit] = useState<{ nonce: number; bounds: [number, number, number, number] } | null>(null);
   const [siteTick, setSiteTick] = useState(0);
+  // Same 2-min "latest" roll as the left pane (v14 Wave 8): OBS-mode
+  // MRMS/EET tiles carry no time token, so the source re-keys on a tick.
+  const [obsTick, setObsTick] = useState(0);
+  useEffect(() => {
+    if (mode !== 'obs') return;
+    const id = window.setInterval(() => setObsTick((t) => t + 1), 120_000);
+    return () => window.clearInterval(id);
+  }, [mode]);
 
   const radarRef = useRef(radarSource);
   radarRef.current = radarSource;
@@ -138,49 +141,84 @@ export default function ComparePane(props: ComparePaneProps) {
   loopSpanRef.current = loopSpan;
 
   // ------------------------------------------------------------- data plane
-  // Per-mode overlay scoping (v11 Wave 2C) — same rules as the left pane:
-  // RADAR owns the overlay family; other modes read their persisted opt-ins
-  // (the prefs are per-mode, app-global — both panes share them).
-  const [overlayPrefs, setOverlayPrefs] = useState<Partial<Record<LiveMode, Partial<OverlayState>>>>(() => ({
+  // Per-mode layer scoping (v11 Wave 2C, full toggle set in v15) — same
+  // rules as the left pane: RADAR owns the layer defaults; other modes read
+  // their persisted opt-ins over quiet defaults (the prefs are per-mode,
+  // app-global — both panes share them).
+  const [overlayPrefs, setOverlayPrefs] = useState<Partial<Record<LiveMode, LayerPrefs>>>(() => ({
     models: readOverlayPrefs('models'),
     satellite: readOverlayPrefs('satellite'),
     obs: readOverlayPrefs('obs'),
     soundings: readOverlayPrefs('soundings'),
+    nadocast: readOverlayPrefs('nadocast'),
   }));
-  const overlays = useMemo<OverlayState>(() => {
-    if (mode === 'radar') {
-      return {
-        cat: layers.cat,
-        torn: layers.torn,
-        hail: layers.hail,
-        wind: layers.wind,
-        watches: layers.watches,
-        warnings: layers.warnings,
-        mcd: layers.mcd,
-        probsevere: layers.probsevere,
-      };
-    }
-    return effectiveOverlays(mode, DEFAULT_LAYERS, overlayPrefs[mode]);
+  const effectiveLayers = useMemo<LiveLayers>(() => {
+    if (mode === 'radar') return layers;
+    return {
+      ...effectiveOverlays(mode, DEFAULT_LAYERS, overlayPrefs[mode]),
+      radarOpacity: overlayPrefs[mode]?.radarOpacity ?? DEFAULT_LAYERS.radarOpacity,
+    };
   }, [mode, layers, overlayPrefs]);
+  const overlays = useMemo<OverlayState>(() => {
+    const l = effectiveLayers;
+    return {
+      radar: l.radar,
+      cat: l.cat,
+      torn: l.torn,
+      hail: l.hail,
+      wind: l.wind,
+      watches: l.watches,
+      warnings: l.warnings,
+      mcd: l.mcd,
+      sps: l.sps,
+      probsevere: l.probsevere,
+      lsr: l.lsr,
+    };
+  }, [effectiveLayers]);
   const onOverlayChange = useCallback(
-    (key: OverlayKey, v: boolean) => {
+    (key: LayerPrefKey, v: boolean | number) => {
       writeOverlayPref(mode, key, v);
       if (mode === 'radar') {
-        setLayers((prev) => ({ ...prev, [key]: v }));
+        setLayers((prev) =>
+          key === 'radarOpacity'
+            ? { ...prev, radarOpacity: typeof v === 'number' ? v : prev.radarOpacity }
+            : { ...prev, [key]: Boolean(v) },
+        );
       } else {
-        setOverlayPrefs((p) => ({ ...p, [mode]: { ...p[mode], [key]: v } }));
+        setOverlayPrefs((p) => ({ ...p, [mode]: { ...p[mode], [key]: v } as LayerPrefs }));
       }
     },
     [mode],
   );
-  // RADAR-mode overlay toggles through the main panel sections persist too
+  // The panel edits the ACTIVE mode's effective layers — in non-RADAR modes
+  // each changed toggle writes through to that mode's persisted prefs.
+  const onPanelLayersChange = useCallback(
+    (next: LiveLayers) => {
+      if (mode === 'radar') {
+        setLayers(next);
+        return;
+      }
+      const patch: LayerPrefs = {};
+      for (const k of OVERLAY_KEYS) {
+        if (next[k] !== effectiveLayers[k]) patch[k] = next[k];
+      }
+      if (next.radarOpacity !== effectiveLayers.radarOpacity) patch.radarOpacity = next.radarOpacity;
+      for (const [k, v] of Object.entries(patch)) {
+        writeOverlayPref(mode, k as LayerPrefKey, v);
+      }
+      setOverlayPrefs((p) => ({ ...p, [mode]: { ...p[mode], ...patch } }));
+    },
+    [mode, effectiveLayers],
+  );
+  // RADAR-mode layer toggles through the main panel sections persist too
   // (same shared per-mode store as the left pane).
   useEffect(() => {
     for (const k of OVERLAY_KEYS) writeOverlayPref('radar', k, layers[k]);
+    writeOverlayPref('radar', 'radarOpacity', layers.radarOpacity);
   }, [layers]);
   const dataLayers = useMemo<LiveLayers>(
-    () => ({ ...layers, ...overlays, lsr: layers.lsr && mode === 'obs' }),
-    [layers, overlays, mode],
+    () => ({ ...effectiveLayers, lsr: effectiveLayers.lsr && mode === 'obs' }),
+    [effectiveLayers, mode],
   );
   const data = useLiveData(dataLayers, day, mode === 'models' ? modelSel : null, modelRunToken);
 
@@ -257,15 +295,7 @@ export default function ComparePane(props: ComparePaneProps) {
 
   const onStationSelect = useCallback((id: string) => {
     setSoundingStation(id);
-    setModelSnd(null);
   }, []);
-  const onSoundingMapClick = useCallback((lat: number, lon: number) => {
-    setModelSnd((prev) => ({ model: prev?.model ?? 'hrrr', lat, lon }));
-  }, []);
-  const onModelSndChange = useCallback((model: ModelId) => {
-    setModelSnd((prev) => (prev ? { ...prev, model } : prev));
-  }, []);
-  const onModelSndClose = useCallback(() => setModelSnd(null), []);
 
   // Press-and-hold (RADAR mode) — snap to the nearest tile-servable NEXRAD
   // site via the shared fetch-bus registry, then show the transient chip.
@@ -455,9 +485,8 @@ export default function ComparePane(props: ComparePaneProps) {
   }, []);
 
   const mapLayers = useMemo<LiveLayers>(() => {
-    const merged = { ...layers, ...overlays };
-    return day === 1 ? merged : { ...merged, torn: false, hail: false, wind: false };
-  }, [layers, overlays, day]);
+    return day === 1 ? effectiveLayers : { ...effectiveLayers, torn: false, hail: false, wind: false };
+  }, [effectiveLayers, day]);
 
   const mapData = useMemo(
     () => ({
@@ -468,6 +497,7 @@ export default function ComparePane(props: ComparePaneProps) {
       warningsFc: data.warningsFc,
       watchesFc: data.watchesFc,
       mcdFc: data.mcdFc,
+      spsFc: data.spsFc,
       psFc: data.psFc,
       lsrFc: data.lsrFc,
     }),
@@ -476,8 +506,8 @@ export default function ComparePane(props: ComparePaneProps) {
 
   const layerPanelProps = useMemo<LayerPanelProps>(
     () => ({
-      layers,
-      onLayersChange: setLayers,
+      layers: effectiveLayers,
+      onLayersChange: onPanelLayersChange,
       day,
       onDayChange: setDay,
       data,
@@ -522,7 +552,8 @@ export default function ComparePane(props: ComparePaneProps) {
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      layers,
+      effectiveLayers,
+      onPanelLayersChange,
       day,
       data,
       mode,
@@ -565,17 +596,14 @@ export default function ComparePane(props: ComparePaneProps) {
       soundingsProps: {
         station: soundingStation,
         onStationChange: setSoundingStation,
-        modelSnd,
-        onModelSndChange,
-        onModelSndClose,
         onOpenFullView: props.onOpenSndView
-          ? () => props.onOpenSndView?.(modelSnd ? { kind: 'model', sel: modelSnd } : { kind: 'raob', station: soundingStation })
+          ? (view) => props.onOpenSndView?.({ kind: 'raob', station: view.station ?? soundingStation, valid: view.valid })
           : undefined,
       },
       fitToGeometry,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, layerPanelProps, soundingStation, modelSnd, onModelSndChange, onModelSndClose, fitToGeometry, props.onOpenSndView],
+    [mode, layerPanelProps, soundingStation, fitToGeometry, props.onOpenSndView],
   );
   const onPanelPropsRef = useRef(props.onPanelProps);
   onPanelPropsRef.current = props.onPanelProps;
@@ -621,6 +649,7 @@ export default function ComparePane(props: ComparePaneProps) {
           mode={mode}
           obs={obsProduct}
           obsBackdrop={obsBackdrop}
+          obsTick={obsTick}
           satProduct={satProduct}
           satFrames={satFrames}
           satActive={satActive}
@@ -629,10 +658,8 @@ export default function ComparePane(props: ComparePaneProps) {
           onStationSelect={onStationSelect}
           onStationDblClick={(id) => {
             setSoundingStation(id);
-            setModelSnd(null);
             props.onOpenSndView?.({ kind: 'raob', station: id });
           }}
-          onSoundingMapClick={onSoundingMapClick}
           model={mode === 'models' && modelSel && !data.modelFailed ? modelSel : null}
           modelFrames={data.modelTimes}
           modelRunToken={data.modelRunToken}
@@ -730,10 +757,10 @@ export default function ComparePane(props: ComparePaneProps) {
       )}
 
       {/* SOUNDINGS mode empty-state hint. */}
-      {mode === 'soundings' && !soundingStation && !modelSnd && (
+      {mode === 'soundings' && !soundingStation && (
         <div className="pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2">
           <span className="rounded-chip border border-line bg-[color-mix(in_srgb,var(--bg-1)_92%,transparent)] px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink-2 shadow-drawer backdrop-blur-[8px]">
-            Click a station for observed RAOB · click anywhere for a model sounding.
+            Click a station dot for its observed RAOB sounding.
           </span>
         </div>
       )}

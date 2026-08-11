@@ -4,7 +4,7 @@
 
 import * as fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createEnginePool } from "./decode-pool";
+import { createEnginePool, defaultEnginePoolSize } from "./decode-pool";
 import type { RegisterVolumeRequest, RenderTileTask } from "./decode-pool";
 
 const FIXTURE = "/tmp/l2/Level2_KOHX_20260804_1659.ar2v";
@@ -33,6 +33,18 @@ function renderReq(over: Partial<RenderTileTask> = {}): RenderTileTask {
   return { site: "KOHX", stamp: "20260804_1659", product: "ref", tilt: 1, z: 7, x: 33, y: 50, ...over };
 }
 
+describe("defaultEnginePoolSize (v14 Wave 8)", () => {
+  it("derives from available parallelism, clamped to [2, 4], reserving a core", () => {
+    expect(defaultEnginePoolSize(2)).toBe(2); // floor
+    expect(defaultEnginePoolSize(3)).toBe(2);
+    expect(defaultEnginePoolSize(4)).toBe(3);
+    expect(defaultEnginePoolSize(8)).toBe(4); // cap
+    expect(defaultEnginePoolSize(64)).toBe(4);
+    expect(defaultEnginePoolSize(1)).toBe(2); // degenerate hosts still parallelize
+    expect(defaultEnginePoolSize(Number.NaN)).toBe(2); // defensive
+  });
+});
+
 describe("createEnginePool (inline mode)", () => {
   it("falls back to inline mode when the worker bundle is absent", () => {
     const pool = createEnginePool({ workerFile: "/nonexistent/worker.mjs" });
@@ -54,9 +66,10 @@ describe("createEnginePool (inline mode)", () => {
       render: () => ({ kind: "ok" as const, png: null }),
     };
     const pool = createEnginePool({ size: 2, impl });
-    // Distinct (site|stamp) pins spread the jobs across both lanes.
+    // v14 Wave 8: lanes pin by SITE — distinct sites spread across both
+    // lanes; one site's many volumes all share a lane (the loop-thrash fix).
     const jobs = Array.from({ length: 6 }, (_, i) =>
-      pool.register({ site: "TEST", stamp: `s${i}`, lon: 0, lat: 0, motion: null, bytes: new Uint8Array(4) }),
+      pool.register({ site: `TS${i}X`, stamp: `s${i}`, lon: 0, lat: 0, motion: null, bytes: new Uint8Array(4) }),
     );
     const out = await Promise.all(jobs);
     expect(out.length).toBe(6);

@@ -20,6 +20,8 @@ export interface TransportFrame {
   label: string;
   /** Longer tooltip (e.g. "−35 min · valid 16:27Z"). */
   title?: string;
+  /** Frame valid time — feeds the floating FrameClockChip on the map. */
+  date?: Date;
 }
 
 export interface TransportBarProps {
@@ -47,6 +49,10 @@ export interface TransportBarProps {
 }
 
 const SPEEDS = [1, 2, 4] as const;
+
+/** Loops at or under this many frames get the per-frame dot timeline;
+ * longer loops keep the continuous range scrubber. */
+const FRAME_DOT_MAX = 30;
 
 /** True when the keyboard event target handles its own keys — arrows/space
  * must not hijack typing in the site search or double-fire on a focused
@@ -107,7 +113,7 @@ export default function TransportBar(props: TransportBarProps) {
           {warming && (
             <span className="flex shrink-0 items-center gap-1.5" role="status">
               <span className="size-1.5 animate-pulse rounded-full bg-amber" aria-hidden />
-              <span className="font-mono text-[10px] text-amber">{warmingText ?? 'warming model…'}</span>
+              <span className="font-mono text-[10px] text-zinc-500">{warmingText ?? 'warming model…'}</span>
             </span>
           )}
           {stale && (
@@ -148,15 +154,44 @@ export default function TransportBar(props: TransportBarProps) {
           <ChevronRight className="size-4.5" aria-hidden />
         </button>
 
-        <Slider
-          value={[clamped]}
-          min={0}
-          max={Math.max(0, count - 1)}
-          step={1}
-          onValueChange={([v]) => onIndex(v ?? 0)}
-          aria-label="Frame scrubber"
-          className="mx-1 min-w-0 flex-1 cursor-pointer"
-        />
+        {count > 0 && count <= FRAME_DOT_MAX ? (
+          // Per-frame dot timeline (short loops — radar/site): one clickable
+          // dot per frame, current = filled amber, newest = ringed.
+          <div role="group" aria-label="Frame timeline" className="mx-1 flex min-w-0 flex-1 items-center">
+            {frames.map((f, i) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => onIndex(i)}
+                aria-label={f.label}
+                aria-current={i === clamped ? true : undefined}
+                title={f.title ?? f.label}
+                className="flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'rounded-full transition-colors duration-150',
+                    i === clamped ? 'size-2.5 bg-amber' : 'size-1.5 bg-zinc-600 hover:bg-zinc-400',
+                    i === count - 1 && 'ring-1 ring-zinc-500',
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        ) : (
+          // Long loops (satellite playlists > 30 frames) keep the scrubber —
+          // dots would collapse into an unreadable strip.
+          <Slider
+            value={[clamped]}
+            min={0}
+            max={Math.max(0, count - 1)}
+            step={1}
+            onValueChange={([v]) => onIndex(v ?? 0)}
+            aria-label="Frame scrubber"
+            className="mx-1 min-w-0 flex-1 cursor-pointer"
+          />
+        )}
 
         <span
           className="hidden shrink-0 px-1 font-mono text-[11.5px] text-ink-1 tabular-nums sm:inline"

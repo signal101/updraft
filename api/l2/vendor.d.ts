@@ -19,7 +19,7 @@ declare module "pngjs" {
     height: number;
     data: Buffer;
     static sync: {
-      write(png: PNG): Buffer;
+      write(png: PNG, options?: { deflateLevel?: number; filterType?: number; colorType?: number }): Buffer;
       read(buf: Buffer): PNG;
     };
   }

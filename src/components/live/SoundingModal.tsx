@@ -1,29 +1,18 @@
-// SoundingModal — full-window point sounding (v12 Wave 3C), the
-// WeatherFront-style deep dive: near-full-viewport Radix Dialog with a big
-// skew-T (parcel path + CAPE/CIN fills + LCL/LFC/EL markers — always the
-// "observed" variant, even for model grids, with the coarse-grid honesty
-// chip for HRRR), a hodograph with RM/LM/MW/SM storm-motion markers and
-// height-colored 0–12 km dots, an hour scrub for model forecast soundings,
-// and the full parameter grid (CAPE / thermo / shear-SRH / composites /
-// storm motion / hazards) from parcel.ts + composites.ts. Works for BOTH
-// model point soundings and observed RAOB soundings — the same parcel math
-// runs on either profile.
+// SoundingModal — full-window observed-RAOB sounding (v12 Wave 3C; observed-
+// only since model soundings were removed). Near-full-viewport Radix Dialog
+// with a recent-cycles selector (raob.times 00/12Z chips) and the server-
+// rendered SHARPpy SPC window as the primary view. On ANY SHARPpy failure
+// the modal honestly falls back to the native renderer: big skew-T (parcel
+// path + CAPE/CIN fills + LCL/LFC/EL markers), a hodograph with RM/LM/MW/SM
+// storm-motion markers and height-colored 0–12 km dots, and the full
+// parameter grid (CAPE / thermo / shear-SRH / composites / storm motion /
+// hazards) from parcel.ts + composites.ts.
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { trpc } from '@/providers/trpc';
-import type { RaobSoundingResponse } from '@contracts/raob';
-import {
-  MSND_MODELS,
-  fmtFh,
-  modelSoundingToRaob,
-  msndClampFh,
-  msndRunHour,
-} from '@/lib/msounding';
-import type { MsndSelection } from '@/lib/msounding';
-import { MODELS, formatRunToken } from '@/lib/models';
-import type { ModelId } from '@/lib/models';
+import type { RaobSoundingResponse, RaobTimesResponse } from '@contracts/raob';
 import { analyzeSounding } from '@/lib/skewt';
 import {
   HODO_RINGS_KT,
@@ -39,24 +28,37 @@ import { shearBetweenKt } from '@/lib/parcel';
 import type { ThermoAnalysis } from '@/lib/parcel';
 import { composites } from '@/lib/composites';
 import type { CompositeAnalysis, MotionVec } from '@/lib/composites';
-import { cn } from '@/lib/utils';
 import { SkewTSvg } from './SkewT';
+import { CycleChips, SharppyImage } from './SoundingsPanel';
 
 // --------------------------------------------------------------------- types
 
-/** What the modal shows: a model grid point (with forecast-hour scrub) or an
- * observed RAOB station (null = the panel default / nearest). */
-export type SndViewTarget =
-  | { kind: 'model'; sel: MsndSelection }
-  | { kind: 'raob'; station: string | null };
+/** What the modal shows: an observed RAOB station (null = the panel
+ * default / nearest) at a specific 00/12Z cycle (null/omitted = latest). */
+export type SndViewTarget = { kind: 'raob'; station: string | null; valid?: string | null };
 
 // tRPC raob router cast (same pattern as SoundingsPanel).
+interface RaobQueryState<T> {
+  data: T | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
+}
 interface RaobApi {
   raobLatest: {
     useQuery(
       input: { station?: string; lat?: number; lon?: number } | undefined,
       opts?: { retry?: number; enabled?: boolean },
-    ): { data: RaobSoundingResponse | undefined; isLoading: boolean; refetch: () => void };
+    ): RaobQueryState<RaobSoundingResponse>;
+  };
+  times: {
+    useQuery(input: { station: string }, opts?: { retry?: number; enabled?: boolean }): RaobQueryState<RaobTimesResponse>;
+  };
+  sounding: {
+    useQuery(
+      input: { station: string; valid: string },
+      opts?: { retry?: number; enabled?: boolean },
+    ): RaobQueryState<RaobSoundingResponse>;
   };
 }
 const raobApi = (trpc as unknown as { raob: RaobApi }).raob;
@@ -92,45 +94,6 @@ function validLabel(iso: string): string {
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return iso;
   return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCHours()).padStart(2, '0')}${String(d.getUTCMinutes()).padStart(2, '0')}Z`;
-}
-
-// ---------------------------------------------------------------- hour scrub
-
-/** Forecast-hour scrub (‹ F## › + select) from the registry coverage lists. */
-export function FhScrub({ model, fh, onChange }: { model: ModelId; fh: number; onChange: (fh: number) => void }) {
-  const hours = MSND_MODELS[model].forecastHours;
-  if (hours.length === 0) return null;
-  const idx = Math.max(0, hours.indexOf(fh));
-  const btn =
-    'inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-chip border border-line bg-ground-1 text-ink-2 transition-colors hover:border-amber/40 hover:text-amber disabled:cursor-default disabled:opacity-30 disabled:hover:border-line disabled:hover:text-ink-2';
-  return (
-    <div className="inline-flex items-center gap-1" role="group" aria-label="Forecast hour">
-      <button type="button" className={btn} disabled={idx <= 0} onClick={() => onChange(hours[idx - 1])} aria-label="Previous forecast hour">
-        <ChevronLeft className="size-3.5" aria-hidden />
-      </button>
-      <select
-        value={fh}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-label="Forecast hour"
-        className="h-6 cursor-pointer rounded-chip border border-line bg-ground-1 px-1 font-mono text-[11px] tabular-nums text-ink-1 outline-none hover:border-amber/40 focus:border-amber/60"
-      >
-        {hours.map((h) => (
-          <option key={h} value={h}>
-            {fmtFh(h)}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        className={btn}
-        disabled={idx >= hours.length - 1}
-        onClick={() => onChange(hours[idx + 1])}
-        aria-label="Next forecast hour"
-      >
-        <ChevronRight className="size-3.5" aria-hidden />
-      </button>
-    </div>
-  );
 }
 
 // ----------------------------------------------------------------- hodograph
@@ -414,27 +377,20 @@ function srhOf(t: ThermoAnalysis, c: CompositeAnalysis, topAgl: number): number 
 // -------------------------------------------------------------------- body
 
 interface BodyData {
-  headerTitle: string;
-  headerSub: string;
   analysis: NonNullable<ReturnType<typeof analyzeSounding>>;
   thermo: ThermoAnalysis;
   comp: CompositeAnalysis;
-  coarse: boolean;
   stale: boolean;
 }
 
+/** Native fallback view (used whenever the SHARPpy render is unavailable).
+ * Padding/scroll come from the RaobView container. */
 function ModalBody({ d }: { d: BodyData }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+    <div className="flex flex-col gap-3">
       {d.stale && (
         <div className="rounded-chip border border-amber/25 bg-amber-dim px-2.5 py-1.5 font-mono text-[11px] text-amber">
           Showing the last available profile — the upstream server is delayed.
-        </div>
-      )}
-      {d.coarse && (
-        <div className="rounded-chip border border-amber/25 bg-amber-dim px-2.5 py-1.5 font-mono text-[11px] leading-relaxed text-amber">
-          HRRR serves only 5 isobaric levels — parcel values are coarse-grid estimates. RAP, NAM, or GFS give a
-          full-depth profile.
         </div>
       )}
       <div className="grid flex-none grid-cols-1 gap-4 lg:grid-cols-2">
@@ -442,7 +398,7 @@ function ModalBody({ d }: { d: BodyData }) {
           <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-ink-3">
             Skew-T · SB parcel (dashed) · CAPE/CIN shaded
           </div>
-          <SkewTSvg a={d.analysis} variant="observed" svgClassName="mx-auto block h-[44vh] w-auto max-w-full" />
+          <SkewTSvg a={d.analysis} svgClassName="mx-auto block h-[44vh] w-auto max-w-full" />
         </div>
         <div className="min-w-0">
           <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-ink-3">
@@ -473,91 +429,42 @@ function ModalError({ reason, onRetry }: { reason: string; onRetry: () => void }
   );
 }
 
-function ModelView({ sel, onTitle }: { sel: MsndSelection; onTitle: (t: { title: string; sub: string }) => void }) {
-  // Stored hour, clamped to the model's registry coverage at render time.
-  const [fhRaw, setFh] = useState(0);
-  const fh = msndClampFh(sel.model, fhRaw);
-  const q = trpc.models.sounding.useQuery(
-    { model: sel.model, lat: Number(sel.lat.toFixed(3)), lon: Number(sel.lon.toFixed(3)), fh },
-    { retry: 1 },
+function RaobView({
+  station,
+  valid: initialValid,
+  onTitle,
+}: {
+  station: string | null;
+  valid?: string | null;
+  onTitle: (t: { title: string; sub: string }) => void;
+}) {
+  // Cycle selection (00/12Z chips) — seeded from the opener (panel FULL VIEW
+  // / deep link) so the modal lands on exactly the sounding the panel showed.
+  const [validPick, setValidPick] = useState<string | null>(initialValid ?? null);
+
+  const latestQ = raobApi.raobLatest.useQuery(station ? { station } : undefined, {
+    retry: 1,
+    enabled: validPick == null,
+  });
+  // The resolved station id: the requested one, else whatever the nearest-
+  // station lookup returned (drives the times + cycle queries).
+  const stationId = station ?? latestQ.data?.stationMeta.id ?? null;
+  const cycleQ = raobApi.sounding.useQuery(
+    { station: stationId ?? '', valid: validPick ?? '' },
+    { retry: 1, enabled: !!stationId && validPick != null },
   );
-  const res = q.data;
-  const data = res?.ok === true ? res : null;
+  const q = validPick != null ? cycleQ : latestQ;
+  const timesQ = raobApi.times.useQuery({ station: stationId ?? '' }, { retry: 1, enabled: !!stationId });
 
-  const body = useMemo<BodyData | null>(() => {
-    if (!data) return null;
-    const raob = modelSoundingToRaob(data);
-    const analysis = analyzeSounding(raob);
-    const thermo = fullThermoFromRaob(raob);
-    if (!analysis || !thermo) return null;
-    return {
-      headerTitle: '',
-      headerSub: '',
-      analysis,
-      thermo,
-      comp: composites(thermo),
-      coarse: data.coarse,
-      stale: data.stale,
-    };
-  }, [data]);
-
-  useEffect(() => {
-    onTitle({
-      title: `Point Sounding — ${MODELS[sel.model].label} ${data ? formatRunToken(data.run) : ''} ${fmtFh(fh)}`,
-      sub: data
-        ? `INIT ${validLabel(data.runAt)} · VALID ${validLabel(data.validAt ?? data.runAt)} · ${fmtLatLon(sel.lat, sel.lon)}${
-            data.gridLat != null && data.gridLon != null ? ` (grid ${fmtLatLon(data.gridLat, data.gridLon)})` : ''
-          }`
-        : `${fmtLatLon(sel.lat, sel.lon)}`,
-    });
-  }, [data, fh, sel, onTitle]);
-
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
-        {(['hrrr', 'rap', 'gfs', 'nam'] as const).map((m) => (
-          <span
-            key={m}
-            className={cn(
-              'rounded-chip border px-2 py-0.5 font-mono text-[11px]',
-              sel.model === m ? 'border-amber/60 bg-amber-dim text-amber' : 'border-line text-ink-3',
-            )}
-          >
-            {MODELS[m].label}
-          </span>
-        ))}
-        <FhScrub model={sel.model} fh={fh} onChange={setFh} />
-        <span className="ml-auto font-mono text-[10px] text-ink-3">
-          {data ? `${data.levelsCount} levels · run ${msndRunHour(data.runAt)}` : ''}
-        </span>
-      </div>
-      {q.isLoading ? (
-        <div className="flex flex-1 items-center justify-center p-10">
-          <div className="h-40 w-full max-w-md animate-pulse rounded-lg bg-white/[0.04]" aria-busy="true" aria-label="Loading sounding" />
-        </div>
-      ) : !body ? (
-        <ModalError reason={res?.ok === false ? res.reason : 'The profile could not be analyzed.'} onRetry={() => q.refetch()} />
-      ) : (
-        <ModalBody d={body} />
-      )}
-    </>
-  );
-}
-
-function RaobView({ station, onTitle }: { station: string | null; onTitle: (t: { title: string; sub: string }) => void }) {
-  const q = raobApi.raobLatest.useQuery(station ? { station } : undefined, { retry: 1 });
   const body = useMemo<BodyData | null>(() => {
     if (!q.data) return null;
     const analysis = analyzeSounding(q.data.profile);
     const thermo = fullThermoFromRaob(q.data.profile);
     if (!analysis || !thermo) return null;
     return {
-      headerTitle: '',
-      headerSub: '',
       analysis,
       thermo,
       comp: composites(thermo),
-      coarse: false,
       stale: q.data.stale,
     };
   }, [q.data]);
@@ -565,22 +472,56 @@ function RaobView({ station, onTitle }: { station: string | null; onTitle: (t: {
   useEffect(() => {
     const meta = q.data?.stationMeta;
     onTitle({
-      title: `Point Sounding — RAOB ${meta?.id ?? station ?? ''}`,
+      title: `Point Sounding — RAOB ${meta?.id ?? stationId ?? ''}`,
       sub: q.data
         ? `VALID ${validLabel(q.data.profile.valid)} · ${meta ? `${meta.name}, ${meta.state} · ${fmtLatLon(meta.lat, meta.lon)}` : ''}`
         : 'loading…',
     });
-  }, [q.data, station, onTitle]);
+  }, [q.data, stationId, onTitle]);
 
-  if (q.isLoading) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-10">
-        <div className="h-40 w-full max-w-md animate-pulse rounded-lg bg-white/[0.04]" aria-busy="true" aria-label="Loading sounding" />
-      </div>
-    );
-  }
-  if (!body) return <ModalError reason="The balloon archive is not responding — soundings launch at 00Z and 12Z." onRetry={() => q.refetch()} />;
-  return <ModalBody d={body} />;
+  const activeValid = validPick ?? q.data?.profile.valid ?? null;
+
+  return (
+    <>
+      {/* recent cycles (00/12Z, descending) — only cycles with confirmed
+          data upstream; clicking the active chip returns to the latest. */}
+      {stationId && (
+        <div className="flex flex-none flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-3">Recent soundings</span>
+          {timesQ.isLoading ? (
+            <div className="flex gap-1" aria-busy="true" aria-label="Loading recent soundings">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="h-[22px] w-[74px] animate-pulse rounded-chip bg-white/[0.05]" />
+              ))}
+            </div>
+          ) : timesQ.isError ? (
+            <span className="font-mono text-[10.5px] text-ink-3">cycle list unavailable</span>
+          ) : timesQ.data && timesQ.data.times.length === 0 ? (
+            <span className="font-mono text-[10.5px] text-ink-3">no recent soundings on file</span>
+          ) : timesQ.data ? (
+            <CycleChips times={timesQ.data.times} active={activeValid} onPick={setValidPick} />
+          ) : null}
+        </div>
+      )}
+      {q.isLoading ? (
+        <div className="flex flex-1 items-center justify-center p-10">
+          <div className="h-40 w-full max-w-md animate-pulse rounded-lg bg-white/[0.04]" aria-busy="true" aria-label="Loading sounding" />
+        </div>
+      ) : !body || !q.data ? (
+        <ModalError reason="The balloon archive is not responding — soundings launch at 00Z and 12Z." onRetry={() => q.refetch()} />
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+          <SharppyImage
+            key={`${q.data.profile.station}@${q.data.profile.valid}`}
+            station={q.data.profile.station}
+            valid={q.data.profile.valid}
+            imgClassName="mx-auto max-h-[76vh] w-auto max-w-full"
+            fallback={<ModalBody d={body} />}
+          />
+        </div>
+      )}
+    </>
+  );
 }
 
 // -------------------------------------------------------------------- modal
@@ -613,8 +554,14 @@ export default function SoundingModal({ target, onClose }: { target: SndViewTarg
             </DialogPrimitive.Close>
           </div>
 
-          {target?.kind === 'model' && <ModelView key={`${target.sel.model}@${target.sel.lat},${target.sel.lon}`} sel={target.sel} onTitle={onTitle} />}
-          {target?.kind === 'raob' && <RaobView key={target.station ?? 'default'} station={target.station} onTitle={onTitle} />}
+          {target?.kind === 'raob' && (
+            <RaobView
+              key={`${target.station ?? 'default'}@${target.valid ?? 'latest'}`}
+              station={target.station}
+              valid={target.valid ?? null}
+              onTitle={onTitle}
+            />
+          )}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

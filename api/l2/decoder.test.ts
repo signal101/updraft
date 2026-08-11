@@ -4,7 +4,7 @@
 // when the fixture is present (CI-safe skip otherwise).
 
 import * as fs from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   decodeVolume,
   decompressChunks,
@@ -231,8 +231,13 @@ describe("decodeVolume (synthetic)", () => {
 // ------------------------------------------------------------ real fixture
 
 describe.skipIf(fixtureBytes() === null)("decodeVolume (KOHX TDS fixture)", () => {
-  const raw = fixtureBytes()!;
-  const vol = decodeVolume(raw);
+  // Lazy: skipIf still executes this callback at collection time, so an eager
+  // decodeVolume(null) would crash the file instead of skipping (FUSE-/tmp-
+  // less sandboxes). Defer into beforeAll — it only runs when not skipped.
+  let vol!: ReturnType<typeof decodeVolume>;
+  beforeAll(() => {
+    vol = decodeVolume(fixtureBytes()!);
+  });
 
   it("decodes the volume header (site, time)", () => {
     expect(vol.site).toBe("KOHX");

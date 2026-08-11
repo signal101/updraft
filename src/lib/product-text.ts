@@ -107,9 +107,12 @@ async function fetchViaProxy(
       error: `Could not reach the product source or its fallback (${err instanceof Error ? err.message : 'network error'}).`,
     };
   }
-  let payload: { status?: string; text?: string; graphicUrl?: string; error?: string } | null = null;
+  // Named alias: `as typeof payload` would capture the flow-narrowed `null`
+  // at the assignment point and poison every later property access.
+  type ProxyPayload = { status?: string; text?: string; graphicUrl?: string; error?: string };
+  let payload: ProxyPayload | null = null;
   try {
-    payload = (await res.json()) as typeof payload;
+    payload = (await res.json()) as ProxyPayload;
   } catch {
     payload = null;
   }

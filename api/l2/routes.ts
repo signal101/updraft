@@ -60,11 +60,12 @@ import type { L2ProductId } from "./products";
 import { L2_PRODUCTS, isL2Product } from "./products";
 import { downloadVolume, findLatestVolumeFile, listVolumeFiles, stampToMs } from "./tds";
 import type { FetchOptions, LatestFile } from "./tds";
-import { createEnginePool } from "./decode-pool";
+import { etagMatches, weakEtag } from "../etag";
+import { latToTileY, lonToTileX } from "../../src/lib/tile-prefetch";
+import { createEnginePool, defaultEnginePoolSize } from "./decode-pool";
 import type { EnginePool, L2VolumeMeta } from "./decode-pool";
 import { createStormMotionCache } from "./srv";
-import type { StormMotion } from "./srv";
-import type { getModelSounding } from "../weather/msounding";
+import type { RaobSoundingFn, StormMotion } from "./srv";
 
 // --------------------------------------------------------------- validation
 
@@ -240,8 +241,8 @@ export interface L2ManagerOptions extends FetchOptions {
   /** Delay before the background all-moments upgrade of a progressive first
    * paint (default L2_FIRST_PAINT_UPGRADE_MS; tests pass 0). */
   firstPaintUpgradeMs?: number;
-  /** Test hook for the SRV storm-motion sounding path. */
-  soundingFn?: typeof getModelSounding;
+  /** Test hook for the SRV storm-motion sounding path (observed RAOB). */
+  soundingFn?: RaobSoundingFn;
 }
 
 export interface L2Manager {
@@ -286,7 +287,10 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
   const loopFrames = opts.loopFrames ?? L2_LOOP_FRAMES;
   const pollMs = opts.pollMs ?? L2_POLL_MS;
   const cacheDir = opts.tileCacheDir === null ? null : (opts.tileCacheDir ?? defaultL2TileCacheDir());
-  const pool = opts.enginePool ?? createEnginePool({ size: opts.enginePoolSize ?? 2 });
+  // v14 Wave 8: pool size from available parallelism (min 2, max 4) — two
+  // active sites × 12-frame loops thrashed the old fixed 2-lane pool.
+  const poolSize = opts.enginePoolSize ?? defaultEnginePoolSize();
+  const pool = opts.enginePool ?? createEnginePool({ size: poolSize });
   const motionCache = createStormMotionCache({ soundingFn: opts.soundingFn, now: opts.now });
   const prewarmEnabled = opts.autoPrewarm ?? opts.autoPrefetch ?? true;
   const firstPaintUpgradeMs = opts.firstPaintUpgradeMs ?? L2_FIRST_PAINT_UPGRADE_MS;
@@ -558,6 +562,13 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
       // paint): keep the bytes for the imminent all-moments upgrade.
       entry.upgradeBytes = { stamp: file.stamp, bytes };
     }
+    if (latestFrame(entry)?.stamp === file.stamp) {
+      // v14 Wave 8: newest volume decoded → low-priority pre-render of the
+      // z3–z5 pyramid (~21 tiles) for ref+vel tilt 1, so the first viewport
+      // and the loop's newest frame hit warm caches. Best-effort, bounded
+      // by the prewarm queue; dedup makes repeat polls cheap.
+      prewarmNewestPyramid(entry, frame);
+    }
     // Oldest-stamp eviction (never evict the latest frame). Insertion order
     // is NOT stamp order once seeding + parallel prefetch register frames
     // out of order — evict by min stamp.
@@ -747,7 +758,9 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
 
   const PREWARM_RECENT_CAP = 64; // distinct tiles tracked per site
   const PREWARM_QUEUE_CAP = 128; // pending tasks globally
-  const PREWARM_CONCURRENCY = 2;
+  // Match the engine pool (v14 Wave 8): prewarm renders route to the same
+  // pinned lanes, so a bigger pool can absorb more background warming.
+  const PREWARM_CONCURRENCY = Math.max(2, Math.min(4, poolSize));
   const prewarmQueue: Array<() => Promise<void>> = [];
   const prewarmPending = new Set<string>();
   let prewarmActive = 0;
@@ -777,35 +790,81 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
     }
   }
 
+  /** Enqueue one best-effort background render through the bounded prewarm
+   * queue (dedup'd against the mem/disk caches and the pending set). */
+  function enqueuePrewarmRender(req: {
+    site: string;
+    stamp: string;
+    product: L2ProductId;
+    tilt: number;
+    z: number;
+    x: number;
+    y: number;
+  }): void {
+    const key = `${req.site}|${req.stamp}|${req.product}|${req.tilt}|${req.z}/${req.x}/${req.y}`;
+    if (memTiles.has(key) || prewarmPending.has(key)) return;
+    if (cacheDir && diskIndex.has(`${createHash("sha256").update(key).digest("hex")}.png`)) return;
+    if (prewarmQueue.length >= PREWARM_QUEUE_CAP) return;
+    prewarmPending.add(key);
+    prewarmQueue.push(async () => {
+      try {
+        const out = await pool.render(req);
+        if (out.kind === "ok" && out.png) {
+          memPut(key, out.png);
+          diskPut(key, out.png);
+        }
+      } catch {
+        /* prewarm is best-effort */
+      } finally {
+        prewarmPending.delete(key);
+      }
+    });
+  }
+
   /** Enqueue renders of the served tile on every OTHER ready frame whose
    * decode covers the product. */
   function prewarmLoopTiles(entry: SiteEntry, servedStamp: string): void {
-    if (!prewarmEnabled || prewarmQueue.length >= PREWARM_QUEUE_CAP) return;
+    if (!prewarmEnabled) return;
     for (const t of entry.recentTiles.values()) {
       const deps = L2_PRODUCTS[t.product].moments;
       for (const frame of entry.frames.values()) {
         if (frame.stamp === servedStamp || !frame.ready || !frame.meta) continue;
         const covered = frame.moments === null || deps.every((m) => frame.moments!.includes(m));
         if (!covered) continue;
-        const key = `${entry.site}|${frame.stamp}|${t.product}|${t.tilt}|${t.z}/${t.x}/${t.y}`;
-        if (memTiles.has(key) || prewarmPending.has(key)) continue;
-        if (cacheDir && diskIndex.has(`${createHash("sha256").update(key).digest("hex")}.png`)) continue;
-        if (prewarmQueue.length >= PREWARM_QUEUE_CAP) return;
-        prewarmPending.add(key);
-        const req = { site: entry.site, stamp: frame.stamp, ...t };
-        prewarmQueue.push(async () => {
-          try {
-            const out = await pool.render(req);
-            if (out.kind === "ok" && out.png) {
-              memPut(key, out.png);
-              diskPut(key, out.png);
-            }
-          } catch {
-            /* prewarm is best-effort */
-          } finally {
-            prewarmPending.delete(key);
+        enqueuePrewarmRender({ site: entry.site, stamp: frame.stamp, ...t });
+      }
+    }
+    pumpPrewarm();
+  }
+
+  /** v14 Wave 8: after the NEWEST volume lands, low-priority pre-render the
+   * z3–z5 pyramid around the site (1 + 4 + 16 = 21 tiles per product) for
+   * ref+vel tilt 1 — the tiles every first viewport needs, warm before the
+   * user pans/zooms (a cold first paint used to pay ~2 s per tile). */
+  function prewarmNewestPyramid(entry: SiteEntry, frame: FrameEntry): void {
+    if (!prewarmEnabled || !frame.meta) return;
+    const geo = SITE_BY_ID.get(entry.site);
+    if (!geo) return;
+    const cuts = productCuts(frame.meta);
+    const x3 = lonToTileX(geo.lon, 3);
+    const y3 = latToTileY(geo.lat, 3);
+    for (const product of ["ref", "vel"] as const) {
+      if (!(cuts[product] ?? []).includes(1)) continue;
+      for (let z = 3; z <= 5; z++) {
+        const span = 2 ** (z - 3); // children of the site's z3 tile: 1, 2×2, 4×4
+        for (let dx = 0; dx < span; dx++) {
+          for (let dy = 0; dy < span; dy++) {
+            enqueuePrewarmRender({
+              site: entry.site,
+              stamp: frame.stamp,
+              product,
+              tilt: 1,
+              z,
+              x: x3 * span + dx,
+              y: y3 * span + dy,
+            });
           }
-        });
+        }
       }
     }
     pumpPrewarm();
@@ -1154,7 +1213,20 @@ export function registerL2Routes(
         });
       case "notfound":
         return c.json({ error: "tilt/moment not in volume" }, 404);
-      case "ok":
+      case "ok": {
+        // Tiles are immutable per (volume, product) — weak ETag keyed on the
+        // path + volume stamp so loop revalidations cost a 304, not a body.
+        const etag = weakEtag(c.req.path, result.volumeStamp);
+        if (etagMatches(c.req.header("if-none-match"), etag)) {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              etag,
+              "cache-control": "public, max-age=86400, immutable",
+              "access-control-allow-origin": "*",
+            },
+          });
+        }
         return new Response(new Uint8Array(result.png), {
           status: 200,
           headers: {
@@ -1163,8 +1235,10 @@ export function registerL2Routes(
             "cache-control": "public, max-age=86400, immutable",
             "access-control-allow-origin": "*",
             "x-updraft-l2-volume": result.volumeStamp,
+            etag,
           },
         });
+      }
     }
   });
 }

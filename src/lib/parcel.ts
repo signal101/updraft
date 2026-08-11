@@ -33,11 +33,8 @@
 //     per level, lowest 0 °C crossing (documented approximation, valid for
 //     typical tropospheric T/RH ranges).
 //
-// Surface anchoring: model profiles carry the synthetic 2 m surface level
-// (msounding.ts modelSoundingToRaob) with a hypsometrically estimated
-// ground height (± tens of metres on coarse grids); observed RAOB profiles
-// carry the measured surface level. All AGL heights reference the lowest
-// level with a height.
+// Surface anchoring: observed RAOB profiles carry the measured surface
+// level. All AGL heights reference the lowest level with a height.
 
 import {
   KT,

@@ -12,10 +12,11 @@
 //                 network-first with a cache fallback to the last copy.
 //   - map-tile    radar/satellite/basemap tile hosts AND same-origin
 //                 /api/tiles/* (the server tile cache proxy, v11 Wave 2D) →
-//                 stale-while-revalidate, 24 h freshness, ~400-entry LRU-ish
-//                 trim.
+//                 stale-while-revalidate honoring the origin's cache-control
+//                 max-age (x-sw-fresh-until stamp; 24 h fallback),
+//                 ~400-entry LRU-ish trim.
 //   - frame       same-origin /api/frames/* (v14 Wave 6 national mosaic
-//                 frames) → SWR keyed on the 4-min content bucket: a cached
+//                 frames) → SWR keyed on the 5-min content bucket: a cached
 //                 frame from the CURRENT bucket serves instantly (repeat
 //                 paints/loop scrubs cost zero network) while a background
 //                 revalidate refreshes it; older buckets wait for network,
@@ -43,7 +44,7 @@ export type SwRoute = 'app-shell' | 'build-asset' | 'static-file' | 'map-tile' |
 export const SW_TILE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const SW_TILE_CACHE_MAX = 400;
 
-/** Frame cache (v14 Wave 6): freshness is the server's 4-min content
+/** Frame cache (v14 Wave 6): freshness is the server's 5-min content
  * bucket (imported from frames.ts — single source of truth), cap covers
  * two full buckets of 150 frames + margin. A cached frame is served
  * instantly ONLY while it belongs to the current bucket; the URL is
@@ -56,6 +57,37 @@ export const SW_FRAME_CACHE_MAX = 400;
  * current content bucket at `nowMs` — i.e., it is safe to serve instantly. */
 export function frameSwSameBucket(cachedAtMs: number, nowMs: number): boolean {
   return Math.floor(cachedAtMs / SW_FRAME_TTL_MS) === Math.floor(nowMs / SW_FRAME_TTL_MS);
+}
+
+/** Pull max-age seconds out of a Cache-Control header (null when absent or
+ * unparsable). Mirrors parseUpstreamMaxAge in api/weather/tiles.ts. */
+export function swParseMaxAgeSec(cacheControl: string | null): number | null {
+  if (!cacheControl) return null;
+  const m = /(?:^|,)\s*max-age=(\d+)\s*(?:,|$)/i.exec(cacheControl);
+  if (!m) return null;
+  const sec = Number(m[1]);
+  return Number.isFinite(sec) && sec > 0 ? sec : null;
+}
+
+/** Absolute ms timestamp until which a cached tile may be served WITHOUT
+ * waiting on a revalidation (stamped as x-sw-fresh-until at cache-put time).
+ * The origin's own max-age is the freshness contract: non-timestamped
+ * products (site RIDGE `-0` latest scans, MRMS q2 statics, GLM/sat latest)
+ * carry ~5-min max-ages, and serving them for the blanket 24 h window meant
+ * hours-old "latest" tiles (v14 Wave 8 audit). Headerless/opaque entries
+ * keep the legacy 24 h window. */
+export function swTileFreshUntilMs(cachedAtMs: number, cacheControl: string | null): number {
+  const maxAgeSec = swParseMaxAgeSec(cacheControl);
+  return cachedAtMs + (maxAgeSec != null ? maxAgeSec * 1000 : SW_TILE_MAX_AGE_MS);
+}
+
+/** True when a cached tile stamped `freshUntilMs` is still serve-first at
+ * `nowMs` (past it, the worker revalidates BEFORE serving; offline still
+ * falls back to the stale copy). Legacy entries without the stamp
+ * (freshUntilMs null) use the 24 h age window. */
+export function swTileServeFresh(freshUntilMs: number | null, ageMs: number | null, nowMs: number): boolean {
+  if (freshUntilMs != null && Number.isFinite(freshUntilMs)) return nowMs < freshUntilMs;
+  return ageMs === null || ageMs < SW_TILE_MAX_AGE_MS;
 }
 
 /** /api/* GET cache fallback window (5 min). */
@@ -107,7 +139,7 @@ export const SW_RESCUE_KEY = '/__updraft_rescue_v13';
  * mass-delete caches mid-session. Bump N ONLY when public/sw.js changes —
  * the new query string cache-busts Cloudflare's edge cache (which holds
  * /sw.js for hours otherwise) so worker fixes propagate immediately. */
-export const SW_SCRIPT_URL = '/sw.js?v=16';
+export const SW_SCRIPT_URL = '/sw.js?v=17';
 
 /** Shared assets cache cap (hashed bundles from many deploys). */
 export const SW_ASSETS_CACHE_MAX = 300;

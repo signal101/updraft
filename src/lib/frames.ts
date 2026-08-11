@@ -153,9 +153,12 @@ export function parseFrameRequest(
 
 /** Freshness bucket for the rolling offset layers: an mXXm image refers to
  * a new snapshot after every 5-min boundary, so cache entries key on the
- * absolute 4-min bucket they were fetched in (never served older than
- * ~4 min, never refetched within one). */
-export const FRAME_TTL_MS = 240_000;
+ * absolute 5-min bucket they were fetched in — the SAME floor math as
+ * computeRadarFrames, aligned with IEM's roll (never served older than
+ * ~5 min, never refetched within one). The previous 4-min bucket both kept
+ * content ~4 min staler than the true roll and forced ~150 wasted refetches
+ * per flip (the bucket rolled 1 min before the content did). */
+export const FRAME_TTL_MS = 300_000;
 export function frameCacheBucket(nowMs: number): number {
   return Math.floor(nowMs / FRAME_TTL_MS);
 }
@@ -187,6 +190,39 @@ const REGION_EXTENTS: ReadonlyArray<{ id: number; w: number; s: number; e: numbe
 export function regionIdsInBounds(w: number, s: number, e: number, n: number): number[] {
   // Antimeridian-proof enough for CONUS: clamp the query to the grid.
   return REGION_EXTENTS.filter((r) => r.w <= e && r.e >= w && r.s <= n && r.n >= s).map((r) => r.id);
+}
+
+// --------------------------------------------------- A/B frame buffering
+// v14 Wave 8: two image sources + layers per region (30 total, ~30 × 4 MB
+// GPU — bounded). While frame k shows from the front set, frame k+1 loads
+// into the hidden back set; the loop tick swaps visibility only, atomic
+// across all 15 regions (no tearing), and a not-ready back buffer HOLDS
+// frame k instead of showing a partial frame.
+
+/** A/B double-buffer eligibility. The back buffer doubles frame GPU memory
+ * (~60 MB → ~120 MB bounded), so low-memory devices (deviceMemory < 4) and
+ * coarse-pointer mobiles keep the single-buffer updateImage path (the old
+ * image still stays on screen until the new one lands — MapLibre semantics). */
+export function frameDoubleBufferOK(caps: { deviceMemory?: number | null; coarsePointer: boolean }): boolean {
+  if (caps.coarsePointer) return false;
+  if (caps.deviceMemory != null && caps.deviceMemory < 4) return false;
+  return true;
+}
+
+/** Content identity of one frame's 15-region image set: the WMS offset, the
+ * content bucket (a roll = new content under the same offset), and the
+ * hi-DPI viewport region set. Two playlist frames never share an offset, so
+ * this uniquely names what a buffer holds — the sync guard keys on it so
+ * opacity ticks / unrelated prop changes never refetch (updateImage ALWAYS
+ * refetches). */
+export function frameContentSig(
+  offset: FrameOffset,
+  nowMs: number,
+  hiRegionIds: readonly number[] | null,
+): string {
+  const hi =
+    hiRegionIds && hiRegionIds.length > 0 ? `hi:${[...hiRegionIds].sort((a, b) => a - b).join(",")}` : "std";
+  return `${offset}|${frameCacheBucket(nowMs)}|${hi}`;
 }
 
 // ------------------------------------------------------------- 1H playlist

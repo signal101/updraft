@@ -4,7 +4,7 @@
 
 import * as fs from "node:fs";
 import { PNG } from "pngjs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { decodeVolume } from "./decoder";
 import {
   MAX_RANGE_M,
@@ -170,8 +170,13 @@ function loadFixture() {
 }
 
 describe.skipIf(loadFixture() === null)("createRenderer (KOHX fixture)", () => {
-  const vol = decodeVolume(loadFixture()!);
-  const renderer = createRenderer(vol, KOHX);
+  // Lazy decode — see decoder.test.ts; skipIf callbacks still run at collection.
+  let vol!: ReturnType<typeof decodeVolume>;
+  let renderer!: ReturnType<typeof createRenderer>;
+  beforeAll(() => {
+    vol = decodeVolume(loadFixture()!);
+    renderer = createRenderer(vol, KOHX);
+  });
   const z = 7;
   const n = 2 ** z;
   const tx = Math.floor(((KOHX.lon + 180) / 360) * n);

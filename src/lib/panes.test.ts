@@ -56,6 +56,7 @@ describe('pane deep link (&pane=)', () => {
     expect(parsePaneParam('models')).toBe('models');
     expect(parsePaneParam(' RADAR ')).toBe('radar');
     expect(parsePaneParam('satellite')).toBe('satellite');
+    expect(parsePaneParam('nadocast')).toBe('nadocast');
     expect(parsePaneParam('nonsense')).toBeNull();
     expect(parsePaneParam(null)).toBeNull();
     expect(parsePaneParam('')).toBeNull();

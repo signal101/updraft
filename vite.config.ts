@@ -18,6 +18,8 @@ function maplibreWorkerAssets(): Plugin {
     closeBundle() {
       const src = path.resolve(__dirname, 'node_modules/maplibre-gl/dist');
       const out = path.resolve(__dirname, 'dist/public/assets');
+      // FUSE mounts occasionally surface the assets dir late — never ENOENT.
+      fs.mkdirSync(out, { recursive: true });
       for (const f of ['maplibre-gl-worker.mjs', 'maplibre-gl-shared.mjs']) {
         fs.copyFileSync(path.join(src, f), path.join(out, f));
       }

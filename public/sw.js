@@ -8,15 +8,16 @@
  *     offline-served older shell can still find its scripts.
  *   - other same-origin GETs (/img, /icons…) → network-first, cache fallback
  *   - map tiles (IEM mesonet, RealEarth, CARTO, Esri, + same-origin
- *     /api/tiles/* proxied tiles) → stale-while-revalidate, 24 h freshness,
+ *     /api/tiles/* proxied tiles) → stale-while-revalidate honoring the
+ *     origin's cache-control max-age (24 h fallback when absent),
  *     ~400-entry LRU-ish trim
  *   - /api/frames/* (v14 Wave 6 national mosaic frames) → SWR keyed on the
- *     4-min content bucket: a cached frame from the CURRENT bucket serves
+ *     5-min content bucket: a cached frame from the CURRENT bucket serves
  *     instantly (repeat paints/loop scrubs cost zero network) with a
  *     background revalidate; older buckets wait for network, offline falls
  *     back to the last complete frame
  *   - /api/* GETs          → network-first, 5-min cache fallback
- *   - everything else (POST sounding/mcd/mutations, cross-origin) → network
+ *   - everything else (POST mcd/mutations, cross-origin) → network
  *
  * v13 outage lessons (blank page + spinner for returning users):
  *   1. Cache names are CONSTANT (not per-build). Per-build names meant every
@@ -35,7 +36,7 @@
  *   4. Activate purges every updraft-* cache outside the current set —
  *      this wipes all historical per-build caches and their poison.
  *
- * Registered as /sw.js?v=16 (src/lib/sw-rules.ts SW_SCRIPT_URL): the stable
+ * Registered as /sw.js?v=17 (src/lib/sw-rules.ts SW_SCRIPT_URL): the stable
  * token cache-busts the CDN edge cache — BUMP IT whenever this file changes.
  *
  * KEEP IN SYNC with src/lib/sw-rules.ts (the unit-tested pure rules). */
@@ -61,10 +62,10 @@ const TILE_HOSTS = [
 ];
 const TILE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const TILE_CACHE_MAX = 400;
-/** v14 Wave 6: frame freshness = the server's 4-min content bucket
+/** v14 Wave 6: frame freshness = the server's 5-min content bucket
  * (src/lib/frames.ts FRAME_TTL_MS — KEEP IN SYNC); cap covers two full
  * buckets of 150 frames + margin. */
-const FRAME_TTL_MS = 240 * 1000;
+const FRAME_TTL_MS = 300 * 1000;
 const FRAME_CACHE_MAX = 400; // 2×150 std + hi-DPI viewport variants (Wave 7)
 const ASSETS_CACHE_MAX = 300; // hashed bundles from many deploys — LRU-ish cap
 const API_MAX_AGE_MS = 5 * 60 * 1000;
@@ -77,13 +78,30 @@ function isTileHost(hostname) {
   return TILE_HOSTS.some((host) => h === host || h.endsWith(`.${host}`));
 }
 
+/** Pull max-age seconds out of a Cache-Control header (null when absent).
+ * KEEP IN SYNC with swParseMaxAgeSec in src/lib/sw-rules.ts. */
+function parseMaxAgeSec(cacheControl) {
+  if (!cacheControl) return null;
+  const m = /(?:^|,)\s*max-age=(\d+)\s*(?:,|$)/i.exec(cacheControl);
+  if (!m) return null;
+  const sec = Number(m[1]);
+  return Number.isFinite(sec) && sec > 0 ? sec : null;
+}
+
 /** Clone with an x-sw-cached-at stamp so freshness windows survive Cache
- * API storage. Opaque responses can't be re-headed — they cache as-is and
- * are treated as age-unknown (always served, always revalidated). */
+ * API storage, plus x-sw-fresh-until = cached-at + the ORIGIN response's
+ * cache-control max-age (the origin's own freshness contract — non-
+ * timestamped "latest" products carry ~5-min max-ages and must not serve
+ * for the blanket 24 h tile window; headerless responses keep 24 h).
+ * Opaque responses can't be re-headed — they cache as-is and are treated as
+ * age-unknown (always served, always revalidated). */
 async function stamped(response) {
   if (response.type === 'opaque' || response.type === 'opaqueredirect') return response;
   const headers = new Headers(response.headers);
-  headers.set('x-sw-cached-at', String(Date.now()));
+  const now = Date.now();
+  headers.set('x-sw-cached-at', String(now));
+  const maxAgeSec = parseMaxAgeSec(response.headers.get('cache-control'));
+  headers.set('x-sw-fresh-until', String(now + (maxAgeSec != null ? maxAgeSec * 1000 : TILE_MAX_AGE_MS)));
   const body = await response.blob();
   return new Response(body, {
     status: response.status,
@@ -222,14 +240,20 @@ async function staticFile(request) {
   }
 }
 
-/** Map tiles: stale-while-revalidate. Serve the cached tile immediately
- * (revalidating in the background) when it's younger than 24 h or the
- * network is down; entries older than 24 h are refreshed before use. */
+/** Map tiles: stale-while-revalidate keyed on the ORIGIN's freshness. Serve
+ * the cached tile immediately (revalidating in the background) only until
+ * its x-sw-fresh-until stamp (origin max-age at cache-put); past it the tile
+ * is refreshed BEFORE use so non-timestamped "latest" products (site RIDGE
+ * -0 scans, MRMS q2 statics, GLM/sat latest) never render hours-old data.
+ * Legacy entries without the stamp keep the 24 h age window; offline still
+ * falls back to the last copy. */
 async function mapTile(request) {
   const cache = await caches.open(CACHES.tiles);
   const hit = await cache.match(request);
   const age = hit ? cachedAgeMs(hit) : null;
-  const fresh = hit && (age === null || age < TILE_MAX_AGE_MS);
+  const until = hit ? Number(hit.headers.get('x-sw-fresh-until')) : NaN;
+  const fresh =
+    hit && (Number.isFinite(until) ? Date.now() < until : age === null || age < TILE_MAX_AGE_MS);
 
   const revalidate = fetch(request)
     .then(async (response) => {
@@ -253,7 +277,7 @@ async function mapTile(request) {
 }
 
 /** National mosaic frames (v14 Wave 6): bucket-fresh SWR. A cached frame
- * belonging to the CURRENT 4-min content bucket serves instantly (repeat
+ * belonging to the CURRENT 5-min content bucket serves instantly (repeat
  * paints and loop scrubs cost zero network) while a background revalidate
  * refreshes it; an older-bucket frame waits for the network; offline or
  * upstream failure falls back to the last complete frame — a slightly-old
@@ -311,7 +335,7 @@ async function apiJson(request) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return; // sounding/mcd POSTs, mutations: network only
+  if (request.method !== 'GET') return; // mcd POSTs, mutations: network only
 
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;

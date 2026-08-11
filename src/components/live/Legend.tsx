@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { SPC_CAT_COLORS, THREAT } from '@/lib/map-utils';
+import { SPC_CAT_COLORS, SPC_PROB_COLORS, THREAT } from '@/lib/map-utils';
 import type { LiveMode } from '@/lib/map-utils';
 import type { OverlayState } from '@/lib/overlays';
 import { NATIONAL_PRODUCT_META, radarProductMeta } from '@/lib/radar';
@@ -34,6 +34,12 @@ const WARNING_ROWS: Array<{ name: string; color: string }> = [
   { name: 'Mesoscale discussion', color: THREAT.accent },
   { name: 'Special weather statement', color: '#D8C89A' },
 ];
+
+/** NADOCAST tornado-probability ramp (NADOCAST mode legend) — the plot's
+ * own contour levels, reusing the SPC tornado-prob percent steps + hues. */
+const NADOCAST_PROB_STEPS: Array<{ pct: number; color: string }> = Object.entries(
+  SPC_PROB_COLORS.torn,
+).map(([pct, color]) => ({ pct: Number(pct), color }));
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <p className="label-caps mt-3 mb-1.5 text-ink-3 first:mt-0">{children}</p>;
@@ -227,6 +233,21 @@ export function LegendContent({
       {mode === 'radar' && radar && radarVisible && <RadarLegend radar={radar} />}
       {mode === 'obs' && obs && <RadarLegend radar={{ kind: 'national', product: obs }} />}
       {mode === 'models' && model && <ModelLegend model={model} />}
+      {mode === 'nadocast' && (
+        <>
+          <SectionLabel>Nadocast tornado probability</SectionLabel>
+          <div className="flex h-2.5 overflow-hidden rounded-full" aria-hidden>
+            {NADOCAST_PROB_STEPS.map((s) => (
+              <span key={s.pct} className="h-full flex-1" style={{ backgroundColor: s.color }} />
+            ))}
+          </div>
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-ink-3">
+            <span>{NADOCAST_PROB_STEPS[0].pct}%</span>
+            <span>{NADOCAST_PROB_STEPS[Math.floor(NADOCAST_PROB_STEPS.length / 2)].pct}</span>
+            <span>{NADOCAST_PROB_STEPS[NADOCAST_PROB_STEPS.length - 1].pct}%</span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

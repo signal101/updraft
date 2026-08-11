@@ -59,7 +59,8 @@ import {
 } from '@/lib/models';
 import type { ModelSelection } from '@/lib/models';
 import { effectiveOverlays } from '@/lib/overlays';
-import type { OverlayKey, OverlayState } from '@/lib/overlays';
+import type { LayerPrefKey, OverlayState } from '@/lib/overlays';
+import NadocastPanel from '@/components/live/NadocastPanel';
 import { trpc } from '@/providers/trpc';
 import { keepPreviousData } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
@@ -72,8 +73,6 @@ export interface RadarControlState {
 export interface LayerPanelProps {
   layers: LiveLayers;
   onLayersChange: (next: LiveLayers) => void;
-  /** Opens the NADOCAST product viewer (v14 Wave 7). */
-  onOpenNadocast?: () => void;
   data: LiveData;
   radar: RadarControlState;
   /** National composite loop on/off; default on. */
@@ -136,11 +135,12 @@ export interface LayerPanelProps {
   /** RADAR-mode NEXRAD site coverage rings (v11 Wave 2A). */
   coverageRings: boolean;
   onCoverageRings: (v: boolean) => void;
-  /** Effective per-mode overlay enables (v11 Wave 2C). In non-RADAR modes
-   * the panel shows a collapsed OVERLAYS section so users can opt into the
-   * radar-family overlays; omitted → derived from `layers` (legacy). */
+  /** Effective per-mode layer enables (v11 Wave 2C, full set in v15). In
+   * non-RADAR modes the panel shows a collapsed OVERLAYS section so users
+   * can opt into the radar-family overlays; omitted → derived from `layers`
+   * (legacy). */
   overlays?: OverlayState;
-  onOverlayChange?: (key: OverlayKey, v: boolean) => void;
+  onOverlayChange?: (key: LayerPrefKey, v: boolean | number) => void;
 }
 
 /** Model feed cadence for freshness chips (TDS runs refresh ≤ hourly). */
@@ -301,12 +301,13 @@ export default function LayerPanel(props: LayerPanelProps) {
   const now = useNow(30_000);
   const set = <K extends keyof LiveLayers>(key: K, value: LiveLayers[K]) =>
     onLayersChange({ ...layers, [key]: value });
-  // Effective radar-family overlay enables for THIS mode (v11 Wave 2C) —
-  // RADAR reads its own layer state; other modes read per-mode persisted
-  // choices over quiet defaults.
+  // Effective per-mode layer enables for THIS mode (v11 Wave 2C) — RADAR
+  // reads its own layer state; other modes read per-mode persisted choices
+  // over their mode-appropriate defaults.
   const overlays: OverlayState =
     props.overlays ??
     effectiveOverlays(mode, {
+      radar: layers.radar,
       cat: layers.cat,
       torn: layers.torn,
       hail: layers.hail,
@@ -314,9 +315,11 @@ export default function LayerPanel(props: LayerPanelProps) {
       watches: layers.watches,
       warnings: layers.warnings,
       mcd: layers.mcd,
+      sps: layers.sps,
       probsevere: layers.probsevere,
+      lsr: layers.lsr,
     });
-  const onOverlay = (key: OverlayKey, v: boolean) =>
+  const onOverlay = (key: LayerPrefKey, v: boolean | number) =>
     props.onOverlayChange ? props.onOverlayChange(key, v) : set(key, v);
 
   // Worst layer state for the header summary chip (live.md §3).
@@ -344,6 +347,13 @@ export default function LayerPanel(props: LayerPanelProps) {
         {/* Mode-contextual controls (v11 Wave 1B): ONLY the active mode's
             section renders here, plus the always-present MAP section below.
             The modes themselves swap via the always-visible mode bar. */}
+        {mode === 'nadocast' && (
+          <>
+            <GroupLabel>Nadocast</GroupLabel>
+            <NadocastPanel />
+          </>
+        )}
+
         {mode === 'models' && (
           <ModelPanel
             model={props.model}
@@ -378,7 +388,7 @@ export default function LayerPanel(props: LayerPanelProps) {
               obs={props.obs}
               onObsChange={props.onObsChange}
               opacity={layers.radarOpacity}
-              onOpacityChange={(v) => set('radarOpacity', v)}
+              onOpacityChange={(v) => onOverlay('radarOpacity', v)}
               backdrop={props.obsBackdrop}
               onBackdropChange={props.onObsBackdrop}
               contactAt={radar.newestFrameAt}
@@ -390,8 +400,8 @@ export default function LayerPanel(props: LayerPanelProps) {
               name="Local storm reports"
               chip={{ source: 'IEM', lastOk: data.lsrFetchedAt, cadenceSec: CADENCE.lsr, stale: data.lsrStale }}
               trailing={<CountChip count={data.lsrFc?.features.length ?? 0} label="24h" />}
-              on={layers.lsr}
-              onToggle={(v) => set('lsr', v)}
+              on={overlays.lsr}
+              onToggle={(v) => onOverlay('lsr', v)}
               hint="Local storm reports relayed by NWS offices (IEM mirror), past 24 h."
             />
             <p className="px-2 pt-0.5 pb-1 pl-9 text-[11px] text-ink-3">
@@ -406,9 +416,8 @@ export default function LayerPanel(props: LayerPanelProps) {
 
         {mode === 'soundings' && (
           <p className="px-2 pt-2 text-[12px] leading-snug text-ink-3">
-            Upper-air stations are on the map — click one for its latest observed sounding
-            (balloons launch 00Z/12Z), or click anywhere else for a model point sounding from the
-            HRRR/RAP/GFS/NAM grids.
+            Upper-air stations are on the map — click one for its observed sounding
+            (balloons launch 00Z/12Z), then pick any recent cycle from the list.
           </p>
         )}
 
@@ -447,7 +456,7 @@ export default function LayerPanel(props: LayerPanelProps) {
                     min={30}
                     max={100}
                     step={5}
-                    onValueChange={([v]) => set('radarOpacity', (v ?? 75) / 100)}
+                    onValueChange={([v]) => set('radarOpacity', (v ?? 95) / 100)}
                     aria-label="Radar opacity"
                     className="cursor-pointer"
                   />
@@ -542,16 +551,6 @@ export default function LayerPanel(props: LayerPanelProps) {
           on={layers.mcd}
           onToggle={(v) => set('mcd', v)}
         />
-        {props.onOpenNadocast && (
-          <button
-            type="button"
-            onClick={props.onOpenNadocast}
-            className="mx-2 mt-1 flex w-[calc(100%-1rem)] items-center justify-between rounded-chip border border-line px-2.5 py-2 text-left transition-colors hover:border-amber/40 hover:bg-ground-2"
-          >
-            <span className="text-[12.5px] font-medium text-ink-2">NADOCAST probabilities</span>
-            <span className="font-mono text-[10px] tracking-wide text-amber">VIEWER ▸</span>
-          </button>
-        )}
 
         <GroupLabel>Alerts</GroupLabel>
         <LayerRow
@@ -652,6 +651,7 @@ export default function LayerPanel(props: LayerPanelProps) {
             <span><Kbd>s</Kbd> satellite</span>
             <span><Kbd>o</Kbd> obs</span>
             <span><Kbd>u</Kbd> soundings</span>
+            <span><Kbd>d</Kbd> nadocast</span>
             <span><Kbd>l</Kbd> layers</span>
             <span><Kbd>[</Kbd><Kbd>]</Kbd> frames</span>
             <span><Kbd>1–3</Kbd> day</span>
@@ -1415,6 +1415,21 @@ function SatellitePanel({
   );
 }
 
+/** The radar-family toggles the OVERLAYS section lists (the full persisted
+ * per-mode set also covers `radar`/`lsr`/`radarOpacity`, which stay owned by
+ * their own mode sections — they're excluded from the active-count chip). */
+const OVERLAY_SECTION_KEYS = [
+  'cat',
+  'torn',
+  'hail',
+  'wind',
+  'watches',
+  'warnings',
+  'mcd',
+  'sps',
+  'probsevere',
+] as const;
+
 /** Collapsed OVERLAYS section for non-RADAR modes (v11 Wave 2C) — opt-in
  * toggles for the radar-family overlays, persisted per mode by the owner. */
 function OverlaysSection({
@@ -1423,11 +1438,11 @@ function OverlaysSection({
   day,
 }: {
   overlays: OverlayState;
-  onOverlayChange: (key: OverlayKey, v: boolean) => void;
+  onOverlayChange: (key: LayerPrefKey, v: boolean | number) => void;
   day: 1 | 2 | 3;
 }) {
   const [open, setOpen] = useState(false);
-  const activeCount = Object.values(overlays).filter(Boolean).length;
+  const activeCount = OVERLAY_SECTION_KEYS.filter((k) => overlays[k]).length;
   return (
     <div className="mt-4">
       <button

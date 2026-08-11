@@ -16,7 +16,6 @@ import {
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useLocationModal } from '@/components/LocationModal';
 import { useSavedLocation } from '@/hooks/useSavedLocation';
-import { CADENCE } from '@/lib/freshness';
 import { formatUtcTime } from '@/lib/format';
 import {
   CONUS_VIEW,
@@ -28,16 +27,17 @@ import {
   parseLiveMode,
   parseLiveUrl,
   parseLoopSpan,
+  parseObsSndLink,
   radarTileUrl,
+  serializeObsSndLink,
 } from '@/lib/map-utils';
 import type { BasemapId, Bbox, LiveMode, LoopSpan, RadarFrame } from '@/lib/map-utils';
-import { FRAME_REGIONS, computeFrameRadarFrames, frameImageUrl } from '@/lib/frames';
+import { FRAME_REGIONS, computeFrameRadarFrames, frameImageUrl, regionIdsInBounds } from '@/lib/frames';
+import { LOOP_BASE_MS, LOOP_NOT_READY_RETRY_MS, frameDwellMs, nextFrameIndex } from '@/lib/loop-pacer';
 import { DEFAULT_OBS, DEFAULT_RADAR, SITE_PRODUCT_META, isObsProduct, parseObsProduct, parseRadar, serializeRadar } from '@/lib/radar';
 import type { ObsProduct, RadarSource } from '@/lib/radar';
 import { DEFAULT_MODEL, FIELDS, MODELS, RUN_TOKEN_RE, forecastHour, parseModel, serializeModel } from '@/lib/models';
-import type { ModelId, ModelSelection } from '@/lib/models';
-import { parseMsndLink, serializeMsndLink } from '@/lib/msounding';
-import type { MsndSelection } from '@/lib/msounding';
+import type { ModelSelection } from '@/lib/models';
 import { createPanesState, panesReducer, parsePaneParam, serializePaneParam } from '@/lib/panes';
 import type { PaneId } from '@/lib/panes';
 import { resolveNearestSiteId } from '@/lib/nexrad-net';
@@ -50,8 +50,11 @@ import { useLiveData, layersFromSlugs, layersToSlugs, DEFAULT_LAYERS } from '@/c
 import type { LiveLayers } from '@/components/live/useLiveData';
 import LayerPanel from '@/components/live/LayerPanel';
 import ModeSwitcher from '@/components/live/ModeSwitcher';
+import NadocastView from '@/components/live/NadocastView';
 import TransportBar, { SiteTransportBar } from '@/components/live/TransportBar';
 import type { SiteTransportState, TransportFrame } from '@/components/live/TransportBar';
+import FrameClockChip from '@/components/live/FrameClockChip';
+import { deepLinkStamp, remapIndexOnRoll, visibilityNext } from '@/components/live/transport-logic';
 import SoundingsPanel from '@/components/live/SoundingsPanel';
 import SoundingModal from '@/components/live/SoundingModal';
 import type { SndViewTarget } from '@/components/live/SoundingModal';
@@ -63,13 +66,12 @@ import { useSiteTileVerdict } from '@/components/live/useSiteTiles';
 import { useL2Frames, useL2Status } from '@/components/live/useL2Status';
 import { angleKey, cutByNumber, cutsByAngle, elevationLabel, formatVolTime, l2ChipModel, resolutionQualifier } from '@/lib/l2';
 import { OVERLAY_KEYS, effectiveOverlays, outlooksVisible, readOverlayPrefs, writeOverlayPref } from '@/lib/overlays';
-import type { OverlayKey, OverlayState } from '@/lib/overlays';
+import type { LayerPrefKey, LayerPrefs, OverlayState } from '@/lib/overlays';
 import { approxViewBounds, computeTilesForBounds } from '@/lib/tile-prefetch';
 
 const LiveMap = lazy(() => import('@/components/live/LiveMap'));
 const AlertCardStack = lazy(() => import('@/components/live/AlertCardStack'));
 import ProductViewer from '@/components/live/ProductViewer';
-import NadocastViewer from '@/components/live/NadocastViewer';
 import { alertCardsForHits, type AlertCardModel } from '@/lib/alert-cards';
 
 /** The national loop playlist for a span (v14 Wave 6): 1H renders via the
@@ -82,6 +84,15 @@ function loopFramesFor(span: LoopSpan): RadarFrame[] {
   if (span === '1h') return computeFrameRadarFrames();
   const spec = LOOP_SPANS[span];
   return computeRadarFrames(spec.count, spec.strideMin);
+}
+
+/** RealEarth frame stamp "YYYYMMDDHHMMSS" → valid time (UTC), for the
+ * frame clock chip. Returns undefined on a malformed stamp. */
+function satStampDate(stamp: string): Date | undefined {
+  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(stamp);
+  if (!m) return undefined;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6])));
+  return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
 // ------------------------------------------------- mobile overlay metrics
@@ -116,33 +127,6 @@ function useMediaQuery(query: string): boolean {
     return () => mql.removeEventListener('change', fn);
   }, [query]);
   return matches;
-}
-
-/** SPC ISSUE/VALID arrive as "YYYYMMDDHHMM" strings — normalize to ISO. */
-function parseSpcTime(v: unknown): string | null {
-  if (typeof v !== 'string') return null;
-  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(v.trim());
-  if (!m) return null;
-  return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00Z`;
-}
-
-/** IEM MCD issue/expire arrive as ISO strings or SPC "YYYYMMDDHHMM" stamps
- * (property casing varies across the feed) — normalize to ISO. */
-function parseMcdTime(v: unknown): string | null {
-  if (typeof v !== 'string') return null;
-  const s = v.trim();
-  if (!s) return null;
-  const spc = /^(\d{4})(\d{2})(\d{2})\/?(\d{2})(\d{2})$/.exec(s.replace(/ UTC$/, ''));
-  if (spc) return `${spc[1]}-${spc[2]}-${spc[3]}T${spc[4]}:${spc[5]}:00Z`;
-  const t = new Date(s).getTime();
-  return Number.isFinite(t) ? new Date(t).toISOString() : null;
-}
-
-/** Numeric feed property (number or numeric string), else null. */
-function feedNum(v: unknown): number | null {
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string' && v.trim() && Number.isFinite(Number(v))) return Number(v);
-  return null;
 }
 
 interface SelectionValue {
@@ -200,8 +184,9 @@ export default function Live() {
     if (q.get('tab') === 'model') return 'models';
     if (parseObsProduct(q.get('obs')) || legacyObs) return 'obs';
     if (parseModel(q.get('model'))) return 'models';
-    // A &snd=model:… deep link lands on SOUNDINGS with the model sounding open.
-    if (parseMsndLink(q.get('snd'))) return 'soundings';
+    // A &snd=obs:… deep link lands on SOUNDINGS with that station open.
+    // (Legacy &snd=model:… links parse to null and fall through.)
+    if (parseObsSndLink(q.get('snd'))) return 'soundings';
     return 'radar';
   });
   // Outlook day tab (spec B3) + deep-link params (spec B9), all URL-restored.
@@ -227,24 +212,27 @@ export default function Live() {
   const [satDropped, setSatDropped] = useState(0);
   // SOUNDINGS mode: clicked station (null = panel default = nearest) + the
   // bottom-drawer open flag (mobile/md; on ≥1280 the panel is docked).
-  const [soundingStation, setSoundingStation] = useState<string | null>(null);
-  // SOUNDINGS mode: model point sounding from a free-map click (v11 Wave
-  // 1D) — URL-restored via ?snd=model:hrrr@35.2,-97.45 (deep link also opens
-  // the drawer below 1280px).
-  const [modelSnd, setModelSnd] = useState<MsndSelection | null>(
-    () => parseMsndLink(new URLSearchParams(window.location.search).get('snd')),
+  // URL-restored via ?snd=obs:KOUN[@ISO] (deep link also opens the drawer
+  // below 1280px).
+  const [soundingStation, setSoundingStation] = useState<string | null>(
+    () => parseObsSndLink(new URLSearchParams(window.location.search).get('snd'))?.station ?? null,
+  );
+  // Selected 00/12Z cycle for the sounding panel (null = latest). The panel
+  // reports picks through onValidChange; the URL sync serializes it.
+  const [soundingValid, setSoundingValid] = useState<string | null>(
+    () => parseObsSndLink(new URLSearchParams(window.location.search).get('snd'))?.valid ?? null,
   );
   const [soundingOpen, setSoundingOpen] = useState(
-    () => parseMsndLink(new URLSearchParams(window.location.search).get('snd')) != null,
+    () => parseObsSndLink(new URLSearchParams(window.location.search).get('snd')) != null,
   );
   // Full-window sounding modal (v12 Wave 3C) — URL-restored via &sndview=1
-  // (extends &snd=: model sounding when present, else the observed-RAOB
-  // default view).
+  // (extends &snd=obs:…: that station/cycle when present, else the
+  // observed-RAOB default view).
   const [sndView, setSndView] = useState<SndViewTarget | null>(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get('sndview') !== '1') return null;
-    const m = parseMsndLink(q.get('snd'));
-    return m ? { kind: 'model', sel: m } : { kind: 'raob', station: null };
+    const link = parseObsSndLink(q.get('snd'));
+    return { kind: 'raob', station: link?.station ?? null, valid: link?.valid ?? null };
   });
   // Numerical-model preview (HRRR/GFS/NAM) — URL-restored via ?model= (same
   // pattern as ?radar=); null = model overlay off.
@@ -306,6 +294,16 @@ export default function Live() {
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [speed, setSpeed] = useState(1);
+  // Always-current mirrors for timer/visibility callbacks (refs never
+  // restart the effects that read them).
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const framesNowRef = useRef(frames);
+  framesNowRef.current = frames;
+  // Tab-hide pause: remembers whether the loop was playing at hide time so
+  // returning to the tab auto-resumes — but only then (a manual pause before
+  // hiding must stay paused).
+  const wasPlayingOnHideRef = useRef(false);
 
   const [selection, setSelection] = useState<Selection | null>(null);
   // Which pane owns the current selection (drives which map shows the amber
@@ -324,6 +322,13 @@ export default function Live() {
   );
   const splitActive = isWide && panes.split;
   const activePane: PaneId = splitActive ? panes.active : 'left';
+  // NADOCAST is a full-screen viewer (v16): its ML probability plots are
+  // non-georeferenced CONUS images, so the mode owns the whole content area —
+  // LiveMap is NOT mounted (frees the WebGL context; onReady(null) clears
+  // mapInst, and every map effect below no-ops on a null instance), and the
+  // layers rail / transport / map overlays stay hidden. Switching away
+  // remounts LiveMap with the last camera (initialView reads viewRef below).
+  const nadocastFull = mode === 'nadocast';
   const [rightMapInst, setRightMapInst] = useState<MLMap | null>(null);
   const [rightPanel, setRightPanel] = useState<ComparePanePanel | null>(null);
   // RADAR mode: NEXRAD site coverage rings (230 km) toggle + press-and-hold
@@ -339,19 +344,22 @@ export default function Live() {
   const [sheetTab, setSheetTab] = useState<'layers' | 'legend' | 'sounding'>('layers');
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
-  // ------------------------------------------------- per-mode overlay scoping
-  // v11 Wave 2C: outlook/watch/warning/MCD/ProbSevere overlays belong to the
-  // RADAR mode — default ON there, default OFF in every other mode so
-  // SATELLITE/OBS/etc. stay clean. Each mode's opt-in choices persist
-  // separately (updraft:overlays:{mode}:v1). RADAR's state remains the
-  // URL-synced `layers` object (deep links keep working); other modes read
-  // this persisted-overrides map. (State only here — the effective overlay
-  // memo + change handler live below the refs/callbacks they use.)
-  const [overlayPrefs, setOverlayPrefs] = useState<Partial<Record<LiveMode, Partial<OverlayState>>>>(() => ({
+  // ------------------------------------------------- per-mode layer scoping
+  // v11 Wave 2C, generalized to the full toggle set in v15: outlook/watch/
+  // warning/MCD/ProbSevere overlays (plus the radar raster, LSR, and raster
+  // opacity) belong to the RADAR mode — stack defaults there, quiet defaults
+  // in every other mode so SATELLITE/OBS/etc. stay clean. Each mode's
+  // choices persist separately (updraft:layers:{mode}:v2). RADAR's state
+  // remains the URL-synced `layers` object (deep links keep working); other
+  // modes read this persisted-overrides map. (State only here — the
+  // effective layer memo + change handlers live below the refs/callbacks
+  // they use.)
+  const [overlayPrefs, setOverlayPrefs] = useState<Partial<Record<LiveMode, LayerPrefs>>>(() => ({
     models: readOverlayPrefs('models'),
     satellite: readOverlayPrefs('satellite'),
     obs: readOverlayPrefs('obs'),
     soundings: readOverlayPrefs('soundings'),
+    nadocast: readOverlayPrefs('nadocast'),
   }));
 
   // RealEarth satellite scan times — fetched EAGERLY on boot (v11 Wave 2D),
@@ -420,8 +428,10 @@ export default function Live() {
   modeRef.current = mode;
   const obsRef = useRef(obsProduct);
   obsRef.current = obsProduct;
-  const modelSndRef = useRef(modelSnd);
-  modelSndRef.current = modelSnd;
+  const soundingStationRef = useRef(soundingStation);
+  soundingStationRef.current = soundingStation;
+  const soundingValidRef = useRef(soundingValid);
+  soundingValidRef.current = soundingValid;
   const sndViewRef = useRef(sndView);
   sndViewRef.current = sndView;
   // Pane store mirrors for the debounced URL sync + keyboard routing.
@@ -454,7 +464,9 @@ export default function Live() {
           basemap: basemapRef.current,
           mode: m,
           obs: m === 'obs' ? obsRef.current : null,
-          snd: m === 'soundings' && modelSndRef.current ? serializeMsndLink(modelSndRef.current) : null,
+          snd: m === 'soundings' && soundingStationRef.current
+            ? serializeObsSndLink(soundingStationRef.current, soundingValidRef.current)
+            : null,
           sndview: m === 'soundings' && sndViewRef.current ? '1' : null,
           // Dual-pane compare: the right pane's mode rides the URL only while
           // the split is actually on screen (≥1280); single pane omits it.
@@ -480,41 +492,83 @@ export default function Live() {
     [pushUrl],
   );
 
-  // Effective per-mode overlay enables (see the state block above): RADAR
-  // reads its URL-synced layer state; every other mode reads its persisted
-  // overrides over the quiet defaults.
-  const overlays = useMemo<OverlayState>(() => {
-    if (mode === 'radar') {
-      return {
-        cat: layers.cat,
-        torn: layers.torn,
-        hail: layers.hail,
-        wind: layers.wind,
-        watches: layers.watches,
-        warnings: layers.warnings,
-        mcd: layers.mcd,
-        probsevere: layers.probsevere,
-      };
-    }
-    return effectiveOverlays(mode, DEFAULT_LAYERS, overlayPrefs[mode]);
+  // Effective per-mode layer state (see the state block above): RADAR reads
+  // its URL-synced layer state; every other mode reads its persisted
+  // overrides over its mode-appropriate defaults (quiet, except OBS which
+  // owns the LSR default).
+  const effectiveLayers = useMemo<LiveLayers>(() => {
+    if (mode === 'radar') return layers;
+    return {
+      ...effectiveOverlays(mode, DEFAULT_LAYERS, overlayPrefs[mode]),
+      radarOpacity: overlayPrefs[mode]?.radarOpacity ?? DEFAULT_LAYERS.radarOpacity,
+    };
   }, [mode, layers, overlayPrefs]);
+  const effectiveLayersRef = useRef(effectiveLayers);
+  effectiveLayersRef.current = effectiveLayers;
+  // The boolean-toggle subset (drives the legend, the 1/2/3 outlook-day
+  // shortcut, and the panel's OVERLAYS section).
+  const overlays = useMemo<OverlayState>(() => {
+    const l = effectiveLayers;
+    return {
+      radar: l.radar,
+      cat: l.cat,
+      torn: l.torn,
+      hail: l.hail,
+      wind: l.wind,
+      watches: l.watches,
+      warnings: l.warnings,
+      mcd: l.mcd,
+      sps: l.sps,
+      probsevere: l.probsevere,
+      lsr: l.lsr,
+    };
+  }, [effectiveLayers]);
   const overlaysRef = useRef(overlays);
   overlaysRef.current = overlays;
-  // RADAR-mode overlay toggles (the panel's main sections) persist too —
-  // per-mode persistence covers every mode (updraft:overlays:radar:v1 is
+  // RADAR-mode layer toggles (the panel's main sections) persist too —
+  // per-mode persistence covers every mode (updraft:layers:radar:v2 is
   // re-applied on load when the URL carries no explicit layers param).
   useEffect(() => {
     for (const k of OVERLAY_KEYS) writeOverlayPref('radar', k, layers[k]);
+    writeOverlayPref('radar', 'radarOpacity', layers.radarOpacity);
   }, [layers]);
   const onOverlayChange = useCallback(
-    (key: OverlayKey, v: boolean) => {
+    (key: LayerPrefKey, v: boolean | number) => {
       const m = modeRef.current;
       writeOverlayPref(m, key, v);
       if (m === 'radar') {
-        onLayersChange({ ...layersRef.current, [key]: v });
+        const cur = layersRef.current;
+        onLayersChange(
+          key === 'radarOpacity'
+            ? { ...cur, radarOpacity: typeof v === 'number' ? v : cur.radarOpacity }
+            : { ...cur, [key]: Boolean(v) },
+        );
       } else {
-        setOverlayPrefs((p) => ({ ...p, [m]: { ...p[m], [key]: v } }));
+        setOverlayPrefs((p) => ({ ...p, [m]: { ...p[m], [key]: v } as LayerPrefs }));
       }
+    },
+    [onLayersChange],
+  );
+  // The panel always edits the ACTIVE mode's effective layers: in RADAR mode
+  // that's the URL-synced state itself; in any other mode each changed
+  // toggle writes through to that mode's persisted prefs.
+  const onPanelLayersChange = useCallback(
+    (next: LiveLayers) => {
+      const m = modeRef.current;
+      if (m === 'radar') {
+        onLayersChange(next);
+        return;
+      }
+      const cur = effectiveLayersRef.current;
+      const patch: LayerPrefs = {};
+      for (const k of OVERLAY_KEYS) {
+        if (next[k] !== cur[k]) patch[k] = next[k];
+      }
+      if (next.radarOpacity !== cur.radarOpacity) patch.radarOpacity = next.radarOpacity;
+      for (const [k, v] of Object.entries(patch)) {
+        writeOverlayPref(m, k as LayerPrefKey, v);
+      }
+      setOverlayPrefs((p) => ({ ...p, [m]: { ...p[m], ...patch } }));
     },
     [onLayersChange],
   );
@@ -522,11 +576,11 @@ export default function Live() {
   // Mode-effective layers for the data plane: the LSR feed only fetches in
   // OBS mode (its toggle lives there), and model frames only fetch in MODELS
   // mode. Map visibility is gated separately via modeVisibility(mode). The
-  // per-mode overlays ride along so opting into e.g. warnings in SATELLITE
+  // per-mode layers ride along so opting into e.g. warnings in SATELLITE
   // mode also enables the underlying query.
   const dataLayers = useMemo<LiveLayers>(
-    () => ({ ...layers, ...overlays, lsr: layers.lsr && mode === 'obs' }),
-    [layers, overlays, mode],
+    () => ({ ...effectiveLayers, lsr: effectiveLayers.lsr && mode === 'obs' }),
+    [effectiveLayers, mode],
   );
   const data = useLiveData(dataLayers, day, mode === 'models' ? modelSel : null, modelRunToken);
   const onDayChange = useCallback(
@@ -741,15 +795,28 @@ export default function Live() {
     return () => window.clearInterval(id);
   }, [radarSource.kind]);
 
-  // Keep the deep-link radar stamp pointed at the active frame; only user
-  // scrubs push the URL (the playing loop would churn it every frame). The
-  // stamp is only meaningful for the national USCOMP loop.
+  // OBS-mode MRMS/echo-tops tiles are also "latest" products with no time
+  // token in the URL — the same 2-min re-key (same trick as siteTick) keeps
+  // ud-obs-single from freezing until a product change.
+  const [obsTick, setObsTick] = useState(0);
   useEffect(() => {
-    frameStampRef.current =
-      radarSource.kind === 'national' && radarSource.product === 'n0q'
-        ? (frames[radarActive]?.stamp ?? null)
-        : null;
-  }, [frames, radarActive, radarSource]);
+    if (mode !== 'obs') return;
+    const id = window.setInterval(() => setObsTick((t) => t + 1), 120_000);
+    return () => window.clearInterval(id);
+  }, [mode]);
+
+  // Keep the deep-link radar stamp pointed at the active frame — but ONLY
+  // while paused. `t=…` is a share-a-specific-scan deep link: the moment
+  // playback (re)starts it leaves the URL (camera/layers stay), and while
+  // playing the location bar never churns. The stamp is only meaningful for
+  // the national USCOMP loop.
+  useEffect(() => {
+    frameStampRef.current = deepLinkStamp({
+      playing,
+      eligible: radarSource.kind === 'national' && radarSource.product === 'n0q',
+      stamp: frames[radarActive]?.stamp ?? null,
+    });
+  }, [frames, radarActive, radarSource, playing]);
   // Wave 3B: EVERY single-site product runs through OUR Level-2 engine.
   // Poll the engine status while site mode owns the radar layer; the chip
   // model decides which tiles mount (engine / IEM fallback / none). The
@@ -854,6 +921,7 @@ export default function Live() {
           key: iso,
           label: `f${String(fh).padStart(2, '0')} · ${formatUtcTime(d)}`,
           title: `Forecast hour ${fh} · valid ${iso}`,
+          date: d,
         };
       });
     }
@@ -865,6 +933,7 @@ export default function Live() {
         title: `Valid ${formatUtcTime(f.date)}${
           newest ? ` · −${Math.max(0, Math.round((newest.getTime() - f.date.getTime()) / 60000))} min` : ''
         }`,
+        date: f.date,
       }));
     }
     if (transportTarget === 'satellite') {
@@ -872,6 +941,7 @@ export default function Live() {
         key: f.stamp,
         label: f.label,
         title: `Valid ${f.label}`,
+        date: satStampDate(f.stamp),
       }));
     }
     if (transportTarget === 'site') {
@@ -879,6 +949,7 @@ export default function Live() {
         key: f.vol,
         label: formatVolTime(f.time),
         title: `Volume ${f.vol} · valid ${formatVolTime(f.time)}`,
+        date: new Date(f.time),
       }));
     }
     return [];
@@ -892,6 +963,15 @@ export default function Live() {
         : transportTarget === 'site'
           ? siteActive
           : radarActive;
+  // Active transport frame for the floating clock chip (valid time, local +
+  // UTC). Clamped the same way TransportBar clamps so the chip never reads
+  // past a shrinking playlist.
+  const clockFrame =
+    transportTarget && transportFrames.length > 0
+      ? transportFrames[Math.min(Math.max(transportIndex, 0), transportFrames.length - 1)]
+      : null;
+  const clockLive =
+    clockFrame != null && playing && transportIndex >= transportFrames.length - 1;
   // "SUPER-RES REFLECTIVITY · 0.5° · 12 FRAMES" — honest qualifier: SUPER-RES
   // only when the tilt-1 gate spacing is ≤ 250 m, LEGACY otherwise.
   const siteTransportTitle = useMemo(() => {
@@ -959,6 +1039,20 @@ export default function Live() {
     },
     [transportTarget, pushUrl],
   );
+  // Play strips `t` from the URL immediately (the deep link is a PAUSED-scan
+  // share); pause writes it at the current frame. Both clear the tab-hide
+  // resume mark — a manual transport choice always wins over auto-resume.
+  const onTransportPlay = useCallback(() => {
+    wasPlayingOnHideRef.current = false;
+    setPlaying(true);
+    frameStampRef.current = null;
+    pushUrl();
+  }, [pushUrl]);
+  const onTransportPause = useCallback(() => {
+    wasPlayingOnHideRef.current = false;
+    setPlaying(false);
+    pushUrl();
+  }, [pushUrl]);
 
   // Reset/clamp the model frame index when the run (or frame count) changes:
   // a new run starts on the latest frame; a shrink clamps in place.
@@ -1019,26 +1113,77 @@ export default function Live() {
   const modelFrameFailed = modelActive && modelFailedFrames.has(modelIndex);
 
   // ------------------------------------------------------------ play loop
+  // v14 Wave 8: clock-anchored scheduler (each step schedules off the
+  // PREVIOUS due time, so timer drift never accumulates — a bare setInterval
+  // slides under load and the loop strobes), a RadarScope-style dwell on the
+  // newest frame before wrap, and — for the national frame engine —
+  // advancement GATED on the A/B back buffer having frame k+1 fully loaded
+  // across all 15 regions (hold frame k rather than tear). No interpolation,
+  // ever — interpolated radar lies about storm motion.
+  const frameGateRef = useRef<{ engineOn: boolean; ready: Set<string> }>({ engineOn: false, ready: new Set() });
   useEffect(() => {
     if (!playing || !transportTarget) return;
     const count = transportFrames.length;
     if (count === 0) return;
-    const id = window.setInterval(() => {
-      if (transportTarget === 'model') setModelIndex((a) => (a + 1) % count);
-      else if (transportTarget === 'satellite') setSatActive((a) => (a + 1) % count);
-      else if (transportTarget === 'site') setSiteActive((a) => (a + 1) % count);
-      else setRadarActive((a) => (a + 1) % count);
-    }, 900 / speed);
-    return () => window.clearInterval(id);
+    const baseMs = LOOP_BASE_MS / speed;
+    const dwellable = transportTarget === 'national' || transportTarget === 'site';
+    let cancelled = false;
+    let timer: number | undefined;
+    let due = performance.now();
+    const schedule = (delay: number) => {
+      due += delay;
+      timer = window.setTimeout(tick, Math.max(0, due - performance.now()));
+    };
+    const tick = () => {
+      if (cancelled) return;
+      const cur = Math.min(Math.max(0, transportRef.current.index), count - 1);
+      const next = nextFrameIndex(cur, count);
+      if (transportTarget === 'national') {
+        // Hold until k+1 is buffered (frameGate is fed by LiveMap's A/B
+        // frame machine). A hold re-anchors the clock so the cadence resumes
+        // cleanly instead of burst-catching-up.
+        const gate = frameGateRef.current;
+        const stamp = transportFrames[next]?.key;
+        if (gate.engineOn && stamp && !gate.ready.has(stamp)) {
+          due = performance.now();
+          schedule(LOOP_NOT_READY_RETRY_MS);
+          return;
+        }
+      }
+      if (transportTarget === 'model') setModelIndex(next);
+      else if (transportTarget === 'satellite') setSatActive(next);
+      else if (transportTarget === 'site') setSiteActive(next);
+      else setRadarActive(next);
+      schedule(dwellable ? frameDwellMs(next, count, baseMs) : baseMs);
+    };
+    schedule(baseMs);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // transportRef/frameGateRef are refs — always current without restarts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, speed, transportTarget, transportFrames.length]);
 
-  // Roll the frame list forward every minute (new 5-min boundary).
+  // Roll the frame list forward every minute (new 5-min boundary). The
+  // active frame is remapped by STAMP (remapIndexOnRoll), never by index —
+  // keeping the index would silently jump the view 5 min newer on each
+  // roll. Playing at the live edge tracks the new newest; a paused frame
+  // that aged out clamps to the oldest survivor and STAYS paused.
   useEffect(() => {
     const id = window.setInterval(() => {
-      setFrames((prev) => {
-        const next = loopFramesFor(spanRef.current);
-        return next[next.length - 1].stamp !== prev[prev.length - 1]?.stamp ? next : prev;
-      });
+      const prev = framesNowRef.current;
+      const next = loopFramesFor(spanRef.current);
+      if (next[next.length - 1]?.stamp === prev[prev.length - 1]?.stamp) return;
+      setFrames(next);
+      setRadarActive((i) =>
+        remapIndexOnRoll(
+          prev.map((f) => f.stamp),
+          next.map((f) => f.stamp),
+          i,
+          playingRef.current,
+        ),
+      );
     }, 60_000);
     return () => window.clearInterval(id);
   }, []);
@@ -1136,9 +1281,17 @@ export default function Live() {
     const urls: string[] = [];
     if (framePath) {
       const warmNow = Date.now();
-      for (const f of frames) {
-        if (!f.frameOffset) continue;
-        for (const r of FRAME_REGIONS) urls.push(frameImageUrl(r.id, f.frameOffset, warmNow));
+      // v15: viewport regions FIRST (every offset), then the rest — the loop
+      // the user is looking at becomes scrub-ready in the first seconds of
+      // the pass instead of after the offset-major sweep reaches their area.
+      const inB = new Set(regionIdsInBounds(bounds[0], bounds[1], bounds[2], bounds[3]));
+      const near = FRAME_REGIONS.filter((r) => inB.has(r.id));
+      const far = FRAME_REGIONS.filter((r) => !inB.has(r.id));
+      for (const set of [near, far]) {
+        for (const f of frames) {
+          if (!f.frameOffset) continue;
+          for (const r of set) urls.push(frameImageUrl(r.id, f.frameOffset, warmNow));
+        }
       }
     } else {
       for (const t of templates) {
@@ -1158,40 +1311,52 @@ export default function Live() {
     setLoopWarm({ done: 0, total: todo.length });
     void (async () => {
       let done = 0;
-      for (const u of todo) {
-        if (abort.signal.aborted) return;
+      let next = 0;
+      const warmOne = async (u: string): Promise<void> => {
         try {
-          // Skip tiles the service worker already caches (SWR tile cache).
-          const swHit = 'caches' in window ? await window.caches.match(u) : undefined;
-          if (!swHit) {
-            let res: Response | null = null;
+          // v15: no per-URL caches.match probe (an extra async cache-storage
+          // round-trip per URL that doubled pass time; a plain fetch hits the
+          // SW/browser cache anyway) and NO priority:'low' (Chromium starves
+          // low-priority fetches behind MapLibre's own loads — the warm pass
+          // crawled at ~1-2 frames/s; at default priority the server-warm
+          // cache answers all 150 in seconds).
+          let res: Response | null = null;
+          try {
+            res = await fetch(u, { signal: abort.signal });
+          } catch {
+            if (abort.signal.aborted) return;
+            // Host without CORS headers — an opaque no-cors fetch still
+            // warms the HTTP cache MapLibre reads tiles from.
             try {
-              res = await fetch(u, { signal: abort.signal, priority: 'low' } as RequestInit);
+              res = await fetch(u, { signal: abort.signal, mode: 'no-cors' });
             } catch {
-              if (abort.signal.aborted) return;
-              // Host without CORS headers — an opaque no-cors fetch still
-              // warms the HTTP cache MapLibre reads tiles from.
-              try {
-                res = await fetch(u, { signal: abort.signal, mode: 'no-cors' });
-              } catch {
-                res = null;
-              }
+              res = null;
             }
-            if (res && (res.ok || res.type === 'opaque')) {
-              try {
-                await res.arrayBuffer();
-              } catch {
-                /* body optional — the response itself warms the cache */
-              }
+          }
+          if (res && (res.ok || res.type === 'opaque')) {
+            try {
+              await res.arrayBuffer();
+            } catch {
+              /* body optional — the response itself warms the cache */
             }
           }
           if (!framePath) warmedTilesRef.current.add(u);
         } catch {
-          if (abort.signal.aborted) return;
+          /* aborted or transient — the normal source path still loads */
         }
-        done += 1;
-        if (done % 8 === 0 || done === todo.length) setLoopWarm({ done, total: todo.length });
-      }
+      };
+      // v14 Wave 8: ~6-wide parallel workers (the serial for…await pass took
+      // 10–40 s for ~220 URLs — the loop's first play stuttered through it).
+      // Matches the first-paint boost's parallel pattern above.
+      const worker = async (): Promise<void> => {
+        while (next < todo.length && !abort.signal.aborted) {
+          const u = todo[next++];
+          await warmOne(u);
+          done += 1;
+          if (done % 8 === 0 || done === todo.length) setLoopWarm({ done, total: todo.length });
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(6, todo.length) }, () => worker()));
       setLoopWarm(null);
       // Bound the warmed-set memory (session-lifetime).
       if (warmedTilesRef.current.size > 4000) warmedTilesRef.current.clear();
@@ -1205,10 +1370,17 @@ export default function Live() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapInst, transportTarget, framesKey, satFramesKey, satProduct, mode]);
 
-  // Pause the loop when the tab is hidden (live.md page notes).
+  // Pause the loop while the tab is hidden (live.md page notes) — and
+  // auto-resume on return when it was playing at hide time. A loop the user
+  // manually paused before hiding NEVER unpauses behind their back.
   useEffect(() => {
     const onVis = () => {
-      if (document.hidden) setPlaying(false);
+      const next = visibilityNext(document.hidden, {
+        playing: playingRef.current,
+        wasPlayingOnHide: wasPlayingOnHideRef.current,
+      });
+      wasPlayingOnHideRef.current = next.wasPlayingOnHide;
+      if (next.playing !== playingRef.current) setPlaying(next.playing);
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -1259,6 +1431,10 @@ export default function Live() {
         case 'U':
           onPaneModeKey('soundings');
           break;
+        case 'd':
+        case 'D':
+          onPaneModeKey('nadocast');
+          break;
         case 'v':
         case 'V':
           // Dual-pane compare toggle — desktop ≥1280 only (hidden below).
@@ -1299,7 +1475,6 @@ export default function Live() {
   // each card's ⓘ button in the ProductViewer.
   const [cardStack, setCardStack] = useState<AlertCardModel[] | null>(null);
   const [viewerCard, setViewerCard] = useState<AlertCardModel | null>(null);
-  const [nadocastOpen, setNadocastOpen] = useState(false);
 
   const handleHits = useCallback(
     (hits: MapHit[]) => {
@@ -1441,12 +1616,11 @@ export default function Live() {
 
   // Probabilistic outlook contours are day-1 products — force them off the
   // map when the Day 2/3 tab is active (the panel disables their toggles).
-  // The per-mode overlay scoping (Wave 2C) merges over the RADAR layer state
-  // so other modes only see the overlays they opted into.
+  // The per-mode layer scoping (Wave 2C/v15) means other modes only see the
+  // overlays they opted into.
   const mapLayers = useMemo<LiveLayers>(() => {
-    const merged = { ...layers, ...overlays };
-    return day === 1 ? merged : { ...merged, torn: false, hail: false, wind: false };
-  }, [layers, overlays, day]);
+    return day === 1 ? effectiveLayers : { ...effectiveLayers, torn: false, hail: false, wind: false };
+  }, [effectiveLayers, day]);
 
   const mapData = useMemo(
     () => ({
@@ -1464,49 +1638,40 @@ export default function Live() {
     [data],
   );
 
-  // SOUNDINGS mode: a station click selects that station and returns to the
-  // observed-RAOB view (any open model sounding closes); a free-map click
-  // opens a MODEL point sounding at the clicked coordinate (v11 Wave 1D).
-  // Both open the sounding drawer on mobile/md — on ≥1280 the panel is
-  // docked and already visible.
+  // SOUNDINGS mode: a station-dot click selects that station's observed
+  // RAOB sounding (free-map clicks do nothing — observed soundings only).
+  // Opens the sounding drawer on mobile/md — on ≥1280 the panel is docked
+  // and already visible. A station switch returns to the latest cycle.
   const onStationSelect = useCallback(
     (id: string) => {
       setSoundingStation(id);
-      setModelSnd(null);
-      modelSndRef.current = null;
+      soundingStationRef.current = id;
+      setSoundingValid(null);
+      soundingValidRef.current = null;
       pushUrl();
       if (!isWide) setSoundingOpen(true);
     },
     [isWide, pushUrl],
   );
-  const onSoundingMapClick = useCallback(
-    (lat: number, lon: number) => {
-      const next: MsndSelection = { model: modelSndRef.current?.model ?? 'hrrr', lat, lon };
-      setModelSnd(next);
-      modelSndRef.current = next;
-      pushUrl();
-      if (!isWide) setSoundingOpen(true);
-    },
-    [isWide, pushUrl],
-  );
-  // Model-chip switch inside the model sounding view (same point, new grid).
-  const onModelSndChange = useCallback(
-    (model: ModelId) => {
-      const prev = modelSndRef.current;
-      if (!prev) return;
-      const next = { ...prev, model };
-      setModelSnd(next);
-      modelSndRef.current = next;
+  // Cycle pick inside the sounding panel (00/12Z chips; null = latest).
+  const onSoundingValidChange = useCallback(
+    (valid: string | null) => {
+      setSoundingValid(valid);
+      soundingValidRef.current = valid;
       pushUrl();
     },
     [pushUrl],
   );
-  // Back to the observed-RAOB station view.
-  const onModelSndClose = useCallback(() => {
-    setModelSnd(null);
-    modelSndRef.current = null;
-    pushUrl();
-  }, [pushUrl]);
+  const onSoundingStationChange = useCallback(
+    (id: string) => {
+      setSoundingStation(id);
+      soundingStationRef.current = id;
+      setSoundingValid(null);
+      soundingValidRef.current = null;
+      pushUrl();
+    },
+    [pushUrl],
+  );
 
   // Full-window sounding modal (v12 Wave 3C). Open paths: FULL VIEW button
   // on the sounding drawer/panels, double-click on a station dot, and the
@@ -1526,22 +1691,29 @@ export default function Live() {
   }, [pushUrl]);
   const onStationDblClick = useCallback(
     (id: string) => {
+      // Same station keeps the panel's picked cycle; a new station starts
+      // at its latest.
+      const valid = soundingStationRef.current === id ? soundingValidRef.current : null;
       setSoundingStation(id);
-      setModelSnd(null);
-      modelSndRef.current = null;
-      openSndView({ kind: 'raob', station: id });
+      soundingStationRef.current = id;
+      setSoundingValid(valid);
+      soundingValidRef.current = valid;
+      openSndView({ kind: 'raob', station: id, valid });
     },
     [openSndView],
   );
-  const onOpenFullView = useCallback(() => {
-    const sel = modelSndRef.current;
-    openSndView(sel ? { kind: 'model', sel } : { kind: 'raob', station: soundingStation });
-  }, [openSndView, soundingStation]);
+  // FULL VIEW from the panel: the modal opens on exactly the station AND
+  // cycle the panel is showing.
+  const onOpenFullView = useCallback(
+    (view: { station: string | null; valid: string | null }) => {
+      openSndView({ kind: 'raob', station: view.station ?? soundingStationRef.current, valid: view.valid });
+    },
+    [openSndView],
+  );
 
   const layerPanelProps = {
-    layers,
-    onLayersChange,
-    onOpenNadocast: () => setNadocastOpen(true),
+    layers: effectiveLayers,
+    onLayersChange: onPanelLayersChange,
     day,
     onDayChange,
     data,
@@ -1648,6 +1820,18 @@ export default function Live() {
           </div>
         </div>
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {nadocastFull ? (
+          /* NADOCAST full-screen viewer — no map, no layers rail, no
+             transport. On mobile the fixed mode rail + tab bar overlay the
+             bottom, so the viewer pads clear of them. */
+          <div
+            className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
+            style={isMobile ? { paddingBottom: TAB_BAR_H + MODE_RAIL_H } : undefined}
+          >
+            <NadocastView />
+          </div>
+        ) : (
+        <>
         {/* LEFT pane — the original single map. In single-pane mode this
             wrapper is the full map area (identical layout to pre-split); in
             compare mode it shares the row 50/50 and takes the active-pane
@@ -1666,7 +1850,11 @@ export default function Live() {
           }
         >
           <LiveMap
-            initialView={initialView}
+            // Latest camera, not the boot view: NADOCAST mode unmounts the
+            // map entirely, and remounting must restore where the user was
+            // (LiveMap reads this prop only at map init). Mode layers/camera
+            // state otherwise persists in the refs above.
+            initialView={viewRef.current}
             layers={mapLayers}
             home={homeMarker}
             labelsVisible={labelsVisible}
@@ -1676,6 +1864,7 @@ export default function Live() {
             loopEnabled={loopEnabled}
             radar={radarSource}
             siteTick={siteTick}
+            frameGate={frameGateRef.current}
             l2Tiles={l2Model.tiles}
             l2VolumeTime={l2Engine.status?.time ?? null}
             l2Tilt={l2Tilt}
@@ -1686,6 +1875,7 @@ export default function Live() {
             mode={mode}
             obs={obsProduct}
             obsBackdrop={obsBackdrop}
+            obsTick={obsTick}
             satProduct={satProduct}
             satFrames={satFrames}
             satActive={satActive}
@@ -1693,7 +1883,6 @@ export default function Live() {
             onSatFrameError={onSatFrameError}
             onStationSelect={onStationSelect}
             onStationDblClick={onStationDblClick}
-            onSoundingMapClick={onSoundingMapClick}
             model={mode === 'models' && modelSel && !data.modelFailed ? modelSel : null}
             modelFrames={data.modelTimes}
             modelRunToken={data.modelRunToken}
@@ -1765,10 +1954,10 @@ export default function Live() {
         )}
 
         {/* SOUNDINGS mode empty-state hint — clears after the first pick. */}
-        {mode === 'soundings' && !soundingStation && !modelSnd && (
+        {mode === 'soundings' && !soundingStation && (
           <div className="pointer-events-none absolute bottom-24 left-1/2 z-10 -translate-x-1/2 md:bottom-16">
             <span className="rounded-chip border border-line bg-[color-mix(in_srgb,var(--bg-1)_92%,transparent)] px-3 py-1.5 font-mono text-[11px] tracking-wide text-ink-2 shadow-drawer backdrop-blur-[8px]">
-              Click a station for observed RAOB · click anywhere for a model sounding.
+              Click a station dot for its observed RAOB sounding.
             </span>
           </div>
         )}
@@ -1793,6 +1982,17 @@ export default function Live() {
             <LocateFixed className="size-4" aria-hidden />
           </button>
         </div>
+
+        {/* Frame clock chip — the active transport frame's valid time, local
+            big + UTC small. Below the search box; hidden <640px where the
+            transport bar already shows the frame time. */}
+        {clockFrame?.date && !nadocastFull && (
+          <FrameClockChip
+            date={clockFrame.date}
+            live={clockLive}
+            className="absolute top-14 left-3 z-10 hidden sm:flex"
+          />
+        )}
 
         {/* Top-right: layers toggle (below xl) */}
         <div className="absolute top-3 right-3 z-10 flex gap-2">
@@ -1853,8 +2053,8 @@ export default function Live() {
               playing={playing}
               speed={speed}
               onIndex={onTransportIndex}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
+              onPlay={onTransportPlay}
+              onPause={onTransportPause}
               onSpeed={setSpeed}
               stale={
                 transportTarget === 'model'
@@ -1915,9 +2115,10 @@ export default function Live() {
           </div>
         )}
 
-        {/* SRV honesty chip (Wave 3B): when the HRRR-sounding storm motion
+        {/* SRV honesty chip (Wave 3B): when the observed-RAOB storm motion
             is unavailable, SRV is raw velocity — SAY SO, never fake it. When
-            the motion IS live, show what was subtracted. */}
+            the motion IS live, show what was subtracted and where it came
+            from (Bunkers RM off the nearest observed RAOB — api/l2/srv.ts). */}
         {l2Active && radarSource.kind === 'site' && radarSource.product === 'srv' && l2Engine.state === 'ready' && (
           <div
             role="status"
@@ -1928,7 +2129,7 @@ export default function Live() {
             }`}
           >
             {l2Engine.status?.srv?.motion
-              ? `STORM MOTION ${String(l2Engine.status.srv.motion.dir).padStart(3, '0')}°/${l2Engine.status.srv.motion.spdKt}KT · BUNKERS RM (HRRR SOUNDING)`
+              ? `STORM MOTION ${String(l2Engine.status.srv.motion.dir).padStart(3, '0')}°/${l2Engine.status.srv.motion.spdKt}KT · BUNKERS RM FROM NEAREST OBSERVED RAOB`
               : 'SRV = RAW VELOCITY · NO STORM MOTION'}
           </div>
         )}
@@ -2063,10 +2264,9 @@ export default function Live() {
               {sheetTab === 'sounding' && mode === 'soundings' ? (
                 <SoundingsPanel
                   station={soundingStation}
-                  onStationChange={setSoundingStation}
-                  modelSnd={modelSnd}
-                  onModelSndChange={onModelSndChange}
-                  onModelSndClose={onModelSndClose}
+                  onStationChange={onSoundingStationChange}
+                  valid={soundingValid}
+                  onValidChange={onSoundingValidChange}
                   onOpenFullView={onOpenFullView}
                 />
               ) : sheetTab === 'legend' ? (
@@ -2088,32 +2288,23 @@ export default function Live() {
           </DrawerContent>
         </Drawer>
 
-        {/* Sounding drawer (mobile + md) — opened by station/map clicks in
+        {/* Sounding drawer (mobile + md) — opened by station-dot clicks in
             SOUNDINGS mode. On ≥1280 the panel is docked in the aside. */}
         <Drawer open={!isWide && soundingOpen} onOpenChange={setSoundingOpen}>
           <DrawerContent className="max-h-[72vh] border-line bg-ground-1">
-            <DrawerTitle className="sr-only">{modelSnd ? 'Model point sounding' : 'Observed sounding'}</DrawerTitle>
+            <DrawerTitle className="sr-only">Observed sounding</DrawerTitle>
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
               <SoundingsPanel
                 station={soundingStation}
-                onStationChange={setSoundingStation}
-                modelSnd={modelSnd}
-                onModelSndChange={onModelSndChange}
-                onModelSndClose={onModelSndClose}
+                onStationChange={onSoundingStationChange}
+                valid={soundingValid}
+                onValidChange={onSoundingValidChange}
                 onOpenFullView={onOpenFullView}
               />
             </div>
           </DrawerContent>
         </Drawer>
 
-        {/* Mobile mode rail — fixed horizontal bar above the tab bar; the
-            same five buttons as the docked desktop strip. */}
-        <div
-          className="absolute inset-x-0 z-20 border-t border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] px-2 py-1 backdrop-blur-[8px] md:hidden"
-          style={{ bottom: TAB_BAR_H }}
-        >
-          <ModeSwitcher mode={mode} onChange={onModeChange} />
-        </div>
         </div>
 
         {/* RIGHT pane — dual-pane compare (≥1280 only). A second instance of
@@ -2140,13 +2331,27 @@ export default function Live() {
             onOpenSndView={openSndView}
           />
         )}
+        </>
+        )}
+
+        {/* Mobile mode rail — fixed horizontal bar above the tab bar; the
+            same buttons as the docked desktop strip. Shared across modes so
+            the NADOCAST full-screen viewer keeps a way to switch modes. */}
+        <div
+          className="absolute inset-x-0 z-20 border-t border-line bg-[color-mix(in_srgb,var(--bg-1)_94%,transparent)] px-2 py-1 backdrop-blur-[8px] md:hidden"
+          style={{ bottom: TAB_BAR_H }}
+        >
+          <ModeSwitcher mode={mode} onChange={onModeChange} />
+        </div>
       </div>
       </div>
 
       {/* Docked layers panel ≥1280 (live.md §3) — bounded to the row height
           with internal-only scrolling (see the root layout note above). In
-          SOUNDINGS mode the sounding panel owns the prime slot. */}
-      {isWide && (
+          SOUNDINGS mode the sounding panel owns the prime slot. NADOCAST is
+          a full-screen viewer — the layers rail never appears in that mode
+          (its stored per-mode layer prefs stay harmless). */}
+      {isWide && !nadocastFull && (
         <aside className="flex h-full min-h-0 w-[400px] shrink-0 flex-col overflow-hidden border-l border-line bg-ground-1">
           {activePane === 'right' && rightPanel ? (
             // Dual-pane compare: the panel edits the ACTIVE pane. Same
@@ -2173,10 +2378,9 @@ export default function Live() {
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
                 <SoundingsPanel
                   station={soundingStation}
-                  onStationChange={setSoundingStation}
-                  modelSnd={modelSnd}
-                  onModelSndChange={onModelSndChange}
-                  onModelSndClose={onModelSndClose}
+                  onStationChange={onSoundingStationChange}
+                  valid={soundingValid}
+                  onValidChange={onSoundingValidChange}
                   onOpenFullView={onOpenFullView}
                 />
               </div>
@@ -2194,15 +2398,13 @@ export default function Live() {
         </aside>
       )}
 
-      {/* Full-window point sounding (v12 Wave 3C) — model and observed. */}
+      {/* Full-window observed sounding (v12 Wave 3C) — SHARPpy primary,
+          native Skew-T fallback. */}
       <SoundingModal target={sndView} onClose={closeSndView} />
 
       {/* Full product text modal (v14 Wave 7) — the ⓘ from any alert card:
           real SPC/NWS graphic + complete raw text, never an explainer. */}
       <ProductViewer card={viewerCard} onClose={() => setViewerCard(null)} />
-
-      {/* NADOCAST product viewer (v14 Wave 7) — server-proxied ML guidance. */}
-      <NadocastViewer open={nadocastOpen} onClose={() => setNadocastOpen(false)} />
     </div>
   );
 }

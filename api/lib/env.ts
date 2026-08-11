@@ -1,16 +1,16 @@
 import "dotenv/config";
 
-function required(name: string): string {
-  const value = process.env[name];
-  if (!value && process.env.NODE_ENV === "production") {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value ?? "";
+// Platform-scaffolded vars (APP_ID/APP_SECRET/DATABASE_URL) are currently
+// unused by any route — weather data is all live upstream. They must not
+// gate boot: a missing var only matters when a feature actually consumes it
+// (getDb() throws a clear error if DATABASE_URL is unset at query time).
+function optional(name: string): string {
+  return process.env[name] ?? "";
 }
 
 export const env = {
-  appId: required("APP_ID"),
-  appSecret: required("APP_SECRET"),
+  appId: optional("APP_ID"),
+  appSecret: optional("APP_SECRET"),
   isProduction: process.env.NODE_ENV === "production",
-  databaseUrl: required("DATABASE_URL"),
+  databaseUrl: optional("DATABASE_URL"),
 };

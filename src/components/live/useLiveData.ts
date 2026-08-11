@@ -32,7 +32,9 @@ export interface LiveLayers {
 
 export const DEFAULT_LAYERS: LiveLayers = {
   radar: true,
-  radarOpacity: 0.75,
+  // WeatherFront-grade default: radar at near-full strength so echoes dominate
+  // the (now outline-dominant) polygon products. User slider still overrides.
+  radarOpacity: 0.95,
   cat: true,
   torn: false,
   hail: false,
@@ -41,7 +43,9 @@ export const DEFAULT_LAYERS: LiveLayers = {
   watches: true,
   mcd: true,
   sps: true,
-  probsevere: true,
+  // ProbSevere is opt-in (owner directive): default OFF everywhere; the
+  // query below stays gated on the toggle so hidden = unfetched.
+  probsevere: false,
   // v11 Wave 1B: the LSR toggle moved to OBS mode, where it defaults ON
   // (map visibility + the query stay gated to OBS mode in Live.tsx).
   lsr: true,
@@ -172,7 +176,11 @@ export function useLiveData(
   // while the SPS layer is on. Empty FC is the normal state.
   const spsQ = useSps(layers.sps);
 
+  // ProbSevere (60 s cadence) — only fetched while the layer is on. While
+  // off, annotatePsTrends loses its baseline, so trends read flat for one
+  // scan after re-enable (accepted).
   const psQ = trpc.weather.probSevere.useQuery(undefined, {
+    enabled: layers.probsevere,
     refetchInterval: 60_000,
     retry: 1,
   });

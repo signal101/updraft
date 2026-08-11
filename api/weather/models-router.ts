@@ -5,7 +5,6 @@ import { createRouter, publicQuery } from "../middleware";
 import { FIELD_IDS, MODEL_IDS, RUN_TOKEN_RE } from "../../src/lib/models";
 import type { FieldId, ModelId } from "../../src/lib/models";
 import { getModelFramePng, getModelFrames, getModelLegendPng, listRuns } from "./models";
-import { getModelSounding, msoundingInput } from "./msounding";
 
 // Numerical-model preview router + Hono PNG proxy routes.
 // tRPC: models.frames({model, field, run?}) → { run, runToken, times, stale }
@@ -29,11 +28,6 @@ export const modelsRouter = createRouter({
     .input(framesInput)
     .query(({ input }) => getModelFrames(input.model, input.field, input.run)),
   runs: publicQuery.input(z.object({ model: z.enum(MODEL_IDS) })).query(({ input }) => listRuns(input.model)),
-  // Model point sounding (v11 Wave 1D): gridded skew-T profile at a clicked
-  // map point. Never throws — failures come back { ok: false, reason }.
-  sounding: publicQuery
-    .input(msoundingInput)
-    .query(({ input }) => getModelSounding(input.model, input.lat, input.lon, input.run, input.fh ?? 0)),
 });
 
 function parseSelection(modelQ: string | undefined, fieldQ: string | undefined): { model: ModelId; field: FieldId } | null {

@@ -40,7 +40,7 @@ describe("parseSps", () => {
 
 describe("getSps", () => {
   it("fetches, caches within the TTL, and reports freshness", async () => {
-    const spy = vi.fn(async () => new Response(SAMPLE, { status: 200 }));
+    const spy = vi.fn(async (_url: unknown, _init?: unknown) => new Response(SAMPLE, { status: 200 }));
     vi.stubGlobal("fetch", spy);
     const a = await getSps();
     const b = await getSps();

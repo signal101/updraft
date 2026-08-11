@@ -1,9 +1,10 @@
 // SRV (storm-relative velocity) — radial velocity with a storm-motion
-// vector removed. The motion comes from OUR OWN model sounding kinematics
-// (api/weather/msounding.ts HRRR point sounding at the site coordinates →
-// the validated Bunkers right-mover from src/lib/skewt.ts), cached per
-// site+hour. When the sounding is unavailable the manager serves SRV = raw
-// velocity and the status payload says so — the client shows the honest
+// vector removed. The motion comes from OBSERVED soundings only: the
+// latest IEM raob.py profile at the nearest RAOB station to the radar
+// (api/weather/raob.ts) → a Bunkers right-mover computed server-side from
+// the minimal wind math ported below, cached per site+hour. When no
+// sounding is available the manager serves SRV = raw velocity and the
+// status payload says so — the client shows the honest
 // "SRV = RAW VELOCITY (NO STORM MOTION)" chip instead of a fake product.
 //
 // Azimuthal correction (exact): the radial component of a constant storm
@@ -82,16 +83,115 @@ export function deriveSrvMoment(cut: L2Cut, motion: StormMotion): DerivedMomentD
 }
 
 // ------------------------------------------------------ motion provider
-// Bunkers right-mover from our own HRRR point sounding at the radar site,
-// cached per site + UTC hour (storm motion evolves slowly; the sounding is
-// the f00 analysis of the latest run). Fail-soft: null → raw-velocity SRV.
+// Bunkers right-mover from the OBSERVED sounding at the RAOB station
+// nearest the radar site, cached per site + UTC hour (storm motion evolves
+// slowly; raob.ts itself caches the profile 30 min + last-good). Fail-soft:
+// null → raw-velocity SRV. The wind math below is a minimal server-side
+// port (server/client split — we do not import from src/); it mirrors the
+// validated src/lib/skewt.ts kinematics.
 
-import { windColumn, bunkersRightMover } from "../../src/lib/skewt";
-import { getModelSounding } from "../weather/msounding";
+import type { RaobProfile } from "../../contracts/raob";
+import { getLatestSounding, nearestRaobStation } from "../weather/raob";
+
+export interface WindLevel {
+  agl: number; // m above the lowest usable level
+  uKt: number; // +east
+  vKt: number; // +north
+}
+
+/** drct/sknt (deg FROM, kt) → u/v (kt). */
+function windToUV(drct: number, sknt: number): { u: number; v: number } {
+  const rad = drct * DEG;
+  return { u: -sknt * Math.sin(rad), v: -sknt * Math.cos(rad) };
+}
+
+/**
+ * Observed profile → height-sorted wind column in m AGL. Levels missing a
+ * height or a wind are dropped; the lowest usable level is the AGL datum.
+ */
+export function windColumnFromProfile(profile: RaobProfile): WindLevel[] {
+  const usable = profile.profile.filter((l) => l.hght != null && l.drct != null && l.sknt != null);
+  if (usable.length === 0) return [];
+  const sfcH = usable[0].hght as number; // profile is sorted pres-desc
+  return usable
+    .map((l) => {
+      const uv = windToUV(l.drct as number, l.sknt as number);
+      return { agl: (l.hght as number) - sfcH, uKt: uv.u, vKt: uv.v };
+    })
+    .filter((w) => w.agl >= -50)
+    .sort((a, b) => a.agl - b.agl);
+}
+
+/** Linear-in-height wind interpolation; null above the column top. */
+export function interpWind(col: WindLevel[], agl: number): { u: number; v: number } | null {
+  if (col.length === 0) return null;
+  if (agl <= col[0].agl) return { u: col[0].uKt, v: col[0].vKt };
+  if (agl >= col[col.length - 1].agl) return null;
+  for (let i = 0; i < col.length - 1; i++) {
+    const a = col[i];
+    const b = col[i + 1];
+    if (agl < a.agl || agl > b.agl) continue;
+    const t = (agl - a.agl) / (b.agl - a.agl);
+    return { u: a.uKt + t * (b.uKt - a.uKt), v: a.vKt + t * (b.vKt - a.vKt) };
+  }
+  return null;
+}
+
+/** Height-weighted mean wind (kt) over 0..topAgl, 100 m steps. */
+export function meanWind(col: WindLevel[], topAgl: number): { u: number; v: number } | null {
+  let numU = 0;
+  let numV = 0;
+  let den = 0;
+  const step = 100;
+  for (let z = step / 2; z < topAgl; z += step) {
+    const w = interpWind(col, z);
+    if (!w) continue;
+    numU += w.u * step;
+    numV += w.v * step;
+    den += step;
+  }
+  return den > 0 ? { u: numU / den, v: numV / den } : null;
+}
+
+/**
+ * Bunkers right-mover storm motion (kt), canonical ID method: RM = M + D,
+ * where M is the 0–6 km AGL mean wind and D = 7.5 m/s perpendicular to the
+ * RIGHT of the 0–6 km shear vector S: D = 7.5·(Sy, −Sx)/|S| (Bunkers et
+ * al. 2000). 7.5 m/s ≈ 14.6 kt.
+ */
+export function bunkersRightMoverKt(col: WindLevel[]): { uKt: number; vKt: number } | null {
+  const sfc = col.length > 0 ? { u: col[0].uKt, v: col[0].vKt } : null;
+  const top = interpWind(col, 6000);
+  const mean = meanWind(col, 6000);
+  if (!sfc || !top || !mean) return null;
+  const sx = top.u - sfc.u;
+  const sy = top.v - sfc.v;
+  const mag = Math.hypot(sx, sy);
+  if (mag < 1e-6) return { uKt: mean.u, vKt: mean.v }; // calm shear: ride the mean flow
+  const devKt = 7.5 / 0.514444; // 7.5 m/s in kt
+  return { uKt: mean.u + (devKt * sy) / mag, vKt: mean.v + (devKt * -sx) / mag };
+}
+
+/**
+ * Injectable observed-sounding source for the motion provider: (lat, lon)
+ * → the latest observed profile near that point, or null when unavailable.
+ * Default: nearest RAOB station (haversine) → IEM raob.py via raob.ts.
+ */
+export type RaobSoundingFn = (lat: number, lon: number) => Promise<RaobProfile | null>;
+
+const defaultSoundingFn: RaobSoundingFn = async (lat, lon) => {
+  const station = nearestRaobStation(lat, lon);
+  if (!station) return null;
+  try {
+    return (await getLatestSounding(station.id)).profile;
+  } catch {
+    return null;
+  }
+};
 
 export interface MotionProviderOptions {
-  /** Injectable for tests — defaults to the HRRR sounding path. */
-  soundingFn?: typeof getModelSounding;
+  /** Injectable for tests — defaults to the observed-RAOB path. */
+  soundingFn?: RaobSoundingFn;
   now?: () => number;
 }
 
@@ -103,26 +203,19 @@ interface MotionCacheEntry {
 const MOTION_CACHE_TTL_MS = 60 * 60 * 1000; // per site+hour
 
 /** Compute the Bunkers RM storm motion (kt) at (lat, lon) from the latest
- * HRRR f00 sounding. Null when the sounding/kinematics are unavailable. */
+ * OBSERVED sounding at the nearest RAOB station. Null when no sounding or
+ * usable wind column is available. */
 export async function stormMotionFromSounding(
   lat: number,
   lon: number,
   opts: MotionProviderOptions = {},
 ): Promise<StormMotion | null> {
-  const soundingFn = opts.soundingFn ?? getModelSounding;
+  const soundingFn = opts.soundingFn ?? defaultSoundingFn;
   try {
-    const res = await soundingFn("hrrr", lat, lon, undefined, (opts.now ?? Date.now)());
-    if (!res.ok) return null;
-    // windColumn wants {hght, uKt, vKt} levels and a surface height; the
-    // lowest usable pressure level stands in for the surface.
-    const usable = res.levels.filter((l) => l.h != null && l.u != null && l.v != null);
-    if (usable.length < 3) return null;
-    const sfcH = usable[0].h as number;
-    const col = windColumn(
-      usable.map((l) => ({ pres: l.p, hght: l.h, tC: l.t ?? 0, tdC: l.td, uKt: l.u, vKt: l.v })),
-      sfcH,
-    );
-    const rm = bunkersRightMover(col);
+    const profile = await soundingFn(lat, lon);
+    if (!profile) return null;
+    const col = windColumnFromProfile(profile);
+    const rm = bunkersRightMoverKt(col);
     if (!rm) return null;
     return motionFromUV(rm.uKt, rm.vKt);
   } catch {

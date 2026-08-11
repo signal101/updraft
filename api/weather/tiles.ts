@@ -11,7 +11,8 @@
 //     kind=glm    RealEarth GLM    /api/tiles/glm/3/2/4.png
 //
 // Strict per-kind allow-list regexes — this is NOT an open proxy. Two-tier
-// cache keyed by upstream URL: in-memory LRU (~1500 entries) + filesystem
+// cache keyed by upstream URL: in-memory LRU (~4000 entries — a full ridge
+// warm pass is ~2.5–3k tiles) + filesystem
 // LRU (~2 GB, ~/.cache/updraft-tiles). TTL doctrine: timestamped frames
 // are immutable history (serve 24 h, retain 7 d); current frames respect the
 // upstream Cache-Control max-age (IEM sends 300) else 5 min; 404s cache 60 s.
@@ -32,6 +33,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { Hono } from "hono";
 import type { HttpBindings } from "@hono/node-server";
+import { etagMatches, weakEtag } from "../etag";
 import { USER_AGENT } from "./upstream";
 
 // ------------------------------------------------------------ URL allow-list
@@ -195,7 +197,11 @@ export interface StoredTile {
   immutable: boolean;
 }
 
-export const MEM_CAP = 1500;
+/** In-memory LRU size. ridgeWarmPlan runs ~2.5–3k tiles per pass (12 deep
+ * frames + 3H/6H loop tiers), so the old 1500 cap thrashed every pass —
+ * warm tiles evicted before any user arrived. 4000 covers a full warm pass
+ * plus an interactive zoom burst (~40–60 tiles) with headroom. */
+export const MEM_CAP = 4000;
 export const DISK_CAP_BYTES = 2 * 1024 * 1024 * 1024; // ~2 GB
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 12_000;
@@ -639,16 +645,27 @@ export function registerTileRoutes(
     const { tile, via } = resolved;
     const ageSec = Math.max(0, Math.floor((Date.now() - tile.storedAt) / 1000));
     const remaining = Math.max(0, tile.serveMaxAgeSec - ageSec);
+    // Browsers + the SW tile cache re-use the entry for the REMAINING
+    // fresh window (age-discounted) so a nearly-stale server entry never
+    // chains into an over-stale client copy.
+    const cacheControl = `public, max-age=${remaining}${tile.immutable ? ", immutable" : ""}`;
+    // Weak ETag on real tiles: a revalidation of the same cached entry costs
+    // a 304 instead of the full body (loop scrubs revalidate constantly).
+    const etag = tile.status === 200 ? weakEtag(upstream.url, tile.storedAt) : null;
+    if (etag && etagMatches(c.req.header("if-none-match"), etag)) {
+      return new Response(null, {
+        status: 304,
+        headers: { etag, "cache-control": cacheControl, "access-control-allow-origin": "*" },
+      });
+    }
     return new Response(tile.status === 404 ? null : (tile.body as unknown as ConstructorParameters<typeof Response>[0]), {
       status: tile.status,
       headers: {
         "content-type": tile.contentType,
-        // Browsers + the SW tile cache re-use the entry for the REMAINING
-        // fresh window (age-discounted) so a nearly-stale server entry never
-        // chains into an over-stale client copy.
-        "cache-control": `public, max-age=${remaining}${tile.immutable ? ", immutable" : ""}`,
+        "cache-control": cacheControl,
         "access-control-allow-origin": "*",
         "x-updraft-cache": via,
+        ...(etag ? { etag } : {}),
         ...(via === "stale" ? { "x-updraft-stale": "1" } : {}),
       },
     });

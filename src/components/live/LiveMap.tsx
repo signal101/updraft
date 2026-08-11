@@ -10,7 +10,7 @@ import { radarTileUrl, modeVisibility, SPC_CAT_COLORS, SPC_CAT_DN, SPC_PROB_COLO
 import type { SpcProbKind } from '@/lib/map-utils';
 import type { BasemapId, LiveMode, RadarFrame } from '@/lib/map-utils';
 import { planLoopRoll } from '@/lib/loop-roll';
-import { FRAME_HI_ZOOM, FRAME_REGIONS, frameImageUrl, regionIdsInBounds } from '@/lib/frames';
+import { FRAME_HI_ZOOM, FRAME_REGIONS, frameContentSig, frameDoubleBufferOK, frameImageUrl, regionIdsInBounds } from '@/lib/frames';
 import { recordTileProxyFailure, recordTileProxySuccess } from '@/lib/tile-proxy';
 import { NEXRAD_SITES } from '@/lib/nexrad-sites';
 import { RAOB_STATIONS } from '@/lib/raob-stations';
@@ -24,6 +24,7 @@ import type { SatFrame } from '@/lib/satellite';
 import { MODEL_IMAGE_CORNERS, modelFrameUrl, serializeModel } from '@/lib/models';
 import type { ModelSelection } from '@/lib/models';
 import type { LiveLayers } from './useLiveData';
+import RadarColorbar from './RadarColorbar';
 
 type MaplibreModule = typeof import('maplibre-gl');
 
@@ -90,6 +91,13 @@ export interface LiveMapProps {
   radar: RadarSource;
   /** Bumps every 2 min in site mode to re-key the `-0` latest-scan source. */
   siteTick: number;
+  /** A/B frame-engine readiness gate (v14 Wave 8): LiveMap sets engineOn
+   * while the double-buffered national frame engine is mounted and adds
+   * each frame stamp as its images finish loading into a buffer; the
+   * owner's play loop HOLDS the current frame until the next frame's stamp
+   * is ready (never tears). engineOn=false → ungated (tile path /
+   * single-buffer fallback). */
+  frameGate?: { engineOn: boolean; ready: Set<string> };
   /** Wave 3A/3B: engine tile choice for single-site mode — 'l2' mounts
    * /api/l2 tiles, 'iem' the RIDGE mosaic (fallback AND the underlay while a
    * cold volume downloads — the map is never blank), 'none' nothing. */
@@ -116,6 +124,9 @@ export interface LiveMapProps {
   obs: ObsProduct;
   /** OBS-mode composite-reflectivity backdrop (default OFF). */
   obsBackdrop: boolean;
+  /** Bumps every 2 min in OBS mode so the `ud-obs-single` "latest" MRMS/EET
+   * source re-keys and fresh tiles flow in (same trick as siteTick). */
+  obsTick: number;
   /** RealEarth product id for the SATELLITE-mode ABI layer. */
   satProduct: string;
   /** SATELLITE-mode playlist (one raster source per frame); empty = single
@@ -133,9 +144,6 @@ export interface LiveMapProps {
   /** SOUNDINGS mode: DOUBLE-click a station marker → full-window sounding
    * modal (v12 Wave 3C). */
   onStationDblClick?: (id: string) => void;
-  /** SOUNDINGS mode: click anywhere else on the map (opens a model point
-   * sounding at the clicked coordinate, v11 Wave 1D). */
-  onSoundingMapClick: (lat: number, lon: number) => void;
   /** Active model overlay selection; null = model layer off. */
   model: ModelSelection | null;
   /** Frame valid times (ISO) for the current model run; empty = no data. */
@@ -204,12 +212,19 @@ const BASE_STYLE = {
 } as const;
 
 const BASEMAP_ID = 'ud-basemap';
+/** Top-most raster: CARTO dark_only_labels — city/road/place labels render
+ * ABOVE the radar stack and warning polygons (WeatherFront-style), and still
+ * work over the satellite basemap. */
+const BASELABELS_ID = 'ud-baselabels';
+const BASELABELS_TILES = 'https://basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}.png';
 
-/** Basemap registry. Dark = CARTO dark_all raster; Satellite = Esri World
- * Imagery (NOTE the {z}/{y}/{x} path order — Esri serves row before column). */
+/** Basemap registry. Dark = CARTO dark_nolabels raster (labels ride the
+ * top-most ud-baselabels raster so they render ABOVE radar/warnings);
+ * Satellite = Esri World Imagery (NOTE the {z}/{y}/{x} path order — Esri
+ * serves row before column). */
 const BASEMAPS: Record<BasemapId, { tiles: string; attribution: string; opacity: number; maxzoom: number }> = {
   dark: {
-    tiles: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+    tiles: 'https://basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png',
     attribution: '© OpenStreetMap contributors © CARTO',
     opacity: 0.85,
     maxzoom: 19,
@@ -427,6 +442,61 @@ export default function LiveMap(props: LiveMapProps) {
   // tile trickle beats a dead frame path when the WMS route is sick).
   const [framesFailed, setFramesFailed] = useState(false);
   const frameErrorsRef = useRef<number[]>([]);
+  // v14 Wave 8 frame-engine state. `frameSigRef` = the last desired content
+  // sig acted on (the sync guard — updateImage ALWAYS refetches, so opacity
+  // ticks / unrelated prop changes must never call it). `frameHiRef` = the
+  // regions currently expecting 2048 px hi variants (their failures never
+  // count toward framesFailed). `frameBufRef` = the A/B double buffer:
+  // while the front set shows frame k, frame k+1 loads into the hidden back
+  // set; the loop tick swaps visibility only — atomic across all 15 regions.
+  const frameSigRef = useRef('');
+  const frameHiRef = useRef<ReadonlySet<number>>(new Set());
+  const frameBufRef = useRef<{
+    enabled: boolean;
+    front: 'a' | 'b';
+    bufs: Record<
+      'a' | 'b',
+      {
+        sig: string;
+        stamp: string;
+        ready: boolean;
+        /** Load provenance for targeted per-region retries: the offset, the
+         * hi-DPI region set, and the cache-bucket clock used to build this
+         * buffer's URLs (retrying with the SAME url keeps the sig valid). */
+        offset?: string;
+        hiIds?: number[] | null;
+        at?: number;
+      }
+    >;
+  }>({
+    enabled: false,
+    front: 'a',
+    bufs: { a: { sig: '', stamp: '', ready: false }, b: { sig: '', stamp: '', ready: false } },
+  });
+  /** Latest pumpFrames for the once-attached map listeners (init closure). */
+  const pumpFramesRef = useRef<(map: MLMap) => void>(() => {});
+  /** Throttle for back-buffer load retries after an image error. */
+  const frameBufRetryRef = useRef(0);
+  /** Crossfade pacing (v15): last swap time + the delayed post-fade re-pump
+   * that starts preloading the next frame only after the fade-out finished
+   * (loading into a still-fading buffer ghosts the future frame through). */
+  const frameLastSwapRef = useRef(0);
+  const framePreloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Frame regions whose image load FAILED, keyed `${bufId}:${regionId}`
+   * ('s' = the single-buffer set). Drives targeted retries: a failed region
+   * must never take the whole 15-region buffer down with it, and a failed
+   * region on the VISIBLE buffer must re-fetch when panned back into view. */
+  const frameRegionFailRef = useRef<Set<string>>(new Set());
+  /** Readiness-cap timer per buffer load: never let one slow region stall a
+   * swap forever — in-bounds regions are what the user sees. */
+  const frameBufCapRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Per-region hi-DPI failure cooldown (region id → last failure ms). A
+   * failed 2048 px render demotes THAT region to std for a while — the hi
+   * feature is never dropped, and the loop can't wedge on a region whose
+   * hi render keeps timing out. 90 s (was 5 min): the first failure usually
+   * means the request raced a cold upstream roll; the std warmer has the
+   * bucket hot well within 90 s, so the retry then lands in ~2 s. */
+  const frameHiFailRef = useRef<Map<number, number>>(new Map());
   // Basemap health tracking: which kind is applied + sustained tile-error
   // count (refs so the init-closure listener and the swap effect share them).
   const basemapKindRef = useRef<BasemapId>(props.basemap);
@@ -520,7 +590,53 @@ export default function LiveMap(props: LiveMapProps) {
         // the WMS route is healthy (the server serves a stale frame before
         // a 502), so sustained failures mean the frame path itself is sick.
         // 4+ within 90 s flips the national 1H loop back to the tile stack.
+        // Wave 8: (a) HI-DPI variant failures NEVER count — 2048 px WMS
+        // renders are slow upstream (35 s+ uncached) and the std frame stays
+        // on screen while they load, so a hi timeout is not engine sickness;
+        // (b) recovery is the probe effect in the component (framesFailed is
+        // no longer a one-way session latch).
         if (srcId && srcId.startsWith('ud-frame-src-')) {
+          const rm = /^ud-frame-src-r(\d+)/.exec(srcId);
+          const regionId = rm ? Number(rm[1]) : -1;
+          const isHi = regionId >= 0 && frameHiRef.current.has(regionId);
+          if (isHi) {
+            // (a) hi-DPI variant failures NEVER count toward framesFailed —
+            // 2048 px renders are slow upstream (35 s+ uncached) and the std
+            // frame stays on screen. Demote THAT region to std for 5 min so
+            // the loop can't wedge re-paying timeouts; hi self-heals after.
+            frameHiFailRef.current.set(regionId, Date.now());
+          }
+          // A/B path: a failed region load must be RETRIED — readiness never
+          // fires for it, so without a retry the swap gate could hold the
+          // loop on frame k forever. TARGETED retry: refetch just the failed
+          // region with the buffer's own url (the old sig-clear re-pump
+          // refetched ALL 15 regions, thundering 15× the requests per single
+          // failure). Throttled 5 s; sustained STD sickness still hits the
+          // 4-in-90-s tile fallback below.
+          const abm = /^ud-frame-src-r(\d+)-(a|b)$/.exec(srcId);
+          if (abm && frameBufRef.current.enabled && map) {
+            const bId = abm[2] as 'a' | 'b';
+            const st = frameBufRef.current.bufs[bId];
+            frameRegionFailRef.current.add(`${bId}:${regionId}`);
+            if (st.sig && st.offset && Date.now() - frameBufRetryRef.current > 5_000) {
+              frameBufRetryRef.current = Date.now();
+              const src = map.getSource(srcId) as
+                | { updateImage?: (opts: { url: string; coordinates: number[][] }) => void }
+                | undefined;
+              const region = FRAME_REGIONS[regionId];
+              if (src?.updateImage && region) {
+                frameRegionFailRef.current.delete(`${bId}:${regionId}`);
+                src.updateImage({
+                  url: frameImageUrl(regionId, st.offset as never, st.at ?? Date.now(), st.hiIds?.includes(regionId) ?? false),
+                  coordinates: region.coordinates,
+                });
+              }
+            }
+          } else if (!abm && regionId >= 0 && map) {
+            // Single-buffer set: mark failed; the pump's self-heal retries it.
+            frameRegionFailRef.current.add(`s:${regionId}`);
+          }
+          if (isHi) return;
           const now = Date.now();
           frameErrorsRef.current = frameErrorsRef.current.filter((t) => now - t < 90_000);
           frameErrorsRef.current.push(now);
@@ -557,23 +673,45 @@ export default function LiveMap(props: LiveMapProps) {
 
       // Hi-DPI frame swap (v14 Wave 7): crossing FRAME_HI_ZOOM or panning
       // new regions into view at high zoom re-mounts the viewport's region
-      // images at 2048 px. Signature-guarded — identical sets never re-sync
-      // (updateImage always refetches, so churn would waste SW traffic).
-      let lastFrameSig = '';
+      // images at 2048 px. pumpFrames' content sig covers the hi-DPI set, so
+      // identical sets never re-sync (updateImage always refetches, so churn
+      // would waste SW traffic). A/B path: the hi variants load into the
+      // back buffer while the std front frame stays on screen (Wave 8).
       // moveend (not zoomend): pans at constant hi zoom change the region
       // set too, and jumpTo always fires moveend.
       map.on('moveend', () => {
         if (!map) return;
         const p = propsRef.current;
         if (p.radar.kind !== 'national') return;
-        if (!map.getSource('ud-frame-src-r0')) return;
+        if (!frameEngineMounted(map)) return;
         const frames = p.frames;
         if (frames.length === 0 || !frames.every((f) => f.frameOffset)) return;
-        const active = effectiveRadarFrame(p.radar, p.radarActive, p.loopEnabled, frames.length);
-        const sig = frameSyncSig(map, active);
-        if (sig === lastFrameSig) return;
-        lastFrameSig = sig;
-        syncFrameImages(map, frames, active);
+        pumpFramesRef.current(map);
+      });
+
+      // A/B frame engine (v14 Wave 8): buffer load completion. Image sources
+      // fire sourcedata 'content' per load; when ALL 15 sources of one
+      // buffer report loaded, that buffer is swap-ready — record the stamp
+      // in the pacing gate and re-pump (resolves a hold / kicks the next
+      // preload). This is what makes loop ticks fetch-free visibility swaps.
+      map.on('sourcedata', (e) => {
+        if (!map) return;
+        const ev = e as { sourceId?: string; sourceDataType?: string };
+        if (ev.sourceDataType === 'metadata') return;
+        const m = /^ud-frame-src-r\d+-(a|b)$/.exec(ev.sourceId ?? '');
+        if (!m) return;
+        const buf = frameBufRef.current;
+        if (!buf.enabled) return;
+        const bId = m[1] as 'a' | 'b';
+        const st = buf.bufs[bId];
+        if (st.ready || !st.sig) return;
+        for (const region of FRAME_REGIONS) {
+          if (!map.isSourceLoaded(`ud-frame-src-r${region.id}-${bId}`)) return;
+        }
+        st.ready = true;
+        const gate = propsRef.current.frameGate;
+        if (gate && st.stamp) gate.ready.add(st.stamp);
+        pumpFramesRef.current(map);
       });
 
       // Radar contact tracking: report when radar tiles actually load so the
@@ -641,13 +779,12 @@ export default function LiveMap(props: LiveMapProps) {
           suppressClickAfterHold = false;
           return;
         }
-        // SOUNDINGS mode owns every click: a station selects it (observed
-        // RAOB path, unchanged), any other point opens a MODEL point
-        // sounding at the clicked coordinate (v11 Wave 1D).
+        // SOUNDINGS mode: station-dot clicks select that station's observed
+        // RAOB sounding; clicks elsewhere on the map do nothing (observed
+        // soundings only — model point soundings were removed).
         if (propsRef.current.mode === 'soundings') {
           const stationId = raobHit(e.point);
           if (stationId) propsRef.current.onStationSelect(stationId);
-          else propsRef.current.onSoundingMapClick(e.lngLat.lat, e.lngLat.lng);
           return;
         }
         const siteId = siteHit(e.point) ?? coverageHit(e.point);
@@ -847,6 +984,300 @@ export default function LiveMap(props: LiveMapProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, props.basemap]);
 
+  // ------------------------------------------------ frame engine driver
+  // v14 Wave 8: the SINGLE entry point for every frame-sync trigger (props
+  // effect, roll-forward fast path, moveend hi-DPI swap, back-buffer load
+  // completion). Computes the desired content (active frame × bucket ×
+  // hi-DPI viewport set) and:
+  //   A/B path      — holds the front frame until the back buffer has the
+  //                   desired content FULLY loaded, then swaps opacity/
+  //                   visibility only (atomic across all 15 regions, zero
+  //                   fetches at display time). While the front shows frame
+  //                   k the back preloads k+1, so loop ticks are instant.
+  //   single-buffer — updateImage on the one set (keeps the old image until
+  //                   the new one lands), guarded by the content sig.
+  const pumpFrames = (map: MLMap) => {
+    if (!frameEngineMounted(map)) return;
+    const p = propsRef.current;
+    const frames = p.frames;
+    const active = effectiveRadarFrame(p.radar, p.radarActive, p.loopEnabled, frames.length);
+    // Regions in hi-DPI failure cooldown (90 s) are served std instead of
+    // re-paying upstream timeouts every load.
+    const hiExclude = new Set<number>();
+    for (const [id, at] of frameHiFailRef.current) {
+      if (Date.now() - at < 90_000) hiExclude.add(id);
+      else frameHiFailRef.current.delete(id);
+    }
+    const d = desiredFrameContent(map, frames, active, Date.now(), hiExclude);
+    if (!d) return;
+    frameHiRef.current = new Set(d.hiIds ?? []);
+    const buf = frameBufRef.current;
+    const gate = p.frameGate;
+
+    if (!buf.enabled) {
+      // Low-memory/mobile fallback. The sig guard is the whole win here:
+      // without it every opacity-slider tick refetched 15 images.
+      if (d.sig === frameSigRef.current) {
+        // Self-heal: targeted retry for regions whose image failed (the
+        // error listener marked them); never a full-set reload.
+        const fb = map.getBounds();
+        for (const id of regionIdsInBounds(fb.getWest(), fb.getSouth(), fb.getEast(), fb.getNorth())) {
+          const key = `s:${id}`;
+          if (!frameRegionFailRef.current.has(key)) continue;
+          if (Date.now() - frameBufRetryRef.current <= 5_000) break;
+          const src = map.getSource(`ud-frame-src-r${id}`) as
+            | { updateImage?: (opts: { url: string; coordinates: number[][] }) => void }
+            | undefined;
+          if (src?.updateImage) {
+            frameBufRetryRef.current = Date.now();
+            frameRegionFailRef.current.delete(key);
+            src.updateImage({
+              url: frameImageUrl(id, d.fr.frameOffset ?? 'm10m', Date.now(), d.hiIds?.includes(id) ?? false),
+              coordinates: FRAME_REGIONS[id].coordinates,
+            });
+          }
+        }
+        return;
+      }
+      frameSigRef.current = d.sig;
+      const nowMs = Date.now();
+      for (const region of FRAME_REGIONS) {
+        frameRegionFailRef.current.delete(`s:${region.id}`);
+        const src = map.getSource(`ud-frame-src-r${region.id}`) as
+          | { updateImage?: (opts: { url: string; coordinates: number[][] }) => void }
+          | undefined;
+        src?.updateImage?.({
+          url: frameImageUrl(region.id, d.fr.frameOffset ?? 'm10m', nowMs, d.hiIds?.includes(region.id) ?? false),
+          coordinates: region.coordinates,
+        });
+      }
+      return;
+    }
+
+    // Prune the pacing gate to the live playlist (stamps roll every 5 min).
+    if (gate) {
+      const stamps = new Set(frames.map((f) => f.stamp));
+      for (const s of [...gate.ready]) if (!stamps.has(s)) gate.ready.delete(s);
+    }
+
+    // NOTE: the back id is derived at CALL time — after a swap, the old back
+    // IS the front, and writing into it would load k+2 over the visible
+    // frame k+1 (a wrong-frame bug the closure form had).
+    const backId = () => (buf.front === 'a' ? 'b' : 'a');
+
+    const loadBack = (dd: NonNullable<typeof d>) => {
+      const target = backId();
+      const nowMs = Date.now();
+      // In-bounds regions FIRST — the user sees those land; off-screen
+      // regions stream in behind them from the warm server cache.
+      const lb = map.getBounds();
+      const inB = new Set(regionIdsInBounds(lb.getWest(), lb.getSouth(), lb.getEast(), lb.getNorth()));
+      const ordered = [...FRAME_REGIONS].sort(
+        (ra, rb) => Number(inB.has(rb.id)) - Number(inB.has(ra.id)),
+      );
+      for (const region of ordered) {
+        frameRegionFailRef.current.delete(`${target}:${region.id}`);
+        const src = map.getSource(`ud-frame-src-r${region.id}-${target}`) as
+          | { updateImage?: (opts: { url: string; coordinates: number[][] }) => void }
+          | undefined;
+        src?.updateImage?.({
+          url: frameImageUrl(region.id, dd.fr.frameOffset ?? 'm10m', nowMs, dd.hiIds?.includes(region.id) ?? false),
+          coordinates: region.coordinates,
+        });
+      }
+      buf.bufs[target] = {
+        sig: dd.sig,
+        stamp: dd.fr.stamp,
+        ready: false,
+        offset: dd.fr.frameOffset ?? 'm10m',
+        hiIds: dd.hiIds ?? null,
+        at: nowMs,
+      };
+      // Readiness cap (v15): the sourcedata listener marks the buffer ready
+      // when ALL 15 regions land — one slow/failed region must not stall the
+      // swap forever. At 12 s, if every region currently ON SCREEN arrived,
+      // swap anyway (off-screen stragglers keep loading; failures get the
+      // error listener's targeted retry). Hard cap 24 s no matter what.
+      const armCap = () => {
+        if (frameBufCapRef.current) clearTimeout(frameBufCapRef.current);
+        frameBufCapRef.current = setTimeout(() => {
+          try {
+            const st = buf.bufs[target];
+            if (!st.sig || st.ready || !frameEngineMounted(map)) return;
+            const cb = map.getBounds();
+            const need = regionIdsInBounds(cb.getWest(), cb.getSouth(), cb.getEast(), cb.getNorth());
+            const arrived = need.every((id) => map.isSourceLoaded(`ud-frame-src-r${id}-${target}`));
+            if (arrived || Date.now() - (st.at ?? 0) > 24_000) {
+              st.ready = true;
+              const g = propsRef.current.frameGate;
+              if (g && st.stamp) g.ready.add(st.stamp);
+              pumpFramesRef.current(map);
+            } else {
+              armCap();
+            }
+          } catch {
+            /* map torn down mid-timer — the next mount re-pumps */
+          }
+        }, 12_000);
+      };
+      armCap();
+    };
+
+    const preloadNext = () => {
+      if (!p.loopEnabled || frames.length < 2) return;
+      const dn = desiredFrameContent(map, frames, (active + 1) % frames.length, Date.now(), hiExclude);
+      if (!dn || buf.bufs[backId()].sig === dn.sig) return; // already loaded/loading
+      loadBack(dn);
+    };
+
+    let front = buf.bufs[buf.front];
+    let back = buf.bufs[backId()];
+
+    if (!front.sig && back.sig && back.ready) {
+      // Cold-start promotion (v15): nothing on screen yet but a finished
+      // buffer is waiting (e.g. the std precursor of a hi-DPI mount) — show
+      // it NOW. Real radar fast beats perfect radar late; the machine below
+      // keeps pursuing the desired content in the freed back buffer.
+      buf.front = backId();
+      applyRadarVisibility(
+        map,
+        p.layers,
+        active,
+        p.radar,
+        frames,
+        modeVisibility(p.mode).radar,
+        radarSlotsRef.current,
+        buf.front,
+      );
+      if (gate && back.stamp) gate.ready.add(back.stamp);
+      front = buf.bufs[buf.front];
+      back = buf.bufs[backId()];
+    }
+
+    if (front.sig === d.sig) {
+      // Already showing (or loading) the desired frame — opacity ticks and
+      // unrelated prop changes land here and cost ZERO fetches.
+      // Self-heal (v15): targeted retry for failed in-bounds regions of the
+      // VISIBLE buffer (marked by the error listener) — pan-back repair.
+      const fb = map.getBounds();
+      for (const id of regionIdsInBounds(fb.getWest(), fb.getSouth(), fb.getEast(), fb.getNorth())) {
+        const key = `${buf.front}:${id}`;
+        if (!frameRegionFailRef.current.has(key)) continue;
+        if (!front.offset || Date.now() - frameBufRetryRef.current <= 5_000) break;
+        const src = map.getSource(`ud-frame-src-r${id}-${buf.front}`) as
+          | { updateImage?: (opts: { url: string; coordinates: number[][] }) => void }
+          | undefined;
+        if (src?.updateImage) {
+          frameBufRetryRef.current = Date.now();
+          frameRegionFailRef.current.delete(key);
+          src.updateImage({
+            url: frameImageUrl(id, front.offset as never, front.at ?? Date.now(), front.hiIds?.includes(id) ?? false),
+            coordinates: FRAME_REGIONS[id].coordinates,
+          });
+        }
+      }
+      frameSigRef.current = d.sig;
+      if (front.ready) preloadNext();
+      return;
+    }
+    if (back.sig === d.sig && back.ready) {
+      // k+1 fully buffered → the crossfade swap: the incoming set fades in
+      // while the outgoing fades out (opacity transitions — no fetches).
+      frameSigRef.current = d.sig;
+      buf.front = backId();
+      applyRadarVisibility(
+        map,
+        p.layers,
+        active,
+        p.radar,
+        frames,
+        modeVisibility(p.mode).radar,
+        radarSlotsRef.current,
+        buf.front,
+      );
+      if (gate && back.stamp) gate.ready.add(back.stamp);
+      // Crossfade-aware preload (v15): don't load k+2 into the outgoing
+      // buffer while its fade-out is still on screen. After a swap, re-pump
+      // once the fade ends (front.sig === d.sig → preloadNext with fresh
+      // state); rapid 2×/4× looping skips the wait — responsiveness beats
+      // fade purity when frames fly by faster than the fade itself.
+      const prevSwapAt = frameLastSwapRef.current;
+      frameLastSwapRef.current = Date.now();
+      if (Date.now() - prevSwapAt < 600) {
+        preloadNext();
+      } else {
+        if (framePreloadTimerRef.current) clearTimeout(framePreloadTimerRef.current);
+        framePreloadTimerRef.current = setTimeout(() => {
+          framePreloadTimerRef.current = null;
+          try {
+            pumpFramesRef.current(map);
+          } catch {
+            /* map torn down mid-timer */
+          }
+        }, FRAME_XFADE_MS + 60);
+      }
+      return;
+    }
+    // Desired frame not buffered: start (or keep) loading it into the back
+    // buffer and HOLD the front frame — a late frame beats a torn one. The
+    // sourcedata readiness listener re-pumps when the load completes.
+    frameSigRef.current = d.sig;
+    if (back.sig !== d.sig) {
+      if (!front.sig && d.hiIds && d.hiIds.length > 0) {
+        // Cold-mount progressive enhancement (v15): nothing is on screen and
+        // the desired frame wants hi-DPI regions (up to a 30 s upstream
+        // render, cold). Load the STD variant FIRST — the server warmer
+        // keeps it hot, so it lands in ~1-2 s — then let the machine upgrade
+        // to hi via the back buffer while std is already visible. Without
+        // this a fresh z≥6.5 mount stared at a blank map for the full hi
+        // timeout (the "radar shows holes" report).
+        if (!back.sig) {
+          loadBack({
+            fr: d.fr,
+            sig: frameContentSig(d.fr.frameOffset ?? 'm10m', Date.now(), null),
+            hiIds: null,
+          });
+        }
+        // else: the back buffer holds the std precursor (loading, or ready
+        // and about to be promoted by its readiness pump) — don't clobber it
+        // with the hi load mid-flight.
+        return;
+      }
+      loadBack(d);
+    }
+  };
+  pumpFramesRef.current = pumpFrames;
+
+  // Frame-engine recovery (v14 Wave 8): framesFailed used to be a one-way
+  // latch — 4 hi-variant timeouts in 90 s permanently degraded the 1H loop
+  // to the tile stack for the session. While failed, probe one frame URL
+  // (15 s first check, then every 60 s); a healthy response flips the
+  // engine back on (the radarKey rebuild re-mounts it).
+  useEffect(() => {
+    if (!framesFailed) return;
+    let cancelled = false;
+    const probe = () => {
+      const off = [...propsRef.current.frames].reverse().find((f) => f.frameOffset)?.frameOffset ?? 'm10m';
+      void fetch(frameImageUrl(0, off, Date.now()), { priority: 'low' } as RequestInit)
+        .then((r) => {
+          if (!cancelled && r.ok) {
+            frameErrorsRef.current = [];
+            setFramesFailed(false);
+          }
+        })
+        .catch(() => {
+          /* still sick — the next interval probes again */
+        });
+    };
+    const first = window.setTimeout(probe, 15_000);
+    const id = window.setInterval(probe, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [framesFailed]);
+
   // ------------------------------------------------------ radar raster stack
   // National USCOMP n0q = animated loop (frame stack cross-faded by opacity;
   // span presets 1h/3h/6h pick the frame count + stride upstream). Other
@@ -874,17 +1305,19 @@ export default function LiveMap(props: LiveMapProps) {
     // costs ZERO requests and a frame swap is one atomic image per region.
     const framePath =
       loop && !framesFailed && frames.length > 0 && frames.every((f) => f.frameOffset);
-    // Stack order (live.md §2): model overlay at the bottom (when active),
-    // outlook contours, then radar, then watches/warnings/ProbSevere on top.
-    const before = map.getLayer(LYR.tornFill) ? LYR.tornFill : undefined;
+    // Stack order (live.md §2, WeatherFront pass): basemap → outlook
+    // contours → MCD/SPS → watches → RADAR → warnings → ProbSevere/LSR →
+    // basemap labels on top. Radar inserts before the warning fill so
+    // outlook/watch fills can no longer tint the echoes.
+    const before = map.getLayer(LYR.warnFill) ? LYR.warnFill : undefined;
 
-    // Frame-engine fast path: the 15 sources and their URLs are stable per
+    // Frame-engine fast path: the sources and their URLs are stable per
     // offset, so a playlist slide / active-frame change / opacity tick only
-    // RE-SYNCS the active frame's images (the bucket-busted URL picks up
-    // rolled content) — never rebuild 15 sources per tick.
-    if (framePath && map.getSource('ud-frame-src-r0')) {
+    // PUMPS the buffer machine (sig-guarded — identical content costs zero
+    // fetches) — never rebuild the sources per tick.
+    if (framePath && frameEngineMounted(map)) {
       const active = effectiveRadarFrame(radar, propsRef.current.radarActive, propsRef.current.loopEnabled, frames.length);
-      syncFrameImages(map, frames, active);
+      pumpFrames(map);
       applyRadarVisibility(
         map,
         propsRef.current.layers,
@@ -893,6 +1326,7 @@ export default function LiveMap(props: LiveMapProps) {
         frames,
         modeVisibility(propsRef.current.mode).radar,
         radarSlotsRef.current,
+        frameBufRef.current.enabled ? frameBufRef.current.front : null,
       );
       return;
     }
@@ -959,6 +1393,10 @@ export default function LiveMap(props: LiveMapProps) {
     // Full rebuild: product/site/frame-count change (or first build).
     for (const id of radarIdsRef.current.layers) if (map.getLayer(id)) map.removeLayer(id);
     for (const id of radarIdsRef.current.sources) if (map.getSource(id)) map.removeSource(id);
+    // The frame engine is (re)decided below — the pacing gate goes dark
+    // until/unless the A/B engine mounts again.
+    frameBufRef.current.enabled = false;
+    if (propsRef.current.frameGate) propsRef.current.frameGate.engineOn = false;
     const layers: string[] = [];
     const sources: string[] = [];
     const addRaster = (lyrId: string, srcId: string, tileUrl: string, hidden = false, zooms?: { minzoom?: number; maxzoom?: number }) => {
@@ -985,32 +1423,84 @@ export default function LiveMap(props: LiveMapProps) {
       sources.push(srcId);
     };
     if (framePath) {
-      // v14 Wave 6: mount 15 regional image sources covering CONUS. The
-      // initial URL points at the ACTIVE frame (usually newest); later
-      // swaps go through syncFrameImages → updateImage, which keeps the old
-      // image on screen until the new one lands (atomic, no blanking).
+      // v14 Wave 6 + Wave 8: mount the regional image engine covering CONUS.
+      // The initial URL points at the ACTIVE frame (usually newest).
+      // A/B double buffering (Wave 8): TWO source+layer sets per region
+      // (30 total, ~30 × 4 MB GPU — bounded); while the front set shows
+      // frame k, pumpFrames loads k+1 into the hidden back set and the loop
+      // tick swaps visibility only — atomic across all 15 regions, no
+      // tearing. Low-memory/mobile devices (frameDoubleBufferOK) keep the
+      // single-set updateImage path (the old image still stays on screen
+      // until the new one lands — MapLibre semantics).
       const active = effectiveRadarFrame(radar, propsRef.current.radarActive, propsRef.current.loopEnabled, frames.length);
       const fr = frames[active] ?? frames[frames.length - 1];
       const nowMs = Date.now();
-      for (const region of FRAME_REGIONS) {
-        const srcId = `ud-frame-src-r${region.id}`;
-        const lyrId = `ud-frame-r${region.id}`;
-        map.addSource(srcId, {
-          type: 'image',
-          url: frameImageUrl(region.id, fr.frameOffset ?? 'm10m', nowMs),
-          coordinates: region.coordinates,
-        });
-        map.addLayer(
-          {
-            id: lyrId,
-            type: 'raster',
-            source: srcId,
-            paint: { 'raster-opacity': 0, 'raster-fade-duration': 0 },
-          },
-          before,
-        );
-        layers.push(lyrId);
-        sources.push(srcId);
+      const d = desiredFrameContent(map, frames, active, nowMs);
+      const dbl = frameDoubleBufferOK(frameDeviceCaps());
+      frameSigRef.current = d?.sig ?? '';
+      frameHiRef.current = new Set(d?.hiIds ?? []);
+      if (dbl) {
+        frameBufRef.current.enabled = true;
+        frameBufRef.current.front = 'a';
+        frameBufRef.current.bufs = {
+          a: { sig: d?.sig ?? '', stamp: fr?.stamp ?? '', ready: false },
+          b: { sig: d?.sig ?? '', stamp: fr?.stamp ?? '', ready: false },
+        };
+        const gate = propsRef.current.frameGate;
+        if (gate) {
+          gate.engineOn = true;
+          gate.ready.clear();
+        }
+        for (const region of FRAME_REGIONS) {
+          for (const b of ['a', 'b'] as const) {
+            const srcId = `ud-frame-src-r${region.id}-${b}`;
+            const lyrId = `ud-frame-r${region.id}-${b}`;
+            map.addSource(srcId, {
+              type: 'image',
+              url: frameImageUrl(region.id, fr.frameOffset ?? 'm10m', nowMs, d?.hiIds?.includes(region.id) ?? false),
+              coordinates: region.coordinates,
+            });
+            map.addLayer(
+              {
+                id: lyrId,
+                type: 'raster',
+                source: srcId,
+                ...(b === 'b' ? { layout: { visibility: 'none' as const } } : {}),
+                paint: {
+                  'raster-opacity': 0,
+                  'raster-fade-duration': 0,
+                  // v15 crossfade: opacity writes animate over FRAME_XFADE_MS
+                  // — the loop morphs old → new instead of pop/flicker.
+                  'raster-opacity-transition': { duration: FRAME_XFADE_MS, delay: 0 },
+                },
+              },
+              before,
+            );
+            layers.push(lyrId);
+            sources.push(srcId);
+          }
+        }
+      } else {
+        for (const region of FRAME_REGIONS) {
+          const srcId = `ud-frame-src-r${region.id}`;
+          const lyrId = `ud-frame-r${region.id}`;
+          map.addSource(srcId, {
+            type: 'image',
+            url: frameImageUrl(region.id, fr.frameOffset ?? 'm10m', nowMs, d?.hiIds?.includes(region.id) ?? false),
+            coordinates: region.coordinates,
+          });
+          map.addLayer(
+            {
+              id: lyrId,
+              type: 'raster',
+              source: srcId,
+              paint: { 'raster-opacity': 0, 'raster-fade-duration': 0 },
+            },
+            before,
+          );
+          layers.push(lyrId);
+          sources.push(srcId);
+        }
       }
     } else if (loop) {
       frames.forEach((fr, i) => {
@@ -1071,6 +1561,7 @@ export default function LiveMap(props: LiveMapProps) {
       frames,
       modeVisibility(propsRef.current.mode).radar,
       radarSlotsRef.current,
+      frameBufRef.current.enabled ? frameBufRef.current.front : null,
     );
     // framesFailed is folded into radarKey (listed for the linter).
   }, [ready, radarKey, framesFailed]);
@@ -1091,12 +1582,16 @@ export default function LiveMap(props: LiveMapProps) {
       props.frames,
       modeVisibility(props.mode).radar,
       radarSlotsRef.current,
+      frameBufRef.current.enabled ? frameBufRef.current.front : null,
     );
-    // v14 Wave 6: frame swap happens here — the active index (or the
-    // content bucket) changed, so re-point the 15 region sources. No-op
-    // unless the frame engine is mounted and the playlist is marked.
-    if (props.radar.kind === 'national' && map.getSource('ud-frame-src-r0')) {
-      syncFrameImages(map, props.frames, active);
+    // v14 Wave 6+8: frame advancement happens here — the active index (or
+    // the content bucket) changed, so pump the buffer machine. pumpFrames is
+    // sig-guarded: an opacity-slider tick (props.layers) or any unrelated
+    // prop change produces the SAME content sig and costs zero refetches
+    // (the old unconditional syncFrameImages refetched 15 images per tick).
+    // No-op unless the frame engine is mounted and the playlist is marked.
+    if (props.radar.kind === 'national' && frameEngineMounted(map)) {
+      pumpFrames(map);
     }
     // radarKey covers props.radar (it serializes the full selection).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1178,7 +1673,10 @@ export default function LiveMap(props: LiveMapProps) {
   // Sources are only rebuilt on product/backdrop change; the mode gate is a
   // paint-opacity toggle (never remove).
   const obsBackdropStamp = props.obsBackdrop ? (props.frames[props.frames.length - 1]?.stamp ?? '') : '';
-  const obsKey = `${props.obs}|${obsBackdropStamp}`;
+  // obsTick re-keys the "latest" MRMS/EET source every 2 min (v14 Wave 8):
+  // the URL carries no time token, so without the roll the tiles froze until
+  // a product change. The rebuild rides the SW/proxy caches (cheap).
+  const obsKey = `${props.obs}|${obsBackdropStamp}|${props.obsTick}`;
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -1481,6 +1979,11 @@ export default function LiveMap(props: LiveMapProps) {
         map.setLayoutProperty(layer.id, 'visibility', props.labelsVisible ? 'visible' : 'none');
       }
     }
+    // The CARTO labels now ride a top-most RASTER layer (symbol toggle above
+    // can't reach it) — gate it on the same Display setting.
+    if (map.getLayer(BASELABELS_ID)) {
+      map.setLayoutProperty(BASELABELS_ID, 'visibility', props.labelsVisible ? 'visible' : 'none');
+    }
   }, [ready, props.labelsVisible]);
 
   // ProbSevere default filter (__show: drop sub-10% objects) + reduced-clutter
@@ -1551,6 +2054,11 @@ export default function LiveMap(props: LiveMapProps) {
         role="application"
         aria-label="Severe weather map"
       />
+      {/* dBZ ramp docked right — only while the national mosaic is actually
+        * on screen (RADAR mode, national source, radar toggle on). */}
+      {props.mode === 'radar' && props.radar.kind === 'national' && props.layers.radar && (
+        <RadarColorbar product={props.radar.product} />
+      )}
       {basemapDown && (
         <div
           role="status"
@@ -1625,46 +2133,47 @@ function effectiveRadarFrame(radar: RadarSource, active: number, loopEnabled: bo
 /** Playlist index → layer id, honoring the roll-forward slot mapping: after
  * an in-place roll, source slot i no longer necessarily holds playlist frame
  * i (loop-roll.ts keeps stamps pinned to their existing sources). */
-/** Frame engine (v14 Wave 6): point every region's image source at the
- * ACTIVE frame's URL. MapLibre's ImageSource.updateImage keeps the old
- * image on screen until the new one has loaded, so all 15 regions swap
- * atomically — no blanking, no per-tile trickle. The bucket-busted URL
- * (frameImageUrl) rolls with the 4-min content bucket, so a re-sync after
- * a roll deterministically fetches the new snapshot while a same-bucket
- * re-sync is served instantly by the SW frame cache. No-op unless the
- * playlist is frame-engine-marked and the sources are mounted. */
-function syncFrameImages(map: MLMap, frames: readonly RadarFrame[], active: number) {
+/** Frame engine (v14 Wave 6 + Wave 8 A/B): what the 15-region image sets
+ * should be showing right now — the active playlist frame plus the content
+ * sig of its image set (offset × 5-min content bucket × hi-DPI viewport
+ * regions). The sig is the sync guard: MapLibre's ImageSource.updateImage
+ * ALWAYS refetches, so re-syncs are gated on this identity changing.
+ * v14 Wave 7 hi-DPI: at zoom ≥ FRAME_HI_ZOOM the viewport's regions mount
+ * 2048 px frames (2× linear detail); off-viewport regions keep the std
+ * 1024 px ones (GPU stays bounded). Null when the playlist isn't
+ * frame-engine-marked. */
+function desiredFrameContent(
+  map: MLMap,
+  frames: readonly RadarFrame[],
+  active: number,
+  nowMs: number,
+  /** Regions in hi-DPI failure cooldown (a 2048 px render recently failed —
+   * serve them std for a while rather than re-paying 35 s timeouts). */
+  hiExclude?: ReadonlySet<number>,
+): { fr: RadarFrame; sig: string; hiIds: number[] | null } | null {
   const fr = frames[active];
-  if (!fr?.frameOffset) return;
-  const nowMs = Date.now();
-  // v14 Wave 7: at zoom ≥ FRAME_HI_ZOOM the viewport's regions mount 2048 px
-  // frames (2× linear detail) instead of the std 1024 px ones — zoomed-in
-  // radar stops pixelating. Off-viewport regions keep the std frames (GPU
-  // memory stays bounded), and the swap rides the same bucket-busted cache.
-  let hiSet: Set<number> | null = null;
+  if (!fr?.frameOffset) return null;
+  let hiIds: number[] | null = null;
   if (map.getZoom() >= FRAME_HI_ZOOM) {
     const b = map.getBounds();
-    hiSet = new Set(regionIdsInBounds(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()));
+    let ids = regionIdsInBounds(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
+    if (hiExclude && hiExclude.size > 0) ids = ids.filter((id) => !hiExclude.has(id));
+    hiIds = ids.length > 0 ? ids : null;
   }
-  for (const region of FRAME_REGIONS) {
-    const src = map.getSource(`ud-frame-src-r${region.id}`) as
-      | { updateImage?: (opts: { url: string; coordinates: number[][] }) => void }
-      | undefined;
-    src?.updateImage?.({
-      url: frameImageUrl(region.id, fr.frameOffset, nowMs, hiSet?.has(region.id) ?? false),
-      coordinates: region.coordinates,
-    });
-  }
+  return { fr, sig: frameContentSig(fr.frameOffset, nowMs, hiIds), hiIds };
 }
 
-/** Signature of what syncFrameImages would mount — the zoom handler re-syncs
- * only when the hi-DPI set actually changed (updateImage always refetches,
- * so naive per-zoomend syncs would churn the SW cache). */
-function frameSyncSig(map: MLMap, active: number): string {
-  if (map.getZoom() < FRAME_HI_ZOOM) return `${active}|std`;
-  const b = map.getBounds();
-  const ids = regionIdsInBounds(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
-  return `${active}|hi:${ids.join(',')}`;
+/** True when any frame-engine sources are mounted (A/B or single-buffer). */
+function frameEngineMounted(map: MLMap): boolean {
+  return Boolean(map.getSource('ud-frame-src-r0') || map.getSource('ud-frame-src-r0-a'));
+}
+
+/** Device capabilities for the A/B frame engine (jsdom-safe). */
+function frameDeviceCaps(): { deviceMemory: number | null; coarsePointer: boolean } {
+  if (typeof navigator === 'undefined') return { deviceMemory: null, coarsePointer: false };
+  const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? null;
+  const coarsePointer = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)').matches : false;
+  return { deviceMemory, coarsePointer };
 }
 
 function radarLayerIdFor(playlistIndex: number, frames: readonly RadarFrame[], slots: readonly string[]): string {
@@ -1682,6 +2191,29 @@ function radarLayerIdFor(playlistIndex: number, frames: readonly RadarFrame[], s
  *  - national static / site latest-scan: single layer, full opacity
  * `enabled` = the RADAR mode gate (other modes force opacity 0, never remove).
  */
+/** Frame-loop crossfade duration (v15): the incoming buffer fades in over
+ * this while the outgoing buffer fades out — a RadarScope-style morph
+ * instead of the old pop/flicker (the outgoing set used to get
+ * visibility:none the instant the new one appeared). */
+const FRAME_XFADE_MS = 300;
+
+interface FrameXfadeState {
+  lastFront: 'a' | 'b' | null;
+  /** Buffer currently fading out (still visible until fadeUntil). */
+  fadeBuf: 'a' | 'b' | null;
+  fadeUntil: number;
+  hideTimer: ReturnType<typeof setTimeout> | null;
+}
+const frameXfadeStates = new WeakMap<MLMap, FrameXfadeState>();
+function frameXfadeState(map: MLMap): FrameXfadeState {
+  let st = frameXfadeStates.get(map);
+  if (!st) {
+    st = { lastFront: null, fadeBuf: null, fadeUntil: 0, hideTimer: null };
+    frameXfadeStates.set(map, st);
+  }
+  return st;
+}
+
 function applyRadarVisibility(
   map: MLMap,
   layers: LiveLayers,
@@ -1690,17 +2222,60 @@ function applyRadarVisibility(
   frames: readonly RadarFrame[],
   enabled: boolean,
   slots: readonly string[] = [],
+  /** A/B frame engine (v14 Wave 8): which buffer set is on screen. The back
+   * set stays visibility:none while it loads the next frame — the frame
+   * SWAP is pumpFrames flipping `frameFront`, not a refetch. null = the
+   * single-buffer set (one opacity across all 15 region layers). */
+  frameFront: 'a' | 'b' | null = null,
 ) {
-  // v14 Wave 6 frame engine: one opacity across all 15 region layers; the
-  // frame SWAP is syncFrameImages' job (updateImage), not visibility's.
-  // Mounted-layer check (not playlist shape) so the tile fallback with the
-  // same playlist still takes the loop branch below.
-  if (map.getLayer('ud-frame-r0')) {
+  // v14 Wave 6 frame engine. Mounted-layer check (not playlist shape) so
+  // the tile fallback with the same playlist still takes the loop branch.
+  if (map.getLayer('ud-frame-r0') || map.getLayer('ud-frame-r0-a')) {
     const opacity = enabled && layers.radar ? layers.radarOpacity : 0;
-    for (const layer of map.getStyle().layers) {
-      if (layer.id.startsWith('ud-frame-r')) {
-        map.setPaintProperty(layer.id, 'raster-opacity', opacity);
+    if (frameFront) {
+      // v15 crossfade: a real buffer SWAP fades the outgoing set out while
+      // the incoming set fades in (opacity transitions on the layers) — the
+      // old frame never vanishes before the new one is on screen. Same-front
+      // calls (opacity slider / loop-tick prop churn) leave a fade in flight
+      // untouched; with no fade pending they hard-hide the back as before.
+      const st = frameXfadeState(map);
+      const backBuf = frameFront === 'a' ? 'b' : 'a';
+      const swapped = st.lastFront !== null && st.lastFront !== frameFront;
+      if (swapped) {
+        st.fadeBuf = backBuf;
+        st.fadeUntil = Date.now() + FRAME_XFADE_MS;
+        if (!st.hideTimer) {
+          st.hideTimer = setTimeout(() => {
+            st.hideTimer = null;
+            const fb = st.fadeBuf;
+            st.fadeBuf = null;
+            if (!fb || st.lastFront === fb) return; // promoted again mid-fade
+            for (const layer of map.getStyle().layers) {
+              if (layer.id.startsWith('ud-frame-r') && layer.id.endsWith(`-${fb}`)) {
+                map.setLayoutProperty(layer.id, 'visibility', 'none');
+              }
+            }
+          }, FRAME_XFADE_MS + 120);
+        }
       }
+      st.lastFront = frameFront;
+      const fadeInFlight = st.fadeBuf === backBuf && Date.now() < st.fadeUntil;
+      for (const layer of map.getStyle().layers) {
+        if (!layer.id.startsWith('ud-frame-r')) continue;
+        const isFront = layer.id.endsWith(`-${frameFront}`);
+        if (isFront) {
+          map.setLayoutProperty(layer.id, 'visibility', 'visible');
+          map.setPaintProperty(layer.id, 'raster-opacity', opacity);
+        } else {
+          map.setPaintProperty(layer.id, 'raster-opacity', 0);
+          if (!fadeInFlight) map.setLayoutProperty(layer.id, 'visibility', 'none');
+        }
+      }
+      return;
+    }
+    for (const layer of map.getStyle().layers) {
+      if (!layer.id.startsWith('ud-frame-r')) continue;
+      map.setPaintProperty(layer.id, 'raster-opacity', opacity);
     }
     return;
   }
@@ -1725,6 +2300,7 @@ function applyRadarVisibility(
   }
   const count = frames.length;
   const prev = count > 0 ? (active - 1 + count) % count : -1;
+  const next = count > 0 ? (active + 1) % count : -1;
   for (let i = 0; i < count; i++) {
     const id = radarLayerIdFor(i, frames, slots);
     if (!map.getLayer(id)) continue;
@@ -1733,6 +2309,13 @@ function applyRadarVisibility(
       if (i === active) opacity = layers.radarOpacity;
       else if (i === prev) opacity = layers.radarOpacity * 0.35; // frame cross-fade
     }
+    // v14 Wave 8: visibility:none outside active±1. The 3H/6H tile loops
+    // keep 18–24 raster layers mounted; at visibility:visible + opacity 0
+    // MapLibre still FETCHED tiles for every frame on every pan/zoom (dozens
+    // of wasted requests per gesture). Only the shown frame, its cross-fade
+    // ghost, and the next frame (prefetch) stay visible.
+    const near = enabled && layers.radar && (i === active || i === prev || i === next);
+    map.setLayoutProperty(id, 'visibility', near ? 'visible' : 'none');
     map.setPaintProperty(id, 'raster-opacity', opacity);
   }
 }
@@ -1840,9 +2423,10 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
       source: SRC.cat,
       paint: {
         'fill-color': catColorExpr() as never,
-        // Pixel-faithful 0.35 at national zoom, easing off when zoomed in so
-        // city-level context (radar, roads, warnings) stays readable.
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.35, 6, 0.28, 9, 0.18] as never,
+        // WeatherFront-style outline-dominant outlooks: the fill is barely
+        // there so it never tints the radar above it; the crisp full-opacity
+        // outline carries the category.
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.05, 6, 0.04, 9, 0.03] as never,
         'fill-opacity-transition': { duration: 200 },
       },
     },
@@ -1853,7 +2437,7 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
       id: LYR.catLine,
       type: 'line',
       source: SRC.cat,
-      paint: { 'line-color': catColorExpr() as never, 'line-width': 2.25, 'line-opacity-transition': { duration: 200 } },
+      paint: { 'line-color': catColorExpr() as never, 'line-width': 2, 'line-opacity-transition': { duration: 200 } },
     },
     beforeId,
   );
@@ -1871,11 +2455,11 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
         type: 'fill',
         source: SRC[srcKey],
         layout: { visibility: 'none' },
-        // Exact official SPC hues by the feature's DN (probability %); the
-        // zoom-interpolated OPACITY stays ours for dark-basemap readability.
+        // Exact official SPC hues by the feature's DN (probability %).
+        // Outline-dominant: fill stays ≤0.06 so the radar above reads clean.
         paint: {
           'fill-color': probColorExpr(srcKey, fallback) as never,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.25, 6, 0.2, 9, 0.13] as never,
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.06, 6, 0.05, 9, 0.04] as never,
         },
       },
       beforeId,
@@ -1897,66 +2481,15 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
     );
   }
 
-  // Watches — SPC's own product style (verified from a live WW0538_SAW.kmz):
-  // Tornado #FF0000 / Severe #0000FF, solid outline, translucent fill.
-  // Our fill-opacity interpolates 0.22 → 0.14 across zooms (SPC's product
-  // uses a flat 31% alpha, too heavy over a dark basemap with radar under).
-  map.addSource(SRC.watches, { type: 'geojson', data: EMPTY_FC });
-  map.addLayer(
-    {
-      id: LYR.watchFill,
-      type: 'fill',
-      source: SRC.watches,
-      paint: {
-        'fill-color': watchColorExpr() as never,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.22, 9, 0.14] as never,
-      },
-    },
-    beforeId,
-  );
-  map.addLayer(
-    {
-      id: LYR.watchLine,
-      type: 'line',
-      source: SRC.watches,
-      paint: { 'line-color': watchColorExpr() as never, 'line-width': 2.5 },
-    },
-    beforeId,
-  );
-  // WW-number label, same hue as the outline (MCD label pattern).
-  try {
-    map.addLayer(
-      {
-        id: LYR.watchLabel,
-        type: 'symbol',
-        source: SRC.watches,
-        filter: ['has', 'wwnum'] as never,
-        layout: {
-          'text-field': ['concat', 'WW ', ['to-string', ['get', 'wwnum']]] as never,
-          'text-size': 11,
-          'text-allow-overlap': false,
-        },
-        paint: {
-          'text-color': watchColorExpr() as never,
-          'text-halo-color': '#0A101D',
-          'text-halo-width': 1.75,
-        },
-      },
-      beforeId,
-    );
-  } catch {
-    /* glyph/font issues must not break the map */
-  }
-
-  // SPC Mesoscale Discussions — amber fill 12% + 2px dashed amber outline +
-  // centered MD-number label. Empty FC is the normal state.
+  // SPC Mesoscale Discussions — barely-there amber fill + 2px dashed amber
+  // outline + centered MD-number label. Empty FC is the normal state.
   map.addSource(SRC.mcd, { type: 'geojson', data: EMPTY_FC });
   map.addLayer(
     {
       id: LYR.mcdFill,
       type: 'fill',
       source: SRC.mcd,
-      paint: { 'fill-color': THREAT.accent, 'fill-opacity': 0.12, 'fill-opacity-transition': { duration: 200 } },
+      paint: { 'fill-color': THREAT.accent, 'fill-opacity': 0.07, 'fill-opacity-transition': { duration: 200 } },
     },
     beforeId,
   );
@@ -1992,16 +2525,17 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
     /* glyph/font issues must not break the map */
   }
 
-  // Special Weather Statements (IEM sps.geojson, v14 Wave 7) — tan fill 10% +
-  // 1.5px dashed outline. SPS read as "below watch, above outlook" products;
-  // the muted tan keeps them visible without competing with warning reds.
+  // Special Weather Statements (IEM sps.geojson, v14 Wave 7) — barely-there
+  // tan fill + full-opacity dashed outline. SPS read as "below watch, above
+  // outlook" products; the muted tan keeps them visible without competing
+  // with warning reds.
   map.addSource(SRC.sps, { type: 'geojson', data: EMPTY_FC });
   map.addLayer(
     {
       id: LYR.spsFill,
       type: 'fill',
       source: SRC.sps,
-      paint: { 'fill-color': '#D8C89A', 'fill-opacity': 0.1, 'fill-opacity-transition': { duration: 200 } },
+      paint: { 'fill-color': '#D8C89A', 'fill-opacity': 0.05, 'fill-opacity-transition': { duration: 200 } },
     },
     beforeId,
   );
@@ -2010,15 +2544,66 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
       id: LYR.spsLine,
       type: 'line',
       source: SRC.sps,
-      paint: { 'line-color': '#D8C89A', 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 },
+      paint: { 'line-color': '#D8C89A', 'line-width': 1.75, 'line-dasharray': [3, 2] },
     },
     beforeId,
   );
 
-  // NWS warning polygons — event-colored fill + stroke (live.md §2 #4).
-  // Storm-based polygons: 35% fill + solid 2.25px stroke (dasharray is not
-  // data-driven, so zone-joined polygons get their own dashed line layer at
-  // 18% fill via the data-driven opacity below).
+  // Watches — SPC's own product colors (verified from a live WW0538_SAW.kmz):
+  // Tornado #FF0000 / Severe #0000FF, crisp ~2px outline, barely-there fill
+  // (SPC's product uses a flat 31% alpha — far too heavy over our radar).
+  // Stacked above MCD/SPS, directly beneath the radar stack.
+  map.addSource(SRC.watches, { type: 'geojson', data: EMPTY_FC });
+  map.addLayer(
+    {
+      id: LYR.watchFill,
+      type: 'fill',
+      source: SRC.watches,
+      paint: {
+        'fill-color': watchColorExpr() as never,
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.05, 9, 0.04] as never,
+      },
+    },
+    beforeId,
+  );
+  map.addLayer(
+    {
+      id: LYR.watchLine,
+      type: 'line',
+      source: SRC.watches,
+      paint: { 'line-color': watchColorExpr() as never, 'line-width': 2 },
+    },
+    beforeId,
+  );
+  // WW-number label, same hue as the outline (MCD label pattern).
+  try {
+    map.addLayer(
+      {
+        id: LYR.watchLabel,
+        type: 'symbol',
+        source: SRC.watches,
+        filter: ['has', 'wwnum'] as never,
+        layout: {
+          'text-field': ['concat', 'WW ', ['to-string', ['get', 'wwnum']]] as never,
+          'text-size': 11,
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': watchColorExpr() as never,
+          'text-halo-color': '#0A101D',
+          'text-halo-width': 1.75,
+        },
+      },
+      beforeId,
+    );
+  } catch {
+    /* glyph/font issues must not break the map */
+  }
+
+  // NWS warning polygons — event-colored light tint + bright stroke (live.md
+  // §2 #4). Outline-dominant: ≤12% fill so the radar beneath keeps its pop
+  // (dasharray is not data-driven, so zone-joined polygons get their own
+  // dashed line layer at 8% fill via the data-driven opacity below).
   map.addSource(SRC.warnings, { type: 'geojson', data: EMPTY_FC });
   map.addLayer(
     {
@@ -2027,7 +2612,7 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
       source: SRC.warnings,
       paint: {
         'fill-color': warningColorExpr() as never,
-        'fill-opacity': ['case', ['==', ['get', 'zoneJoined'], true], 0.18, 0.35] as never,
+        'fill-opacity': ['case', ['==', ['get', 'zoneJoined'], true], 0.08, 0.12] as never,
         'fill-opacity-transition': { duration: 200 },
       },
     },
@@ -2039,7 +2624,7 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
       type: 'line',
       source: SRC.warnings,
       filter: ['!=', ['get', 'zoneJoined'], true] as never,
-      paint: { 'line-color': warningColorExpr() as never, 'line-width': 2.25 },
+      paint: { 'line-color': warningColorExpr() as never, 'line-width': 2 },
     },
     beforeId,
   );
@@ -2405,5 +2990,34 @@ function setupStyle(m: MaplibreModule, map: MLMap) {
     });
   } catch {
     /* glyph/font issues must not break the map — dot/ring still render */
+  }
+
+  // Place/road labels ABOVE the whole data stack (WeatherFront-grade
+  // readability): the dark basemap ships label-free (dark_nolabels) and this
+  // top-most raster paints CARTO's dark_only_labels over radar + warnings.
+  // Works over the satellite imagery too, so it stays on for both basemaps.
+  // Added last (no beforeId) = top-most layer in the style.
+  try {
+    map.addSource(BASELABELS_ID, {
+      type: 'raster',
+      tiles: [BASELABELS_TILES],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: '© OpenStreetMap contributors © CARTO',
+    });
+    map.addLayer({
+      id: BASELABELS_ID,
+      type: 'raster',
+      source: BASELABELS_ID,
+      paint: {
+        'raster-opacity': 1,
+        'raster-fade-duration': 200,
+        'raster-resampling': 'linear',
+        // Slight floor so dim gray label pixels don't sink into bright echoes.
+        'raster-brightness-min': 0.1,
+      },
+    });
+  } catch {
+    /* labels are strictly optional — data stack is unaffected */
   }
 }

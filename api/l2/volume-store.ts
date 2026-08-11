@@ -25,8 +25,14 @@ import type { L2Renderer } from "./render";
 import type { L2ProductId } from "./products";
 import type { StormMotion } from "./srv";
 
-/** Per-worker volume cap (see memory doctrine above). */
-export const VOLUME_STORE_CAP = 8;
+/** Per-worker volume cap (see memory doctrine above). v14 Wave 8: 14 = a
+ * 12-frame loop + 2 headroom (a mid-rollover partial decode / the
+ * all-moments upgrade of the latest). Budget: tilt-1 first-paint volumes
+ * are ~7–16 MB each, so a store pins ≈ 12 × 16 MB ≈ 190 MB typical worst
+ * case per site (all-moments volumes can reach ~48 MB; a same-lane second
+ * site doubles the worst case — bounded by the site-pinned hash, accepted
+ * as a server-side trade). */
+export const VOLUME_STORE_CAP = 14;
 
 /** Lightweight volume facts the manager needs (status/frames/readiness) —
  * the full decoded volume NEVER leaves the worker. */

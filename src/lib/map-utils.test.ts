@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OBS_PRODUCTS, parseObsProduct } from './radar';
-import { LIVE_MODES, SPC_CAT_COLORS, SPC_PROB_COLORS, modeVisibility, spcProbColor } from './map-utils';
+import { LIVE_MODES, SPC_CAT_COLORS, SPC_PROB_COLORS, modeVisibility, parseLiveMode, spcProbColor } from './map-utils';
 import {
   LOOP_SPANS,
   LOOP_SPAN_IDS,
@@ -12,6 +12,8 @@ import {
   parseLiveUrl,
   parseLiveDay,
   parseLoopSpan,
+  parseObsSndLink,
+  serializeObsSndLink,
 } from './map-utils';
 
 const VIEW = { lng: -97.512, lat: 35.467, zoom: 6.25 };
@@ -56,6 +58,37 @@ describe('buildLiveUrl / parseLiveUrl deep links (spec B9/B3)', () => {
 
   it('returns null without a view (lat/lon required)', () => {
     expect(parseLiveUrl('?storm=A1&t=202608031455')).toBeNull();
+  });
+
+  it('round-trips the observed-RAOB sounding deep link (?snd=obs:…)', () => {
+    const url = buildLiveUrl(VIEW, ['radar'], {
+      mode: 'soundings',
+      snd: serializeObsSndLink('KOUN', '2026-08-07T00:00:00Z'),
+      sndview: '1',
+    });
+    const parsed = parseLiveUrl(url.slice('/live'.length));
+    expect(parsed!.mode).toBe('soundings');
+    expect(parsed!.snd).toBe('obs:KOUN@2026-08-07T00:00:00Z');
+    const link = parseObsSndLink(parsed!.snd);
+    expect(link).toEqual({ station: 'KOUN', valid: '2026-08-07T00:00:00Z' });
+  });
+
+  it('legacy ?snd=model:… links parse to null (graceful no-op)', () => {
+    expect(parseObsSndLink('model:hrrr@35.2,-97.45')).toBeNull();
+    const parsed = parseLiveUrl('?lat=35&lon=-97&mode=soundings&snd=model:hrrr@35.2,-97.45');
+    expect(parsed!.snd).toBeNull();
+  });
+
+  it('parseObsSndLink validates station + exact 00/12Z cycles', () => {
+    expect(parseObsSndLink('obs:KOUN')).toEqual({ station: 'KOUN', valid: null });
+    expect(parseObsSndLink('obs:KOUN@2026-08-07T12:00:00Z')).toEqual({ station: 'KOUN', valid: '2026-08-07T12:00:00Z' });
+    // Not a 00/12Z cycle → no profile can exist → reject.
+    expect(parseObsSndLink('obs:KOUN@2026-08-07T06:00:00Z')).toBeNull();
+    expect(parseObsSndLink('obs:KOUN@2026-08-07T00:30:00Z')).toBeNull();
+    expect(parseObsSndLink('obs:KOUN@not-a-date')).toBeNull();
+    expect(parseObsSndLink('obs:KOU')).toBeNull();
+    expect(parseObsSndLink('')).toBeNull();
+    expect(parseObsSndLink(null)).toBeNull();
   });
 
   it('parseLiveDay clamps to 1|2|3', () => {
@@ -183,10 +216,22 @@ describe('Live mode deep links (v11 Wave 1B)', () => {
     expect(url).not.toContain('mode=');
     expect(parseLiveUrl(url.slice('/live'.length))?.mode).toBe('radar');
   });
-  it('serializes the four non-default modes explicitly', () => {
-    for (const mode of ['models', 'satellite', 'obs', 'soundings'] as const) {
+  it('serializes the five non-default modes explicitly', () => {
+    for (const mode of ['models', 'satellite', 'obs', 'soundings', 'nadocast'] as const) {
       const url = buildLiveUrl({ lng: -95, lat: 38, zoom: 5 }, [], { mode });
       expect(url).toContain(`mode=${mode}`);
+    }
+  });
+  it('parses &mode=nadocast (NADOCAST is a top-level mode)', () => {
+    expect(parseLiveUrl('?lat=38&lon=-95&z=5&mode=nadocast')?.mode).toBe('nadocast');
+    expect(parseLiveMode('nadocast')).toBe('nadocast');
+    expect(parseLiveMode('NADOCAST')).toBe('radar'); // strict lowercase, junk → radar
+  });
+  it('parseLiveMode round-trips every LIVE_MODES entry (identity + URL)', () => {
+    for (const mode of LIVE_MODES) {
+      expect(parseLiveMode(mode)).toBe(mode);
+      const url = buildLiveUrl({ lng: -95, lat: 38, zoom: 5 }, [], { mode });
+      expect(parseLiveMode(new URLSearchParams(url.split('?')[1]).get('mode'))).toBe(mode);
     }
   });
   it('legacy &tab=model links land on MODELS mode', () => {
@@ -233,11 +278,15 @@ describe('modeVisibility — mode → layer-family mapping', () => {
     expect(so.model).toBe(false);
     expect(so.satellite).toBe(false);
   });
+  it('NADOCAST owns no map family — its plots render in the full-screen viewer, not on the map', () => {
+    const v = modeVisibility('nadocast');
+    expect(Object.values(v).every((on) => on === false)).toBe(true);
+  });
   it('every mode shows exactly one primary raster family', () => {
     for (const mode of LIVE_MODES) {
       const v = modeVisibility(mode);
       expect([v.radar, v.model, v.satellite, v.obs].filter(Boolean)).toHaveLength(
-        mode === 'soundings' ? 0 : 1,
+        mode === 'soundings' || mode === 'nadocast' ? 0 : 1,
       );
     }
   });
