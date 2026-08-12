@@ -246,12 +246,13 @@ describe.skipIf(loadFixture() === null)("l2 routes with mocked TDS (KOHX fixture
     const { app, manager } = await readyApp();
     const res = await app.request("/api/l2/KOHX/ref/1/7/33/50.png");
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("image/png");
+    expect(res.headers.get("content-type")).toBe("image/webp");
     expect(res.headers.get("cache-control")).toContain("immutable");
     expect(res.headers.get("x-updraft-l2-volume")).toBe("20260804_1659");
-    const png = Buffer.from(await res.arrayBuffer());
-    expect(png.subarray(1, 4).toString()).toBe("PNG");
-    expect(png.length).toBeGreaterThan(1000); // storm tile, not empty
+    const tile = Buffer.from(await res.arrayBuffer());
+    expect(tile.subarray(0, 4).toString()).toBe("RIFF");
+    expect(tile.subarray(8, 12).toString()).toBe("WEBP");
+    expect(tile.length).toBeGreaterThan(1000); // storm tile, not empty
     const res2 = await app.request("/api/l2/KOHX/ref/1/7/33/50.png");
     expect(res2.status).toBe(200);
     manager.stop();
@@ -268,7 +269,7 @@ describe.skipIf(loadFixture() === null)("l2 routes with mocked TDS (KOHX fixture
     const { app, manager } = await readyApp();
     const res = await app.request("/api/l2/KOHX/vel/2/7/33/50.png");
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("image/png");
+    expect(res.headers.get("content-type")).toBe("image/webp");
     manager.stop();
   }, 30_000);
 
@@ -621,4 +622,156 @@ describe.skipIf(loadFixture() === null)("l2 site loop frames (KOHX fixture, mock
     manager.stop();
     fs.rmSync(dir, { recursive: true, force: true });
   }, 60_000);
+});
+
+// --------------------------------------- single-image loop frames (T2 disc)
+
+describe.skipIf(loadFixture() === null)("l2 disc frames (KOHX fixture, mocked TDS)", () => {
+  const fixture = loadFixture()!;
+  const mockFetch = ((input: unknown) => {
+    const url = String(input);
+    if (url.includes("/catalog/")) return Promise.resolve(new Response(CANNED_XML, { status: 200 }));
+    if (url.includes("/fileServer/")) return Promise.resolve(new Response(fixture.slice(), { status: 200 }));
+    return Promise.resolve(new Response("not found", { status: 404 }));
+  }) as unknown as typeof fetch;
+  const noSounding = () => Promise.resolve(null);
+
+  async function readyApp(managerOpts: Record<string, unknown> = {}) {
+    const manager = createL2Manager({
+      fetchImpl: mockFetch,
+      autoPoll: false,
+      autoPrefetch: false,
+      tileCacheDir: null,
+      soundingFn: noSounding,
+      firstPaintUpgradeMs: 0,
+      ...managerOpts,
+    });
+    const app = new Hono<{ Bindings: HttpBindings }>();
+    registerL2Routes(app, manager);
+    manager.ensure("KOHX");
+    for (let i = 0; i < 400; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      const s = manager.status("KOHX");
+      if (s.state === "ready" && s.products?.kdp != null) break;
+    }
+    return { app, manager };
+  }
+
+  it("serves an immutable 2048² WebP disc frame, then a cached second hit", async () => {
+    const { app, manager } = await readyApp();
+    const res = await app.request("/api/l2/KOHX/ref/1/disc.webp");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/webp");
+    expect(res.headers.get("cache-control")).toContain("immutable");
+    expect(res.headers.get("x-updraft-l2-volume")).toBe("20260804_1659");
+    const img = Buffer.from(await res.arrayBuffer());
+    expect(img.subarray(0, 4).toString()).toBe("RIFF");
+    expect(img.subarray(8, 12).toString()).toBe("WEBP");
+    expect(img.length).toBeGreaterThan(1000); // a real disc render, not empty
+    // Second hit: same bytes straight from the cache.
+    const res2 = await app.request("/api/l2/KOHX/ref/1/disc.webp");
+    expect(res2.status).toBe(200);
+    const img2 = Buffer.from(await res2.arrayBuffer());
+    expect(img2.equals(img)).toBe(true);
+    manager.stop();
+  }, 60_000);
+
+  it("renders ONCE per (volume, product, tilt) — the second hit never reaches the engine", async () => {
+    const store = createVolumeStore();
+    const discRenders: string[] = [];
+    const pool = createEnginePool({
+      impl: {
+        register: (req) => store.register(req),
+        render: (req) => {
+          if (req.disc) discRenders.push(`${req.stamp}|${req.product}|${req.tilt}`);
+          return store.render(req);
+        },
+      },
+    });
+    const { app, manager } = await readyApp({ enginePool: pool });
+    const res = await app.request("/api/l2/KOHX/ref/1/disc.webp");
+    expect(res.status).toBe(200);
+    expect(discRenders).toEqual(["20260804_1659|ref|1"]);
+    const res2 = await app.request("/api/l2/KOHX/ref/1/disc.webp");
+    expect(res2.status).toBe(200);
+    expect(discRenders).toEqual(["20260804_1659|ref|1"]); // cache hit, no re-render
+    manager.stop();
+  }, 60_000);
+
+  it("serves a vol-pinned loop frame and a velocity disc", async () => {
+    const { app, manager } = await readyApp();
+    const res = await app.request("/api/l2/KOHX/ref/1/disc.webp?vol=20260804_1659");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-updraft-l2-volume")).toBe("20260804_1659");
+    const vel = await app.request("/api/l2/KOHX/vel/2/disc.webp");
+    expect(vel.status).toBe(200);
+    expect(vel.headers.get("content-type")).toBe("image/webp");
+    manager.stop();
+  }, 60_000);
+
+  it("404s a tilt the volume does not carry and a product the cut lacks", async () => {
+    const { app, manager } = await readyApp();
+    expect((await app.request("/api/l2/KOHX/ref/19/disc.webp")).status).toBe(404);
+    // Cut 2 (Doppler split cut) carries VEL/SW but no PHI → kdp impossible.
+    expect((await app.request("/api/l2/KOHX/kdp/2/disc.webp")).status).toBe(404);
+    manager.stop();
+  }, 60_000);
+
+  it("404s invalid paths and 202s a cold site", async () => {
+    const { app, manager } = await readyApp();
+    expect((await app.request("/api/l2/XXXX/ref/1/disc.webp")).status).toBe(404);
+    expect((await app.request("/api/l2/KOHX/n0q/1/disc.webp")).status).toBe(404);
+    expect((await app.request("/api/l2/KOHX/ref/0/disc.webp")).status).toBe(404);
+    expect((await app.request("/api/l2/KOHX/ref/1/disc.webp?vol=bad-stamp")).status).toBe(404);
+    manager.stop();
+
+    const neverFetch = (() => new Promise<Response>(() => {})) as unknown as typeof fetch;
+    const cold = createL2Manager({ fetchImpl: neverFetch, autoPoll: false, tileCacheDir: null });
+    const coldApp = new Hono<{ Bindings: HttpBindings }>();
+    registerL2Routes(coldApp, cold);
+    const res = await coldApp.request("/api/l2/KOHX/ref/1/disc.webp");
+    expect(res.status).toBe(202);
+    expect(res.headers.get("retry-after")).toBe("5");
+    cold.stop();
+  }, 60_000);
+
+  it("prewarms the served disc onto every other ready loop frame", async () => {
+    const store = createVolumeStore();
+    const discPrewarms: string[] = [];
+    const pool = createEnginePool({
+      impl: {
+        register: (req) => store.register(req),
+        render: (req) => {
+          if (req.disc) discPrewarms.push(req.stamp);
+          return store.render(req);
+        },
+      },
+    });
+    const manager = createL2Manager({
+      fetchImpl: mockFetch,
+      autoPoll: false,
+      tileCacheDir: null,
+      soundingFn: noSounding,
+      enginePool: pool,
+    });
+    const app = new Hono<{ Bindings: HttpBindings }>();
+    registerL2Routes(app, manager);
+    manager.ensure("KOHX");
+    // Wait for the latest volume AND the loop prefetch (3 frames ready).
+    for (let i = 0; i < 600; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const f = manager.frames("KOHX", "ref").frames;
+      if (manager.status("KOHX").state === "ready" && f.length === 3 && f.every((x) => x.ready)) break;
+    }
+    const res = await app.request("/api/l2/KOHX/ref/1/disc.webp");
+    expect(res.status).toBe(200);
+    // Give the bounded prewarm queue time to drain.
+    for (let i = 0; i < 200 && discPrewarms.length < 3; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(discPrewarms).toContain("20260804_1659"); // the served render
+    expect(discPrewarms).toContain("20260804_1654"); // prewarmed loop frames
+    expect(discPrewarms).toContain("20260804_1649");
+    manager.stop();
+  }, 120_000);
 });

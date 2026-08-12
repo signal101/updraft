@@ -34,7 +34,7 @@
 // and variable radial counts per cut. Nothing is discarded: ALL cuts and
 // ALL moments are decoded; Wave 3A renders only tilt-1 REF.
 
-import { decode as bunzipDecode } from "seek-bzip";
+import { decode as bunzipDecode } from "./bzip2";
 
 export const MOMENT_NAMES = ["REF", "VEL", "SW", "ZDR", "PHI", "RHO", "CFP"] as const;
 export type MomentName = (typeof MOMENT_NAMES)[number];

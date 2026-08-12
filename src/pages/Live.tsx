@@ -33,7 +33,8 @@ import {
 } from '@/lib/map-utils';
 import type { BasemapId, Bbox, LiveMode, LoopSpan, RadarFrame } from '@/lib/map-utils';
 import { FRAME_REGIONS, computeFrameRadarFrames, frameImageUrl, regionIdsInBounds } from '@/lib/frames';
-import { LOOP_BASE_MS, LOOP_NOT_READY_RETRY_MS, frameDwellMs, nextFrameIndex } from '@/lib/loop-pacer';
+import { initialTransportCommand } from '@/lib/transport-cmd';
+import type { TransportCommand, TransportTarget } from '@/lib/transport-cmd';
 import { DEFAULT_OBS, DEFAULT_RADAR, SITE_PRODUCT_META, isObsProduct, parseObsProduct, parseRadar, serializeRadar } from '@/lib/radar';
 import type { ObsProduct, RadarSource } from '@/lib/radar';
 import { DEFAULT_MODEL, FIELDS, MODELS, RUN_TOKEN_RE, forecastHour, parseModel, serializeModel } from '@/lib/models';
@@ -298,6 +299,29 @@ export default function Live() {
   // restart the effects that read them).
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  // ------------------------------------------------- T3 transport channel
+  // The frame-advance clock lives INSIDE LiveMap (a rAF pacer that swaps
+  // frames via setPaintProperty/setLayoutProperty directly — no per-frame
+  // React re-render of the map). This page publishes play/pause/speed/
+  // index-resets by mutating this STABLE command object (passed by ref,
+  // ignored by LiveMap's memo comparator); the mirrors below are rewritten
+  // every render where the transport is derived. LiveMap reports the
+  // visible index back through transportTickRef — used ONLY to update the
+  // transport UI (dots, clock chip, counts); the map's own display never
+  // round-trips through React.
+  const transportCmdRef = useRef<TransportCommand>(
+    initialTransportCommand({ national: radarActive, site: 0, satellite: 0, model: 0 }),
+  );
+  const transportTickRef = useRef<((index: number) => void) | null>(null);
+  /** One-shot external index reset (steppers, dot jumps, roll remaps,
+   * playlist resets). The payload rides the jump fields so LiveMap never
+   * reads a not-yet-rendered state update stale. */
+  const jumpTransport = (target: TransportTarget, index: number) => {
+    const c = transportCmdRef.current;
+    c.jumpTarget = target;
+    c.jumpToIndex = index;
+    c.jumpNonce += 1;
+  };
   const framesNowRef = useRef(frames);
   framesNowRef.current = frames;
   // Tab-hide pause: remembers whether the loop was playing at hide time so
@@ -402,9 +426,13 @@ export default function Live() {
     if (satFrames.length === 0) return;
     if (satInitRef.current !== satProduct) {
       satInitRef.current = satProduct;
-      setSatActive(satFrames.length - 1);
+      const n = satFrames.length - 1;
+      setSatActive(n);
+      jumpTransport('satellite', n);
     } else {
-      setSatActive((i) => Math.min(i, satFrames.length - 1));
+      const n = Math.min(transportCmdRef.current.indices.satellite, satFrames.length - 1);
+      setSatActive(n);
+      if (n !== transportCmdRef.current.indices.satellite) jumpTransport('satellite', n);
     }
   }, [satFrames, satProduct]);
 
@@ -608,6 +636,7 @@ export default function Live() {
       const fr = loopFramesFor(next);
       setFrames(fr);
       setRadarActive(fr.length - 1);
+      jumpTransport('national', fr.length - 1);
       pushUrl();
     },
     [pushUrl],
@@ -691,6 +720,7 @@ export default function Live() {
       setModelRunToken(token);
       runRef.current = token;
       setModelIndex(0);
+      jumpTransport('model', 0);
       pushUrl();
     },
     [pushUrl],
@@ -848,9 +878,13 @@ export default function Live() {
   useEffect(() => {
     if (siteFramesKeyRef.current !== siteFramesKey) {
       siteFramesKeyRef.current = siteFramesKey;
-      setSiteActive(Math.max(0, l2Loop.readyFrames.length - 1));
+      const n = Math.max(0, l2Loop.readyFrames.length - 1);
+      setSiteActive(n);
+      jumpTransport('site', n);
     } else {
-      setSiteActive((i) => Math.min(i, Math.max(0, l2Loop.readyFrames.length - 1)));
+      const n = Math.min(transportCmdRef.current.indices.site, Math.max(0, l2Loop.readyFrames.length - 1));
+      setSiteActive(n);
+      if (n !== transportCmdRef.current.indices.site) jumpTransport('site', n);
     }
   }, [siteFramesKey, l2Loop.readyFrames.length]);
   // TILT selector entries — ONE button per unique elevation ANGLE (split-cut
@@ -963,6 +997,29 @@ export default function Live() {
         : transportTarget === 'site'
           ? siteActive
           : radarActive;
+  // T3: publish the transport to LiveMap's in-map pacer (stable ref object,
+  // rewritten every render — never a prop the memoized map would compare).
+  transportCmdRef.current.target = transportTarget;
+  transportCmdRef.current.playing = playing;
+  transportCmdRef.current.speed = speed;
+  transportCmdRef.current.indices = {
+    national: radarActive,
+    site: siteActive,
+    satellite: satActive,
+    model: modelIndex,
+  };
+  // The pacer's visible-index report feeds ONLY the transport UI below
+  // (dots, clock chip, counts) — same state writes the old scheduler made,
+  // minus the URL work (scrubbing writes `t`, playing does not).
+  const transportTargetRef = useRef(transportTarget);
+  transportTargetRef.current = transportTarget;
+  transportTickRef.current = (i: number) => {
+    const t = transportTargetRef.current;
+    if (t === 'model') setModelIndex(i);
+    else if (t === 'satellite') setSatActive(i);
+    else if (t === 'site') setSiteActive(i);
+    else if (t === 'national') setRadarActive(i);
+  };
   // Active transport frame for the floating clock chip (valid time, local +
   // UTC). Clamped the same way TransportBar clamps so the chip never reads
   // past a shrinking playlist.
@@ -1036,6 +1093,9 @@ export default function Live() {
         setRadarActive(i);
         pushUrl(); // scrubbed national frame → t deep link
       }
+      // T3: carry the scrub to the in-map pacer (steppers while paused,
+      // timeline dot clicks, [ ] keys all land here).
+      if (transportTarget) jumpTransport(transportTarget, i);
     },
     [transportTarget, pushUrl],
   );
@@ -1061,9 +1121,13 @@ export default function Live() {
     const count = data.modelTimes.length;
     if (data.modelRun && data.modelRun !== modelRunRef.current) {
       modelRunRef.current = data.modelRun;
-      setModelIndex(Math.max(0, count - 1));
+      const n = Math.max(0, count - 1);
+      setModelIndex(n);
+      jumpTransport('model', n);
     } else {
-      setModelIndex((i) => Math.min(i, Math.max(0, count - 1)));
+      const n = Math.min(transportCmdRef.current.indices.model, Math.max(0, count - 1));
+      setModelIndex(n);
+      if (n !== transportCmdRef.current.indices.model) jumpTransport('model', n);
     }
   }, [data.modelRun, data.modelTimes.length]);
 
@@ -1113,57 +1177,12 @@ export default function Live() {
   const modelFrameFailed = modelActive && modelFailedFrames.has(modelIndex);
 
   // ------------------------------------------------------------ play loop
-  // v14 Wave 8: clock-anchored scheduler (each step schedules off the
-  // PREVIOUS due time, so timer drift never accumulates — a bare setInterval
-  // slides under load and the loop strobes), a RadarScope-style dwell on the
-  // newest frame before wrap, and — for the national frame engine —
-  // advancement GATED on the A/B back buffer having frame k+1 fully loaded
-  // across all 15 regions (hold frame k rather than tear). No interpolation,
-  // ever — interpolated radar lies about storm motion.
+  // T3: the frame-advance clock moved INSIDE LiveMap (rAF pacer reading
+  // transportCmdRef — same clock-anchored cadence, newest-frame dwell, and
+  // A/B readiness gating as the v14 Wave 8 scheduler it replaces). This
+  // page keeps only the gate object LiveMap fills (passed through so the
+  // pacer can hold frame k until k+1 is buffered) and the transport UI.
   const frameGateRef = useRef<{ engineOn: boolean; ready: Set<string> }>({ engineOn: false, ready: new Set() });
-  useEffect(() => {
-    if (!playing || !transportTarget) return;
-    const count = transportFrames.length;
-    if (count === 0) return;
-    const baseMs = LOOP_BASE_MS / speed;
-    const dwellable = transportTarget === 'national' || transportTarget === 'site';
-    let cancelled = false;
-    let timer: number | undefined;
-    let due = performance.now();
-    const schedule = (delay: number) => {
-      due += delay;
-      timer = window.setTimeout(tick, Math.max(0, due - performance.now()));
-    };
-    const tick = () => {
-      if (cancelled) return;
-      const cur = Math.min(Math.max(0, transportRef.current.index), count - 1);
-      const next = nextFrameIndex(cur, count);
-      if (transportTarget === 'national') {
-        // Hold until k+1 is buffered (frameGate is fed by LiveMap's A/B
-        // frame machine). A hold re-anchors the clock so the cadence resumes
-        // cleanly instead of burst-catching-up.
-        const gate = frameGateRef.current;
-        const stamp = transportFrames[next]?.key;
-        if (gate.engineOn && stamp && !gate.ready.has(stamp)) {
-          due = performance.now();
-          schedule(LOOP_NOT_READY_RETRY_MS);
-          return;
-        }
-      }
-      if (transportTarget === 'model') setModelIndex(next);
-      else if (transportTarget === 'satellite') setSatActive(next);
-      else if (transportTarget === 'site') setSiteActive(next);
-      else setRadarActive(next);
-      schedule(dwellable ? frameDwellMs(next, count, baseMs) : baseMs);
-    };
-    schedule(baseMs);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-    // transportRef/frameGateRef are refs — always current without restarts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, speed, transportTarget, transportFrames.length]);
 
   // Roll the frame list forward every minute (new 5-min boundary). The
   // active frame is remapped by STAMP (remapIndexOnRoll), never by index —
@@ -1176,14 +1195,18 @@ export default function Live() {
       const next = loopFramesFor(spanRef.current);
       if (next[next.length - 1]?.stamp === prev[prev.length - 1]?.stamp) return;
       setFrames(next);
-      setRadarActive((i) =>
-        remapIndexOnRoll(
-          prev.map((f) => f.stamp),
-          next.map((f) => f.stamp),
-          i,
-          playingRef.current,
-        ),
+      // The command mirror holds radarActive as of the last render (the
+      // index only changes through render-driven setState), so the remap
+      // computes off it directly — the jump command then carries the
+      // remapped index to LiveMap's pacer WITH the new frames prop.
+      const remapped = remapIndexOnRoll(
+        prev.map((f) => f.stamp),
+        next.map((f) => f.stamp),
+        transportCmdRef.current.indices.national,
+        playingRef.current,
       );
+      setRadarActive(remapped);
+      jumpTransport('national', remapped);
     }, 60_000);
     return () => window.clearInterval(id);
   }, []);
@@ -1860,7 +1883,6 @@ export default function Live() {
             labelsVisible={labelsVisible}
             reducedClutter={reducedClutter}
             frames={frames}
-            radarActive={radarActive}
             loopEnabled={loopEnabled}
             radar={radarSource}
             siteTick={siteTick}
@@ -1869,7 +1891,6 @@ export default function Live() {
             l2VolumeTime={l2Engine.status?.time ?? null}
             l2Tilt={l2Tilt}
             l2Frames={l2Loop.readyFrames}
-            l2FrameActive={siteActive}
             basemap={basemap}
             onBasemapError={onBasemapError}
             mode={mode}
@@ -1878,7 +1899,6 @@ export default function Live() {
             obsTick={obsTick}
             satProduct={satProduct}
             satFrames={satFrames}
-            satActive={satActive}
             satGlm={satGlm}
             onSatFrameError={onSatFrameError}
             onStationSelect={onStationSelect}
@@ -1886,7 +1906,6 @@ export default function Live() {
             model={mode === 'models' && modelSel && !data.modelFailed ? modelSel : null}
             modelFrames={data.modelTimes}
             modelRunToken={data.modelRunToken}
-            modelIndex={modelIndex}
             modelOpacity={modelOpacity}
             data={mapData}
             selectedGeometry={selectionPane === 'left' ? (selection?.hit.geometry ?? null) : null}
@@ -1900,6 +1919,8 @@ export default function Live() {
             onRadarContact={setRadarContactAt}
             onModelContact={onModelContact}
             onModelFrameError={onModelFrameError}
+            transportCmd={transportCmdRef}
+            transportTick={transportTickRef}
           />
         </Suspense>
 

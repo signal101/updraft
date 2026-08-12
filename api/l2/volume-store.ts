@@ -5,7 +5,7 @@
 //
 //   - register: raw AR2V bytes → decodeVolume → createRenderer, held by
 //     (site|stamp) so render tasks never see raw volumes again;
-//   - render:   (site|stamp, product, tilt, z, x, y) → PNG bytes;
+//   - render:   (site|stamp, product, tilt, z, x, y) → tile bytes (WebP);
 //   - a SHARED pixel→gate LUT cache across all registered volumes — the
 //     render.ts grid-signature keys make a 12-frame loop build each tile
 //     LUT once, not 12×;
@@ -98,6 +98,10 @@ export interface RenderTileTask {
   z: number;
   x: number;
   y: number;
+  /** T2: true → render the single-image loop frame (2048² web-mercator
+   * full-disc WebP, render.ts renderDisc) instead of a 256² tile; z/x/y are
+   * ignored (pass 0). */
+  disc?: boolean;
 }
 
 export type RenderTileOutcome =
@@ -106,15 +110,23 @@ export type RenderTileOutcome =
 
 export interface VolumeStore {
   register(req: RegisterVolumeRequest): L2VolumeMeta;
-  render(req: RenderTileTask): RenderTileOutcome;
+  render(req: RenderTileTask): Promise<RenderTileOutcome>;
   has(site: string, stamp: string): boolean;
   readonly size: number;
 }
+
+/** Per-worker disc-frame LUT cap (T2): each entry is 2048² int32 ≈ 16 MB,
+ * so 12 entries ≈ 190 MB ceiling — comfortably above the realistic working
+ * set (a few distinct gate geometries per site × the site-pinned lanes). */
+export const DISC_LUT_CACHE_CAP = 12;
 
 export function createVolumeStore(cap = VOLUME_STORE_CAP): VolumeStore {
   // One LUT cache for every volume in this worker — grid-signature keys
   // (render.ts) make volumes of the same site+VCP share tile LUTs.
   const lutCache = createLutCache();
+  // T2: separate, byte-budget-aware cache for the disc-frame LUTs — same
+  // grid-signature sharing (a 12-frame loop builds each disc LUT once).
+  const discLutCache = createLutCache(DISC_LUT_CACHE_CAP);
   const renderers = new Map<string, L2Renderer>();
 
   const keyOf = (site: string, stamp: string) => `${site}|${stamp}`;
@@ -127,11 +139,17 @@ export function createVolumeStore(cap = VOLUME_STORE_CAP): VolumeStore {
       return renderers.has(keyOf(site, stamp));
     },
     register(req) {
+      const t0 = performance.now();
       const volume = decodeVolume(req.bytes, { moments: req.moments });
+      // Cheap permanent perf signal: one line per volume decode.
+      console.info(
+        `[l2-perf] decode ${(performance.now() - t0).toFixed(0)}ms volume ${req.site}|${req.stamp} (${(req.bytes.length / 1e6).toFixed(1)} MB, moments=${req.moments ? req.moments.join("+") : "all"})`,
+      );
       const renderer = createRenderer(volume, { lon: req.lon, lat: req.lat }, {
         keyPrefix: req.site,
         motion: req.motion,
         lutCache,
+        discLutCache,
       });
       const key = keyOf(req.site, req.stamp);
       renderers.delete(key);
@@ -145,14 +163,19 @@ export function createVolumeStore(cap = VOLUME_STORE_CAP): VolumeStore {
       }
       return volumeMeta(volume);
     },
-    render(req) {
+    async render(req) {
       const key = keyOf(req.site, req.stamp);
       const renderer = renderers.get(key);
       if (!renderer) return { kind: "missing" };
       // Touch for LRU.
       renderers.delete(key);
       renderers.set(key, renderer);
-      return { kind: "ok", png: renderer.renderTile(req.product, req.tilt, req.z, req.x, req.y) };
+      return {
+        kind: "ok",
+        png: req.disc
+          ? await renderer.renderDisc(req.product, req.tilt)
+          : await renderer.renderTile(req.product, req.tilt, req.z, req.x, req.y),
+      };
     },
   };
 }

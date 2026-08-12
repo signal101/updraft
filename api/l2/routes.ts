@@ -10,6 +10,10 @@
 //       → { site, cap, frames:[{ vol:"20260804_1826", time, ready }] }
 //   GET /api/l2/{site}/{product}/{tilt}/{z}/{x}/{y}.png?vol=STAMP
 //       (z 3-10; vol optional → latest ready frame)
+//   GET /api/l2/{site}/{product}/{tilt}/disc.webp?vol=STAMP
+//       (T2: ONE 2048² web-mercator WebP covering the site's max-range
+//       disc — the single-image loop frame; quad derivable client-side
+//       from site lat/lon + the 300 km cap, see src/lib/l2-disc.ts)
 //
 // Volume manager doctrine:
 //  - First request for a site kicks a background catalog+download+decode
@@ -64,6 +68,7 @@ import { etagMatches, weakEtag } from "../etag";
 import { latToTileY, lonToTileX } from "../../src/lib/tile-prefetch";
 import { createEnginePool, defaultEnginePoolSize } from "./decode-pool";
 import type { EnginePool, L2VolumeMeta } from "./decode-pool";
+import { TILE_MIME } from "./render";
 import { createStormMotionCache } from "./srv";
 import type { RaobSoundingFn, StormMotion } from "./srv";
 
@@ -119,6 +124,31 @@ export function parseL2TileRequest(
   const vol = query.vol;
   if (vol !== undefined && !VOL_RE.test(vol)) return null;
   return { site, product, tilt, z, x, y, vol };
+}
+
+export interface L2DiscRequest {
+  site: string;
+  product: L2ProductId;
+  tilt: number;
+  /** Pinned volume stamp (loop frames); undefined → latest ready frame. */
+  vol?: string;
+}
+
+/** T2: validate params for /api/l2/{site}/{product}/{tilt}/disc.webp
+ * (+ optional ?vol=YYYYMMDD_HHMM) — the single-image loop frame. Null → 404. */
+export function parseL2DiscRequest(
+  params: { site?: string; product?: string; tilt?: string },
+  query: { vol?: string } = {},
+): L2DiscRequest | null {
+  const site = (params.site ?? "").toUpperCase();
+  if (!SITE_RE.test(site) || !SITE_BY_ID.has(site)) return null;
+  const product = (params.product ?? "").toLowerCase();
+  if (!isL2Product(product)) return null;
+  const tilt = Number(params.tilt);
+  if (!Number.isInteger(tilt) || tilt < 1 || tilt > MAX_TILT) return null;
+  const vol = query.vol;
+  if (vol !== undefined && !VOL_RE.test(vol)) return null;
+  return { site, product, tilt, vol };
 }
 
 // ------------------------------------------------------------------ manager
@@ -251,6 +281,9 @@ export interface L2Manager {
   /** Kick a background load if the site is cold or retryable-errored. */
   ensure(site: string): void;
   tile(req: L2TileRequest): Promise<L2TileResult>;
+  /** T2: one full-disc 2048² WebP per (site, volume, product, tilt) — the
+   * single-image loop frame (same cache infrastructure, `…|disc` key). */
+  disc(req: L2DiscRequest): Promise<L2TileResult>;
   stop(): void;
 }
 
@@ -331,7 +364,7 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
   let diskReady = false;
 
   const diskFile = (key: string) =>
-    path.join(cacheDir ?? "", `${createHash("sha256").update(key).digest("hex")}.png`);
+    path.join(cacheDir ?? "", `${createHash("sha256").update(key).digest("hex")}.webp`);
   const volumeFile = (site: string, stamp: string) =>
     path.join(cacheDir ?? "", "vol", `${site}_${stamp}.ar2v`);
 
@@ -341,7 +374,7 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
     try {
       fs.mkdirSync(path.join(cacheDir, "vol"), { recursive: true });
       for (const f of fs.readdirSync(cacheDir)) {
-        if (!f.endsWith(".png")) continue;
+        if (!f.endsWith(".webp")) continue;
         try {
           const st = fs.statSync(path.join(cacheDir, f));
           diskIndex.set(f, { size: st.size, lastAccess: st.mtimeMs });
@@ -393,7 +426,7 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
   function diskGet(key: string): Buffer | null {
     if (!cacheDir) return null;
     diskInit();
-    const f = `${createHash("sha256").update(key).digest("hex")}.png`;
+    const f = `${createHash("sha256").update(key).digest("hex")}.webp`;
     if (!diskIndex.has(f)) return null;
     try {
       const body = fs.readFileSync(path.join(cacheDir, f));
@@ -800,10 +833,14 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
     z: number;
     x: number;
     y: number;
+    /** T2: true → prewarm the single-image disc frame (`…|disc` key). */
+    disc?: boolean;
   }): void {
-    const key = `${req.site}|${req.stamp}|${req.product}|${req.tilt}|${req.z}/${req.x}/${req.y}`;
+    const key = req.disc
+      ? `${req.site}|${req.stamp}|${req.product}|${req.tilt}|disc`
+      : `${req.site}|${req.stamp}|${req.product}|${req.tilt}|${req.z}/${req.x}/${req.y}`;
     if (memTiles.has(key) || prewarmPending.has(key)) return;
-    if (cacheDir && diskIndex.has(`${createHash("sha256").update(key).digest("hex")}.png`)) return;
+    if (cacheDir && diskIndex.has(`${createHash("sha256").update(key).digest("hex")}.webp`)) return;
     if (prewarmQueue.length >= PREWARM_QUEUE_CAP) return;
     prewarmPending.add(key);
     prewarmQueue.push(async () => {
@@ -833,6 +870,21 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
         if (!covered) continue;
         enqueuePrewarmRender({ site: entry.site, stamp: frame.stamp, ...t });
       }
+    }
+    pumpPrewarm();
+  }
+
+  /** T2: after a disc frame is served, background-render the SAME disc on
+   * every other ready loop frame whose decode covers the product — loop
+   * playback then hits the mem cache instead of paying cold 2048² renders. */
+  function prewarmLoopDiscs(entry: SiteEntry, servedStamp: string, product: L2ProductId, tilt: number): void {
+    if (!prewarmEnabled) return;
+    const deps = L2_PRODUCTS[product].moments;
+    for (const frame of entry.frames.values()) {
+      if (frame.stamp === servedStamp || !frame.ready || !frame.meta) continue;
+      const covered = frame.moments === null || deps.every((m) => frame.moments!.includes(m));
+      if (!covered) continue;
+      enqueuePrewarmRender({ site: entry.site, stamp: frame.stamp, product, tilt, z: 0, x: 0, y: 0, disc: true });
     }
     pumpPrewarm();
   }
@@ -976,6 +1028,118 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
     pollTimer.unref?.();
   }
 
+  /** Shared tile/disc serve path (T2): identical lookup, coverage, cache
+   * and worker-render flow; `disc` only changes the cache-key shape (the
+   * `…|disc` variant) and which prewarm fan-out runs afterwards. */
+  async function serveImage(req: L2TileRequest, disc: boolean): Promise<L2TileResult> {
+    const entry = entries.get(req.site);
+    if (!entry) {
+      ensure(req.site);
+      return { kind: "downloading" };
+    }
+    entry.lastUsed = now();
+    markKeepWarm(req.site);
+    entry.activeProduct = req.product;
+    const frame = req.vol ? entry.frames.get(req.vol) : latestFrame(entry);
+    if (!frame || !frame.meta || !frame.ready) {
+      // Missing loop frame → kick the prefetch; never hang the request.
+      if (entry.state !== "error") {
+        ensure(req.site);
+        if (latestFrame(entry)?.meta && opts.autoPrefetch !== false) void prefetchLoop(entry);
+        return { kind: "downloading" };
+      }
+      ensure(req.site);
+      return { kind: "unavailable", error: entry.error ?? "no volume" };
+    }
+    if (entry.state === "error" && !frame.meta) {
+      return { kind: "unavailable", error: entry.error ?? "no volume" };
+    }
+    // Product moments covered? (loop frames decode filtered)
+    const deps = L2_PRODUCTS[req.product].moments;
+    const covered =
+      frame.moments === null || deps.every((m) => frame.moments!.includes(m));
+    if (!covered) {
+      // Product switch on a filtered loop frame → background re-decode
+      // from the disk-cached bytes; 202 until it lands. HIGH priority —
+      // the user is polling on this product.
+      void loadFrame(entry, { stamp: frame.stamp, filename: frame.filename, urlPath: frame.urlPath }, deps, { priority: "high" }).catch(() => {});
+      return { kind: "downloading" };
+    }
+    const volumeStamp = frame.stamp;
+    // Keyed by the TDS stamp (not the volume-header time) so loop frames
+    // never collide even when a volume file is byte-identical. T2: disc
+    // frames key like tiles with a `disc` segment instead of z/x/y.
+    const key = disc
+      ? `${req.site}|${frame.stamp}|${req.product}|${req.tilt}|disc`
+      : `${req.site}|${frame.stamp}|${req.product}|${req.tilt}|${req.z}/${req.x}/${req.y}`;
+    const prewarm = () => {
+      if (disc) prewarmLoopDiscs(entry, volumeStamp, req.product, req.tilt);
+      else {
+        rememberTile(entry, req);
+        prewarmLoopTiles(entry, volumeStamp);
+      }
+    };
+    const memHit = memGet(key);
+    if (memHit) {
+      prewarm();
+      return { kind: "ok", png: memHit, volumeStamp };
+    }
+    const diskHit = diskGet(key);
+    if (diskHit) {
+      memPut(key, diskHit);
+      prewarm();
+      return { kind: "ok", png: diskHit, volumeStamp };
+    }
+    // Cold render: the engine-pool worker does the CPU — the Hono thread
+    // never blocks on a render, no matter how large the burst.
+    const renderReq = {
+      site: req.site,
+      stamp: frame.stamp,
+      product: req.product,
+      tilt: req.tilt,
+      z: req.z,
+      x: req.x,
+      y: req.y,
+      disc: disc || undefined,
+    };
+    let out = await pool.render(renderReq);
+    if (out.kind === "missing") {
+      // The worker's volume LRU evicted this frame — re-register from the
+      // disk-cached bytes and retry once.
+      const bytes = volumeGet(req.site, frame.stamp);
+      if (bytes) {
+        const geo = SITE_BY_ID.get(req.site)!;
+        try {
+          await pool.register({
+            site: req.site,
+            stamp: frame.stamp,
+            lon: geo.lon,
+            lat: geo.lat,
+            motion: entry.motion,
+            bytes,
+            moments: frame.moments ?? undefined,
+            // Never replicate (v14 Wave 4) — one pinned worker, half CPU.
+            replicate: false,
+            priority: "high", // a user is waiting on this tile
+          });
+          out = await pool.render(renderReq);
+        } catch {
+          /* fall through to the unavailable path below */
+        }
+      }
+      if (out.kind === "missing") {
+        void loadFrame(entry, { stamp: frame.stamp, filename: frame.filename, urlPath: frame.urlPath }, frame.moments).catch(() => {});
+        return { kind: "downloading" };
+      }
+    }
+    const png = out.png;
+    if (!png) return { kind: "notfound" };
+    memPut(key, png);
+    diskPut(key, png);
+    prewarm();
+    return { kind: "ok", png, volumeStamp };
+  }
+
   return {
     status(site) {
       const entry = entries.get(site);
@@ -1034,112 +1198,12 @@ export function createL2Manager(opts: L2ManagerOptions = {}): L2Manager {
 
     ensure,
 
-    async tile(req) {
-      const entry = entries.get(req.site);
-      if (!entry) {
-        ensure(req.site);
-        return { kind: "downloading" };
-      }
-      entry.lastUsed = now();
-      markKeepWarm(req.site);
-      entry.activeProduct = req.product;
-      const frame = req.vol ? entry.frames.get(req.vol) : latestFrame(entry);
-      if (!frame || !frame.meta || !frame.ready) {
-        // Missing loop frame → kick the prefetch; never hang the request.
-        if (entry.state !== "error") {
-          ensure(req.site);
-          if (latestFrame(entry)?.meta && opts.autoPrefetch !== false) void prefetchLoop(entry);
-          return { kind: "downloading" };
-        }
-        ensure(req.site);
-        return { kind: "unavailable", error: entry.error ?? "no volume" };
-      }
-      if (entry.state === "error" && !frame.meta) {
-        return { kind: "unavailable", error: entry.error ?? "no volume" };
-      }
-      // Product moments covered? (loop frames decode filtered)
-      const deps = L2_PRODUCTS[req.product].moments;
-      const covered =
-        frame.moments === null || deps.every((m) => frame.moments!.includes(m));
-      if (!covered) {
-        // Product switch on a filtered loop frame → background re-decode
-        // from the disk-cached bytes; 202 until it lands. HIGH priority —
-        // the user is polling on this product.
-        void loadFrame(entry, { stamp: frame.stamp, filename: frame.filename, urlPath: frame.urlPath }, deps, { priority: "high" }).catch(() => {});
-        return { kind: "downloading" };
-      }
-      const volumeStamp = frame.stamp;
-      // Keyed by the TDS stamp (not the volume-header time) so loop frames
-      // never collide even when a volume file is byte-identical.
-      const key = `${req.site}|${frame.stamp}|${req.product}|${req.tilt}|${req.z}/${req.x}/${req.y}`;
-      const memHit = memGet(key);
-      if (memHit) {
-        rememberTile(entry, req);
-        prewarmLoopTiles(entry, volumeStamp);
-        return { kind: "ok", png: memHit, volumeStamp };
-      }
-      const diskHit = diskGet(key);
-      if (diskHit) {
-        memPut(key, diskHit);
-        rememberTile(entry, req);
-        prewarmLoopTiles(entry, volumeStamp);
-        return { kind: "ok", png: diskHit, volumeStamp };
-      }
-      // Cold tile: render in the engine-pool worker — the Hono thread never
-      // blocks on a render, no matter how large the burst.
-      let out = await pool.render({
-        site: req.site,
-        stamp: frame.stamp,
-        product: req.product,
-        tilt: req.tilt,
-        z: req.z,
-        x: req.x,
-        y: req.y,
-      });
-      if (out.kind === "missing") {
-        // The worker's volume LRU evicted this frame — re-register from the
-        // disk-cached bytes and retry once.
-        const bytes = volumeGet(req.site, frame.stamp);
-        if (bytes) {
-          const geo = SITE_BY_ID.get(req.site)!;
-          try {
-            await pool.register({
-              site: req.site,
-              stamp: frame.stamp,
-              lon: geo.lon,
-              lat: geo.lat,
-              motion: entry.motion,
-              bytes,
-              moments: frame.moments ?? undefined,
-              // Never replicate (v14 Wave 4) — one pinned worker, half CPU.
-              replicate: false,
-              priority: "high", // a user is waiting on this tile
-            });
-            out = await pool.render({
-              site: req.site,
-              stamp: frame.stamp,
-              product: req.product,
-              tilt: req.tilt,
-              z: req.z,
-              x: req.x,
-              y: req.y,
-            });
-          } catch {
-            /* fall through to the unavailable path below */
-          }
-        }
-        if (out.kind === "missing") {
-          void loadFrame(entry, { stamp: frame.stamp, filename: frame.filename, urlPath: frame.urlPath }, frame.moments).catch(() => {});
-          return { kind: "downloading" };
-        }
-      }
-      const png = out.png;
-      if (!png) return { kind: "notfound" };
-      memPut(key, png);
-      diskPut(key, png);
-      rememberTile(entry, req);
-      prewarmLoopTiles(entry, volumeStamp);
-      return { kind: "ok", png, volumeStamp };
+    tile(req) {
+      return serveImage(req, false);
+    },
+
+    disc(req) {
+      return serveImage({ ...req, z: 0, x: 0, y: 0 }, true);
     },
 
     stop() {
@@ -1183,6 +1247,63 @@ export function registerL2Routes(
     return c.json(manager.frames(site, product), 200, {
       "cache-control": "no-store",
     });
+  });
+
+  // T2: single-image loop frame — ONE full-coverage WebP per (site, volume,
+  // product, tilt), 2048² in web-mercator projection over the site's
+  // max-range disc quad. The client derives the quad itself from site
+  // lat/lon + the 300 km range cap (src/lib/l2-disc.ts — no sidecar payload)
+  // and mounts it as a MapLibre ImageSource: pan/zoom during loop playback
+  // costs ZERO tile/image fetches. Same immutable-cache semantics as tiles.
+  app.get("/api/l2/:site/:product/:tilt/disc.webp", async (c) => {
+    const req = parseL2DiscRequest(
+      {
+        site: c.req.param("site"),
+        product: c.req.param("product"),
+        tilt: c.req.param("tilt"),
+      },
+      { vol: c.req.query("vol") },
+    );
+    if (!req) return c.json({ error: "l2 disc path not allowed" }, 404);
+
+    const result = await manager.disc(req);
+    switch (result.kind) {
+      case "downloading":
+        return c.json({ error: "volume downloading", site: req.site }, 202, {
+          "retry-after": "5",
+          "cache-control": "no-store",
+        });
+      case "unavailable":
+        return c.json({ error: "l2 unavailable", detail: result.error }, 502, {
+          "cache-control": "no-store",
+        });
+      case "notfound":
+        return c.json({ error: "tilt/moment not in volume" }, 404);
+      case "ok": {
+        const etag = weakEtag(c.req.path, result.volumeStamp);
+        if (etagMatches(c.req.header("if-none-match"), etag)) {
+          return new Response(null, {
+            status: 304,
+            headers: {
+              etag,
+              "cache-control": "public, max-age=86400, immutable",
+              "access-control-allow-origin": "*",
+            },
+          });
+        }
+        return new Response(new Uint8Array(result.png), {
+          status: 200,
+          headers: {
+            "content-type": TILE_MIME,
+            // Disc frames are immutable per (volume, product, tilt).
+            "cache-control": "public, max-age=86400, immutable",
+            "access-control-allow-origin": "*",
+            "x-updraft-l2-volume": result.volumeStamp,
+            etag,
+          },
+        });
+      }
+    }
   });
 
   app.get("/api/l2/:site/:product/:tilt/:z/:x/:y", async (c) => {
@@ -1230,7 +1351,7 @@ export function registerL2Routes(
         return new Response(new Uint8Array(result.png), {
           status: 200,
           headers: {
-            "content-type": "image/png",
+            "content-type": TILE_MIME,
             // Tiles are immutable per (volume, product).
             "cache-control": "public, max-age=86400, immutable",
             "access-control-allow-origin": "*",

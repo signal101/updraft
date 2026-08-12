@@ -1,9 +1,19 @@
 // Ambient types for pure-JS runtime deps with no bundled declarations.
-declare module "seek-bzip" {
-  /** Decode a bzip2 stream from a buffer. Throws on corrupt/truncated input. */
-  export function decode(input: Uint8Array, output?: unknown, multistream?: boolean): Buffer;
-  export const Err: Record<string, number>;
-  export const version: string;
+
+// Minimal WebAssembly typing — the server tsconfig lib is ES2022-only (no
+// DOM), but bzip2.ts instantiates a WASM module directly.
+declare namespace WebAssembly {
+  class Module {
+    constructor(bytes: Uint8Array);
+  }
+  class Instance {
+    constructor(module: Module, imports?: Record<string, Record<string, (...args: number[]) => number>>);
+    readonly exports: Record<string, unknown>;
+  }
+  class Memory {
+    readonly buffer: ArrayBuffer;
+    grow(delta: number): number;
+  }
 }
 
 declare module "pngjs" {

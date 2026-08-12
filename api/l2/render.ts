@@ -6,7 +6,8 @@
 // Pipeline: output pixel → global mercator pixel → lon/lat → great-circle
 // range/azimuth from the radar site → nearest radial (azimuth-sorted binary
 // search with 360° wrap) + nearest gate → raw moment word → precomputed
-// raw-word→RGBA palette LUT → transparent PNG (pngjs).
+// raw-word→RGBA palette LUT → sharp WebP tile (pngjs PNG as the fallback
+// codec when native sharp cannot load — see encodeTile).
 //
 // Palette doctrine: product-specific NWS-standard stops (products.ts),
 // smooth linear interpolation between them, and below-ramp values (plus
@@ -20,7 +21,11 @@
 // (volume stamps are deliberately NOT in the key); volume-immutable tiles
 // are cached upstream of this by the route layer.
 
+import { createRequire } from "node:module";
+import { performance } from "node:perf_hooks";
 import { PNG } from "pngjs";
+import { L2_DISC_RANGE_M, L2_DISC_SIZE, discPixelLat, discPixelLon, discQuad } from "../../src/lib/l2-disc";
+import type { L2DiscQuad } from "../../src/lib/l2-disc";
 import type { L2Cut, L2Volume } from "./decoder";
 import { momentValue } from "./decoder";
 import type { L2ProductId, L2ProductSpec, Rgba } from "./products";
@@ -30,6 +35,74 @@ import { deriveSrvMoment } from "./srv";
 import type { StormMotion } from "./srv";
 
 export { REF_STOPS, refColor };
+
+// ------------------------------------------------------------------ codec
+// Tile codec: sharp (libvips) WebP — much faster encode than pngjs AND far
+// smaller tiles. sharp is NATIVE, so it is never statically imported (that
+// would choke the esbuild boot/worker bundles): it is require()'d lazily
+// here, and any load failure flips to the pngjs PNG path forever after
+// (logged once). This keeps the esbuild bundles unchanged and tests
+// hermetic.
+
+/** The slice of sharp's API the tile encoder uses (typed locally so no
+ * static import of the native package exists anywhere). */
+interface SharpLike {
+  webp(opts: { quality: number; effort: number }): { toBuffer(): Promise<Buffer> };
+}
+type SharpFactory = (
+  input: Uint8Array,
+  opts: { raw: { width: number; height: number; channels: number } },
+) => SharpLike;
+
+let sharpFactory: SharpFactory | null = null;
+try {
+  const require = createRequire(import.meta.url);
+  sharpFactory = require("sharp") as SharpFactory;
+} catch (err) {
+  console.info(
+    "[l2] sharp unavailable, using pngjs fallback:",
+    err instanceof Error ? err.message : String(err),
+  );
+}
+
+/** Wire content-type of rendered tiles (routes.ts serves this verbatim). */
+export const TILE_MIME = sharpFactory ? "image/webp" : "image/png";
+
+// Cheap permanent perf signal: a rolling average of tile encode cost,
+// logged every 64 encodes (per worker process).
+let encodeCount = 0;
+let encodeTotalMs = 0;
+
+/** RGBA pixels → tile bytes via the active codec. */
+async function encodeTile(px: Uint8Array, width: number = TILE_SIZE, height: number = TILE_SIZE): Promise<Buffer> {
+  const t0 = performance.now();
+  let out: Buffer;
+  if (sharpFactory) {
+    // effort 1: the low-effort setting — encode time matters more than the
+    // last few percent of size on a zoom burst.
+    out = await sharpFactory(px, {
+      raw: { width, height, channels: 4 },
+    })
+      .webp({ quality: 80, effort: 1 })
+      .toBuffer();
+  } else {
+    // pngjs fallback (only when native sharp failed to load). filterType 0 +
+    // deflateLevel 3: measured 3× faster than the adaptive-filter default on
+    // radar tiles AND smaller — radar's sharp hue steps filter poorly.
+    const png = new PNG({ width, height });
+    png.data = Buffer.from(px);
+    out = PNG.sync.write(png, { deflateLevel: 3, filterType: 0 });
+  }
+  const dt = performance.now() - t0;
+  encodeCount++;
+  encodeTotalMs += dt;
+  if (encodeCount % 64 === 0) {
+    console.info(
+      `[l2-perf] encode ${(encodeTotalMs / encodeCount).toFixed(2)}ms/tile avg over ${encodeCount} tiles (${sharpFactory ? "webp" : "png-fallback"})`,
+    );
+  }
+  return out;
+}
 
 // ------------------------------------------------------------------ palette
 
@@ -98,8 +171,10 @@ export function globalPixelToLonLat(gx: number, gy: number, z: number): { lon: n
 
 // ------------------------------------------------------------------ LUTs
 
-/** Max ground range we bother painting (NEXRAD REF nominal 300 km). */
-export const MAX_RANGE_M = 300_000;
+/** Max ground range we bother painting (NEXRAD REF nominal 300 km). Single
+ * source of truth: src/lib/l2-disc.ts (the client derives the loop-frame
+ * disc quad from the same cap). */
+export const MAX_RANGE_M = L2_DISC_RANGE_M;
 
 /** Nearest radial index for an azimuth, binary search on the sorted
  * ascending azimuth list with 360° wraparound. -1 when the cut is empty. */
@@ -185,9 +260,17 @@ export const TILE_SIZE = 256;
 
 export interface L2Renderer {
   /** Render one 256×256 tile for `product` at tilt `tilt` (1-based cut
-   * number). Returns PNG bytes; null when the tilt/moment is unavailable in
-   * this volume (or the product was filtered out of the decode). */
-  renderTile(product: L2ProductId, tilt: number, z: number, x: number, y: number): Buffer | null;
+   * number). Returns tile bytes (WebP, or PNG on the pngjs fallback — see
+   * TILE_MIME); null when the tilt/moment is unavailable in this volume (or
+   * the product was filtered out of the decode). */
+  renderTile(product: L2ProductId, tilt: number, z: number, x: number, y: number): Promise<Buffer | null>;
+  /** T2: render the single-image loop frame — one fixed-size (L2_DISC_SIZE²)
+   * WebP covering the site's full max-range disc in web-mercator projection
+   * over discQuad(site) (src/lib/l2-disc.ts; the client mounts it as a
+   * MapLibre ImageSource over the quad corners and it aligns pixel-perfect).
+   * Pixels beyond MAX_RANGE_M are transparent (same mask as tiles). Returns
+   * null when the tilt/moment is unavailable. */
+  renderDisc(product: L2ProductId, tilt: number): Promise<Buffer | null>;
   /** True when the cut carries everything this product needs. */
   productAvailable(product: L2ProductId, tilt: number): boolean;
   readonly cutCount: number;
@@ -195,6 +278,11 @@ export interface L2Renderer {
 
 export interface RendererOptions {
   lutCache?: LutCache;
+  /** T2: separate cache for the disc-frame LUTs — same grid-signature
+   * sharing as tile LUTs, but each entry is L2_DISC_SIZE² int32 (~16 MB),
+   * so it is capped FAR lower (volume-store passes one shared per worker;
+   * default here is a small private cache). */
+  discLutCache?: LutCache;
   /** Cache key prefix — the SITE id (not the volume stamp): LUTs are shared
    * across volumes of the same site+VCP via the grid signature (below). */
   keyPrefix?: string;
@@ -220,6 +308,9 @@ export function createRenderer(
   opts: RendererOptions = {},
 ): L2Renderer {
   const lutCache = opts.lutCache ?? createLutCache();
+  // 2048² int32 ≈ 16 MB per entry — a private fallback must stay tiny; the
+  // engine pool (volume-store.ts) passes a shared, explicitly capped one.
+  const discLutCache = opts.discLutCache ?? createLutCache(4);
   const keyPrefix = opts.keyPrefix ?? volume.site;
   const products = opts.products ?? L2_PRODUCTS;
   const motion = opts.motion ?? null;
@@ -295,18 +386,15 @@ export function createRenderer(
     return out;
   }
 
-  /** Lazily-built constant PNG for a fully transparent tile — every
+  /** Lazily-built constant tile for a fully transparent tile — every
    * out-of-coverage tile is byte-identical, so they all share one buffer
-   * (and skip the encode entirely). Callers treat PNG bytes as immutable. */
-  let emptyPng: Buffer | null = null;
-  function emptyTilePng(): Buffer {
-    if (!emptyPng) {
-      emptyPng = PNG.sync.write(new PNG({ width: TILE_SIZE, height: TILE_SIZE }), {
-        deflateLevel: 3,
-        filterType: 0,
-      });
+   * (encoded once). Callers treat the bytes as immutable. */
+  let emptyBuf: Buffer | null = null;
+  async function emptyTile(): Promise<Buffer> {
+    if (!emptyBuf) {
+      emptyBuf = await encodeTile(new Uint8Array(TILE_SIZE * TILE_SIZE * 4));
     }
-    return emptyPng;
+    return emptyBuf;
   }
 
   /** Conservative whole-tile coverage reject: the minimum equirectangular
@@ -395,6 +483,78 @@ export function createRenderer(
     return lut;
   }
 
+  // ------------------------------------------------------------ disc frame
+  // T2: one full-coverage image instead of 256² tiles. Same geodesy as
+  // buildLut, but the output grid is the disc quad in web-mercator
+  // projection (src/lib/l2-disc.ts — the client maps the image over the
+  // quad corners, which is exactly this linear-in-mercator mapping).
+
+  /** Lazily-built constant fully transparent disc frame (out-of-coverage /
+   * no echo everywhere) — byte-identical copies share one buffer. */
+  let emptyDiscBuf: Buffer | null = null;
+  async function emptyDisc(): Promise<Buffer> {
+    if (!emptyDiscBuf) {
+      emptyDiscBuf = await encodeTile(new Uint8Array(L2_DISC_SIZE * L2_DISC_SIZE * 4), L2_DISC_SIZE, L2_DISC_SIZE);
+    }
+    return emptyDiscBuf;
+  }
+
+  /** Pixel→gate LUT for the disc frame. Structure mirrors buildLut (per-
+   * column longitude trig + per-row latitude trig hoisted out of the inner
+   * loop); the row latitude comes from the mercator-linear mapping so the
+   * image is a true web-mercator render of the quad. */
+  function buildDiscLut(
+    cut: L2Cut,
+    numGates: number,
+    firstGate: number,
+    gateSpacing: number,
+    quad: L2DiscQuad,
+  ): Int32Array {
+    const size = L2_DISC_SIZE;
+    const lut = new Int32Array(size * size);
+    const φ1 = site.lat * DEG;
+    const sinφ1 = Math.sin(φ1);
+    const cosφ1 = Math.cos(φ1);
+    const colSinDλ = new Float64Array(size);
+    const colCosDλ = new Float64Array(size);
+    const colSinHalfDλ2 = new Float64Array(size);
+    for (let px = 0; px < size; px++) {
+      const dλ = (discPixelLon(quad, px, size) - site.lon) * DEG;
+      colSinDλ[px] = Math.sin(dλ);
+      colCosDλ[px] = Math.cos(dλ);
+      const s = Math.sin(dλ / 2);
+      colSinHalfDλ2[px] = s * s;
+    }
+    for (let py = 0; py < size; py++) {
+      const lat = discPixelLat(quad, py, size);
+      const φ2 = lat * DEG;
+      const sinφ2 = Math.sin(φ2);
+      const cosφ2 = Math.cos(φ2);
+      const sinHalfDφ = Math.sin((lat - site.lat) * DEG * 0.5);
+      const sinHalfDφ2 = sinHalfDφ * sinHalfDφ;
+      const rowBase = py * size;
+      for (let px = 0; px < size; px++) {
+        const a = sinHalfDφ2 + cosφ1 * cosφ2 * colSinHalfDλ2[px];
+        const rangeM = 2 * EARTH_R_M * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        if (rangeM > MAX_RANGE_M) {
+          lut[rowBase + px] = -1; // transparent beyond the disc
+          continue;
+        }
+        const gate = Math.floor((rangeM - firstGate) / gateSpacing + 0.5);
+        if (gate < 0 || gate >= numGates) {
+          lut[rowBase + px] = -1;
+          continue;
+        }
+        const ay = colSinDλ[px] * cosφ2;
+        const ax = cosφ1 * sinφ2 - sinφ1 * cosφ2 * colCosDλ[px];
+        const azimuthDeg = (Math.atan2(ay, ax) / DEG + 360) % 360;
+        const radial = nearestRadialIndex(cut.azimuths, azimuthDeg);
+        lut[rowBase + px] = radial < 0 ? -1 : radial * numGates + gate;
+      }
+    }
+    return lut;
+  }
+
   return {
     get cutCount() {
       return volume.cuts.length;
@@ -405,7 +565,7 @@ export function createRenderer(
       const spec = products[product];
       return spec.moments.every((m) => cut.moments[m] != null);
     },
-    renderTile(product, tilt, z, x, y) {
+    async renderTile(product, tilt, z, x, y) {
       const cut = volume.cuts.find((c) => c.cut === tilt);
       if (!cut) return null;
       const target = flatten(cut, product);
@@ -425,8 +585,7 @@ export function createRenderer(
         lutCache.set(key, lut);
       }
 
-      const png = new PNG({ width: TILE_SIZE, height: TILE_SIZE });
-      const px = png.data;
+      const px = new Uint8Array(TILE_SIZE * TILE_SIZE * 4);
       let painted = 0;
       for (let i = 0; i < lut.length; i++) {
         const gi = lut[i];
@@ -441,14 +600,45 @@ export function createRenderer(
         painted++;
       }
       // Fully transparent (out of coverage / no echo): one shared constant
-      // PNG — no encode at all.
-      if (painted === 0) return emptyTilePng();
-      // filterType 0 (no per-row filter) + deflateLevel 3: measured 3×
-      // faster than the adaptive-filter default on radar tiles AND smaller
-      // (storm tile 7.6 ms/105 KB → 2.4 ms/76 KB; sparse 7.3 ms → 0.8 ms) —
-      // radar's sharp hue steps filter poorly, so the heuristic's extra
-      // work never pays off.
-      return PNG.sync.write(png, { deflateLevel: 3, filterType: 0 });
+      // tile.
+      if (painted === 0) return emptyTile();
+      return encodeTile(px);
+    },
+    async renderDisc(product, tilt) {
+      const cut = volume.cuts.find((c) => c.cut === tilt);
+      if (!cut) return null;
+      const target = flatten(cut, product);
+      if (!target) return null;
+      const { flat, palette } = target;
+
+      // Grid-signature keying identical to tile LUTs: every volume of the
+      // same site+VCP (the whole loop) shares ONE disc LUT per (cut,
+      // geometry) — a 12-frame loop pays the ~4 M-pixel build once.
+      const gridSig = `${cut.radialCount}:${target.numGates}:${target.firstGate}:${target.gateSpacing}`;
+      const key = `${keyPrefix}|${cut.cut}|${gridSig}|disc${L2_DISC_SIZE}`;
+      let lut = discLutCache.get(key);
+      if (!lut) {
+        lut = buildDiscLut(cut, target.numGates, target.firstGate, target.gateSpacing, discQuad(site.lat, site.lon, MAX_RANGE_M));
+        discLutCache.set(key, lut);
+      }
+
+      const size = L2_DISC_SIZE;
+      const px = new Uint8Array(size * size * 4);
+      let painted = 0;
+      for (let i = 0; i < lut.length; i++) {
+        const gi = lut[i];
+        if (gi < 0 || gi >= flat.length) continue; // transparent
+        const raw = flat[gi];
+        const p4 = raw * 4;
+        const o = i * 4;
+        px[o] = palette[p4];
+        px[o + 1] = palette[p4 + 1];
+        px[o + 2] = palette[p4 + 2];
+        px[o + 3] = palette[p4 + 3];
+        painted++;
+      }
+      if (painted === 0) return emptyDisc();
+      return encodeTile(px, size, size);
     },
   };
 }

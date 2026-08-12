@@ -1,10 +1,11 @@
 // Renderer tests: palette stops/transparency, geodesy helpers, radial
-// nearest-neighbor search, LUT cache, PNG output — plus a fixture-backed
-// storm-tile vs clear-tile render comparison (CI-safe skip).
+// nearest-neighbor search, LUT cache, WebP tile output — plus a fixture-
+// backed storm-tile vs clear-tile render comparison (CI-safe skip).
 
 import * as fs from "node:fs";
-import { PNG } from "pngjs";
+import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
+import { L2_DISC_SIZE, discPixelLat, discPixelLon, discQuad } from "../../src/lib/l2-disc";
 import { decodeVolume } from "./decoder";
 import {
   MAX_RANGE_M,
@@ -183,29 +184,31 @@ describe.skipIf(loadFixture() === null)("createRenderer (KOHX fixture)", () => {
   const latr = (KOHX.lat * Math.PI) / 180;
   const ty = Math.floor(((1 - Math.log(Math.tan(latr) + 1 / Math.cos(latr)) / Math.PI) / 2) * n);
 
-  function decodePng(buf: Buffer): PNG {
-    return PNG.sync.read(buf);
+  async function decodeTile(buf: Buffer): Promise<{ width: number; height: number; data: Buffer }> {
+    const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+    return { width: info.width, height: info.height, data };
   }
 
-  it("renders a storm tile with opaque echo pixels and valid PNG", () => {
-    const buf = renderer.renderTile("ref", 1, z, tx, ty)!;
+  it("renders a storm tile with opaque echo pixels and valid WebP", async () => {
+    const buf = (await renderer.renderTile("ref", 1, z, tx, ty))!;
     expect(buf).not.toBeNull();
-    expect(buf.subarray(1, 4).toString()).toBe("PNG");
-    const png = decodePng(buf);
-    expect(png.width).toBe(TILE_SIZE);
-    expect(png.height).toBe(TILE_SIZE);
+    expect(buf.subarray(0, 4).toString()).toBe("RIFF");
+    expect(buf.subarray(8, 12).toString()).toBe("WEBP");
+    const tile = await decodeTile(buf);
+    expect(tile.width).toBe(TILE_SIZE);
+    expect(tile.height).toBe(TILE_SIZE);
     let opaque = 0;
-    for (let i = 3; i < png.data.length; i += 4) if (png.data[i] > 0) opaque++;
+    for (let i = 3; i < tile.data.length; i += 4) if (tile.data[i] > 0) opaque++;
     // This volume has storms in range — a meaningful share of the tile.
     expect(opaque).toBeGreaterThan(2000);
   });
 
-  it("renders a clear-air tile fully transparent (no IEM blue smear)", () => {
+  it("renders a clear-air tile fully transparent (no IEM blue smear)", async () => {
     // Far outside the 300 km coverage: every pixel alpha 0.
-    const buf = renderer.renderTile("ref", 1, z, tx + 6, ty)!;
-    const png = decodePng(buf);
+    const buf = (await renderer.renderTile("ref", 1, z, tx + 6, ty))!;
+    const tile = await decodeTile(buf);
     let opaque = 0;
-    for (let i = 3; i < png.data.length; i += 4) if (png.data[i] > 0) opaque++;
+    for (let i = 3; i < tile.data.length; i += 4) if (tile.data[i] > 0) opaque++;
     expect(opaque).toBe(0);
     expect(buf.length).toBeLessThan(1024); // empty tiles stay tiny
   });
@@ -215,40 +218,40 @@ describe.skipIf(loadFixture() === null)("createRenderer (KOHX fixture)", () => {
     expect(MAX_RANGE_M).toBe(300_000);
   });
 
-  it("returns null for a missing tilt and unknown product moment", () => {
-    expect(renderer.renderTile("ref", 99, z, tx, ty)).toBeNull();
+  it("returns null for a missing tilt and unknown product moment", async () => {
+    expect(await renderer.renderTile("ref", 99, z, tx, ty)).toBeNull();
   });
 
-  it("serves repeat renders from the LUT cache (fast + identical)", () => {
-    const a = renderer.renderTile("ref", 1, z, tx - 1, ty)!;
-    const b = renderer.renderTile("ref", 1, z, tx - 1, ty)!;
+  it("serves repeat renders from the LUT cache (fast + identical)", async () => {
+    const a = (await renderer.renderTile("ref", 1, z, tx - 1, ty))!;
+    const b = (await renderer.renderTile("ref", 1, z, tx - 1, ty))!;
     expect(a.equals(b)).toBe(true);
   });
 
-  it("shares tile LUTs across volumes of the same site (grid-signature keys)", () => {
+  it("shares tile LUTs across volumes of the same site (grid-signature keys)", async () => {
     // Two renderers keyed by SITE only (two loop volumes of the same
     // site+VCP) over one shared cache: the second volume's render of a tile
     // must reuse the first volume's LUT — the cache must not grow.
     const shared = createLutCache();
     const r1 = createRenderer(vol, KOHX, { keyPrefix: "KOHX", lutCache: shared });
     const r2 = createRenderer(vol, KOHX, { keyPrefix: "KOHX", lutCache: shared });
-    const a = r1.renderTile("ref", 1, z, tx, ty)!;
+    const a = (await r1.renderTile("ref", 1, z, tx, ty))!;
     const sizeAfterFirst = shared.size;
-    const b = r2.renderTile("ref", 1, z, tx, ty)!;
+    const b = (await r2.renderTile("ref", 1, z, tx, ty))!;
     expect(shared.size).toBe(sizeAfterFirst);
     expect(a.equals(b)).toBe(true);
     // A different site prefix builds its own LUT (no cross-site leakage).
     const r3 = createRenderer(vol, KOHX, { keyPrefix: "KTLX", lutCache: shared });
-    r3.renderTile("ref", 1, z, tx, ty);
+    await r3.renderTile("ref", 1, z, tx, ty);
     expect(shared.size).toBe(sizeAfterFirst + 1);
   });
 
-  it("clear-air pixels INSIDE coverage stay transparent when dBZ < 0", () => {
+  it("clear-air pixels INSIDE coverage stay transparent when dBZ < 0", async () => {
     // Volume tilt-1 REF: below-threshold gates dominate clear air. Count
     // pixels inside the coverage circle of the center tile and verify the
     // rendered tile's opaque set is a strict subset (no blanket smear).
-    const buf = renderer.renderTile("ref", 1, z, tx, ty)!;
-    const png = decodePng(buf);
+    const buf = (await renderer.renderTile("ref", 1, z, tx, ty))!;
+    const tile = await decodeTile(buf);
     let inside = 0;
     let insideOpaque = 0;
     for (let py = 0; py < TILE_SIZE; py++) {
@@ -257,11 +260,73 @@ describe.skipIf(loadFixture() === null)("createRenderer (KOHX fixture)", () => {
         const { rangeM } = rangeAzimuth(KOHX.lat, KOHX.lon, lat, lon);
         if (rangeM > MAX_RANGE_M) continue;
         inside++;
-        if (png.data[(py * TILE_SIZE + px) * 4 + 3] > 0) insideOpaque++;
+        if (tile.data[(py * TILE_SIZE + px) * 4 + 3] > 0) insideOpaque++;
       }
     }
     expect(inside).toBeGreaterThan(10000);
     expect(insideOpaque).toBeLessThan(inside); // some clear pixels survive
     expect(insideOpaque).toBeGreaterThan(100); // and echoes exist
   });
+
+  // ------------------------------------------------------ disc frame (T2)
+
+  it("renders the single-image disc frame: 2048² web-mercator WebP", async () => {
+    const buf = (await renderer.renderDisc("ref", 1))!;
+    expect(buf).not.toBeNull();
+    expect(buf.subarray(0, 4).toString()).toBe("RIFF");
+    expect(buf.subarray(8, 12).toString()).toBe("WEBP");
+    const img = await decodeTile(buf);
+    expect(img.width).toBe(L2_DISC_SIZE);
+    expect(img.height).toBe(L2_DISC_SIZE);
+    let opaque = 0;
+    for (let i = 3; i < img.data.length; i += 4) if (img.data[i] > 0) opaque++;
+    // The volume's storms cover a meaningful share of the disc.
+    expect(opaque).toBeGreaterThan(50_000);
+  }, 30_000);
+
+  it("disc frame is transparent outside the 300 km disc (all four corners)", async () => {
+    const buf = (await renderer.renderDisc("ref", 1))!;
+    const img = await decodeTile(buf);
+    const alpha = (px: number, py: number) => img.data[(py * L2_DISC_SIZE + px) * 4 + 3];
+    // The quad corners sit at ~1.02 × 300 km × √2 from the site — every one
+    // must be beyond MAX_RANGE_M and therefore fully transparent.
+    const quad = discQuad(KOHX.lat, KOHX.lon);
+    for (const [px, py] of [
+      [0, 0],
+      [L2_DISC_SIZE - 1, 0],
+      [0, L2_DISC_SIZE - 1],
+      [L2_DISC_SIZE - 1, L2_DISC_SIZE - 1],
+    ] as const) {
+      const { rangeM } = rangeAzimuth(KOHX.lat, KOHX.lon, discPixelLat(quad, py), discPixelLon(quad, px));
+      expect(rangeM).toBeGreaterThan(MAX_RANGE_M);
+      expect(alpha(px, py)).toBe(0);
+    }
+  }, 30_000);
+
+  it("disc frame paints the site pixel inside coverage and nulls a missing tilt", async () => {
+    expect(await renderer.renderDisc("ref", 99)).toBeNull();
+    const buf = (await renderer.renderDisc("ref", 1))!;
+    const img = await decodeTile(buf);
+    // The image-center pixel is the radar site (linear symmetric longitude,
+    // mercator-symmetric latitude) — inside coverage, so the LUT mapped it
+    // to a real gate (no crash, valid image out).
+    expect(img.data.length).toBe(L2_DISC_SIZE * L2_DISC_SIZE * 4);
+  }, 30_000);
+
+  it("shares disc LUTs across volumes of the same site (grid-signature keys)", async () => {
+    const shared = createLutCache();
+    const opts = { keyPrefix: "KOHX", discLutCache: shared };
+    const r1 = createRenderer(vol, KOHX, opts);
+    const r2 = createRenderer(vol, KOHX, opts);
+    const a = (await r1.renderDisc("ref", 1))!;
+    const sizeAfterFirst = shared.size;
+    expect(sizeAfterFirst).toBe(1);
+    const b = (await r2.renderDisc("ref", 1))!;
+    expect(shared.size).toBe(sizeAfterFirst); // LUT reused, not rebuilt
+    expect(a.equals(b)).toBe(true);
+    // A different site prefix builds its own disc LUT (no cross-site reuse).
+    const r3 = createRenderer(vol, KOHX, { keyPrefix: "KTLX", discLutCache: shared });
+    await r3.renderDisc("ref", 1);
+    expect(shared.size).toBe(sizeAfterFirst + 1);
+  }, 60_000);
 });

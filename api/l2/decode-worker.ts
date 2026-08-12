@@ -44,28 +44,35 @@ type EngineJob = RegisterJob | RenderJob;
 
 if (parentPort) {
   const store = createVolumeStore();
+  const fail = (id: number, err: unknown) =>
+    parentPort!.postMessage({
+      id,
+      error: err instanceof Error ? err.message : String(err),
+    });
   parentPort.on("message", (job: EngineJob) => {
-    try {
-      if (job.kind === "register") {
+    if (job.kind === "register") {
+      try {
         const meta = store.register({ ...job, bytes: new Uint8Array(job.bytes) });
         parentPort!.postMessage({ id: job.id, meta });
-      } else {
-        const out = store.render(job);
-        if (out.kind === "missing") {
-          parentPort!.postMessage({ id: job.id, missing: true });
-        } else if (out.png) {
-          // Transfer the PNG bytes back zero-copy.
-          const buf = out.png.buffer.slice(out.png.byteOffset, out.png.byteOffset + out.png.byteLength) as ArrayBuffer;
-          parentPort!.postMessage({ id: job.id, png: buf }, [buf]);
-        } else {
-          parentPort!.postMessage({ id: job.id, png: null });
-        }
+      } catch (err) {
+        fail(job.id, err);
       }
-    } catch (err) {
-      parentPort!.postMessage({
-        id: job.id,
-        error: err instanceof Error ? err.message : String(err),
-      });
+    } else {
+      // Renders are async (the tile codec is async) — reply when it lands.
+      void store
+        .render(job)
+        .then((out) => {
+          if (out.kind === "missing") {
+            parentPort!.postMessage({ id: job.id, missing: true });
+          } else if (out.png) {
+            // Transfer the tile bytes back zero-copy.
+            const buf = out.png.buffer.slice(out.png.byteOffset, out.png.byteOffset + out.png.byteLength) as ArrayBuffer;
+            parentPort!.postMessage({ id: job.id, png: buf }, [buf]);
+          } else {
+            parentPort!.postMessage({ id: job.id, png: null });
+          }
+        })
+        .catch((err) => fail(job.id, err));
     }
   });
 }

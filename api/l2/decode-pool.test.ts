@@ -166,7 +166,8 @@ describe.skipIf(loadFixture() === null)("createEnginePool with the KOHX fixture"
     expect(tile.kind).toBe("ok");
     if (tile.kind === "ok") {
       expect(tile.png).not.toBeNull();
-      expect(tile.png!.subarray(1, 4).toString()).toBe("PNG");
+      expect(tile.png!.subarray(0, 4).toString()).toBe("RIFF");
+      expect(tile.png!.subarray(8, 12).toString()).toBe("WEBP");
     }
     // Tilt the volume does not carry → ok:null (route turns it into a 404).
     const bad = await pool.render(renderReq({ tilt: 19 }));

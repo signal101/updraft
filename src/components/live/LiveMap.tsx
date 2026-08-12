@@ -3,19 +3,23 @@
 // design.md §5). All overlay data arrives as GeoJSON sources (never DOM
 // markers); radar is a stack of raster tile sources cross-faded by opacity.
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { Map as MLMap, AttributionControl, LngLat, Point, PointLike } from 'maplibre-gl';
 import { radarTileUrl, modeVisibility, SPC_CAT_COLORS, SPC_CAT_DN, SPC_PROB_COLORS, LSR_COLORS, THREAT } from '@/lib/map-utils';
 import type { SpcProbKind } from '@/lib/map-utils';
 import type { BasemapId, LiveMode, RadarFrame } from '@/lib/map-utils';
 import { planLoopRoll } from '@/lib/loop-roll';
+import { LOOP_BASE_MS, LOOP_NOT_READY_RETRY_MS, frameDwellMs, nextFrameIndex } from '@/lib/loop-pacer';
+import { adoptTransportCommand } from '@/lib/transport-cmd';
+import type { TransportCommand, TransportIndices, TransportSeen, TransportTarget } from '@/lib/transport-cmd';
 import { FRAME_HI_ZOOM, FRAME_REGIONS, frameContentSig, frameDoubleBufferOK, frameImageUrl, regionIdsInBounds } from '@/lib/frames';
 import { recordTileProxyFailure, recordTileProxySuccess } from '@/lib/tile-proxy';
 import { NEXRAD_SITES } from '@/lib/nexrad-sites';
 import { RAOB_STATIONS } from '@/lib/raob-stations';
 import { nationalTileUrl, serializeRadar, siteById, siteTileUrl } from '@/lib/radar';
 import { L2_MAX_ZOOM, L2_MIN_ZOOM, l2TileTemplate } from '@/lib/l2';
+import { discQuad, discQuadCoordinates, l2DiscUrl } from '@/lib/l2-disc';
 import type { ObsProduct, RadarSource } from '@/lib/radar';
 import { buildCoverageRings, loadNexradNetwork } from '@/lib/nexrad-net';
 import { PRESS_HOLD_MS, pressHoldComplete, pressHoldMoved, pressHoldProgress } from '@/lib/press-hold';
@@ -84,7 +88,11 @@ export interface LiveMapProps {
   labelsVisible: boolean;
   reducedClutter: boolean;
   frames: RadarFrame[];
-  radarActive: number;
+  /** T3: transport-driven panes deliver the frame index through
+   * `transportCmd` (below) instead — these scalar index props are the
+   * LEGACY channel for panes without an in-map pacer (ComparePane), which
+   * still re-render the map per tick exactly as before. */
+  radarActive?: number;
   /** National loop on/off — off pins the loop to the latest frame. */
   loopEnabled: boolean;
   /** Which radar product/site is on the map (drives the raster source). */
@@ -109,8 +117,9 @@ export interface LiveMapProps {
   /** Wave 3B site loop: READY archive frames (ascending) to stack as
    * per-volume raster layers; empty/1 → single latest-volume source. */
   l2Frames: readonly { vol: string; time: string; ready: boolean }[];
-  /** Active site loop frame index (into l2Frames). */
-  l2FrameActive: number;
+  /** Active site loop frame index (into l2Frames). Legacy channel — see
+   * radarActive. */
+  l2FrameActive?: number;
   /** Basemap selection (dark CARTO / Esri satellite). */
   basemap: BasemapId;
   /** Fires when the satellite basemap sustains tile errors — the owner falls
@@ -132,8 +141,9 @@ export interface LiveMapProps {
   /** SATELLITE-mode playlist (one raster source per frame); empty = single
    * latest-image source (times API failure fallback). */
   satFrames: SatFrame[];
-  /** Active satellite frame index (transport). */
-  satActive: number;
+  /** Active satellite frame index (transport). Legacy channel — see
+   * radarActive. */
+  satActive?: number;
   /** GLM lightning overlay on/off (SATELLITE mode). */
   satGlm: boolean;
   /** A satellite frame's tiles 404'd (archive gap) — the owner drops it from
@@ -151,8 +161,9 @@ export interface LiveMapProps {
   /** Token of the run the server resolved — frame image URLs pin to it so a
    * user-selected (or stale-fallback) run fetches the right GRIB file. */
   modelRunToken: string | null;
-  /** Active model frame index (transport). */
-  modelIndex: number;
+  /** Active model frame index (transport). Legacy channel — see
+   * radarActive. */
+  modelIndex?: number;
   /** 0–1 model raster opacity. */
   modelOpacity: number;
   data: LiveMapData;
@@ -183,6 +194,17 @@ export interface LiveMapProps {
    * RAP 1-h precip has no f00) so the owner can show an honest chip instead
    * of a silent blank map. */
   onModelFrameError: (index: number) => void;
+  /** T3: transport command channel. When present, the frame-advance clock
+   * runs INSIDE this component (a rAF pacer that swaps frames via
+   * setPaintProperty/setLayoutProperty directly — no per-frame React
+   * re-render) and the owner publishes play/pause/speed/index-resets by
+   * mutating this stable object. Absent → legacy prop-driven indices
+   * (ComparePane). */
+  transportCmd?: { current: TransportCommand };
+  /** T3: the in-map pacer reports the visible index UP through this
+   * callback ref so the owner can update its transport UI (dots, clock
+   * chip, counts) — the map itself never re-renders per tick. */
+  transportTick?: { current: ((index: number) => void) | null };
 }
 
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -427,7 +449,7 @@ interface CoordReadout {
   copied: boolean;
 }
 
-export default function LiveMap(props: LiveMapProps) {
+function LiveMap(props: LiveMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
   const mlRef = useRef<MaplibreModule | null>(null);
@@ -508,6 +530,35 @@ export default function LiveMap(props: LiveMapProps) {
   // Latest-props refs for map event handlers (attached once).
   const propsRef = useRef(props);
   propsRef.current = props;
+
+  // ------------------------------------------------------------ T3 transport
+  // The frame-advance clock lives in THIS component (rAF pacer below), so
+  // the active frame index per transport target is internal — a ref, never
+  // state (a per-tick state would re-render the whole map per frame). The
+  // owner drives it through the transportCmd ref object; legacy panes
+  // (ComparePane, no transportCmd) keep riding the scalar index props.
+  const cmd0 = props.transportCmd?.current;
+  const idxRef = useRef<TransportIndices>({
+    national: cmd0 ? cmd0.indices.national : (props.radarActive ?? 0),
+    site: cmd0 ? cmd0.indices.site : (props.l2FrameActive ?? 0),
+    satellite: cmd0 ? cmd0.indices.satellite : (props.satActive ?? 0),
+    model: cmd0 ? cmd0.indices.model : (props.modelIndex ?? 0),
+  });
+  const cmdSeenRef = useRef<TransportSeen>({ target: undefined, nonce: -1 });
+  if (!props.transportCmd) {
+    if (props.radarActive != null) idxRef.current.national = props.radarActive;
+    if (props.l2FrameActive != null) idxRef.current.site = props.l2FrameActive;
+    if (props.satActive != null) idxRef.current.satellite = props.satActive;
+    if (props.modelIndex != null) idxRef.current.model = props.modelIndex;
+  } else {
+    // Adopt external index commands that ride a re-render (e.g. the 5-min
+    // roll remap arrives with the new frames prop) so the effects below
+    // apply visibility for the REMAPPED frame in this very commit — the
+    // clock follows remapIndexOnRoll with no jump and no pause. Jumps that
+    // arrive WITHOUT a prop change (paused steppers, play/pause) are
+    // adopted + applied by the rAF pacer (same seen-dedupe).
+    adoptTransportCommand(cmdSeenRef.current, props.transportCmd.current, idxRef.current);
+  }
   const radarIdsRef = useRef<{ layers: string[]; sources: string[] }>({ layers: [], sources: [] });
   const modelIdsRef = useRef<{ layers: string[]; sources: string[] }>({ layers: [], sources: [] });
   const obsIdsRef = useRef<{ layers: string[]; sources: string[] }>({ layers: [], sources: [] });
@@ -1000,7 +1051,7 @@ export default function LiveMap(props: LiveMapProps) {
     if (!frameEngineMounted(map)) return;
     const p = propsRef.current;
     const frames = p.frames;
-    const active = effectiveRadarFrame(p.radar, p.radarActive, p.loopEnabled, frames.length);
+    const active = effectiveRadarFrame(p.radar, idxRef.current.national, p.loopEnabled, frames.length);
     // Regions in hi-DPI failure cooldown (90 s) are served std instead of
     // re-paying upstream timeouts every load.
     const hiExclude = new Set<number>();
@@ -1248,6 +1299,126 @@ export default function LiveMap(props: LiveMapProps) {
   };
   pumpFramesRef.current = pumpFrames;
 
+  // ------------------------------------------------------------ T3 pacer
+  // The frame-advance clock (moved out of Live.tsx): a rAF loop reading the
+  // transportCmd ref object — SAME clock-anchored cadence math as the old
+  // React scheduler (each step re-anchors off the previous due time, dwell
+  // on the newest frame before wrap, national advancement GATED on the A/B
+  // frame engine's readiness set). Frame swaps call the same visibility
+  // helpers the props effects use (identical paint values — crossfade
+  // included), then report the visible index UP via transportTick so the
+  // owner updates only its transport UI. This effect never re-renders.
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+  useEffect(() => {
+    let raf = 0;
+    let primed = false;
+    let due = 0;
+    let lastSpeed = 0;
+    const countFor = (t: TransportTarget): number => {
+      const p = propsRef.current;
+      if (t === 'national') return p.frames.length;
+      if (t === 'site') return p.l2Frames.length;
+      if (t === 'satellite') return p.satFrames.length;
+      return p.modelFrames.length;
+    };
+    /** Apply frame visibility for a target exactly as the props effects do
+     * (same helpers, same arguments, same paint values). */
+    const applyTransportFrame = (t: TransportTarget) => {
+      const map = mapRef.current;
+      if (!map || !readyRef.current) return;
+      const p = propsRef.current;
+      try {
+        if (t === 'national' || t === 'site') {
+          const active =
+            p.radar.kind === 'site'
+              ? idxRef.current.site
+              : effectiveRadarFrame(p.radar, idxRef.current.national, p.loopEnabled, p.frames.length);
+          applyRadarVisibility(
+            map,
+            p.layers,
+            active,
+            p.radar,
+            p.frames,
+            modeVisibility(p.mode).radar,
+            radarSlotsRef.current,
+            frameBufRef.current.enabled ? frameBufRef.current.front : null,
+          );
+          // Index changed → pump the A/B buffer machine (sig-guarded, so a
+          // no-op unless the desired content actually changed).
+          if (p.radar.kind === 'national' && frameEngineMounted(map)) {
+            pumpFramesRef.current(map);
+          }
+        } else if (t === 'model') {
+          applyModelVisibility(map, idxRef.current.model, p.modelOpacity, p.model != null && p.modelFrames.length > 0);
+        } else {
+          applySatVisibility(map, idxRef.current.satellite, p.satGlm, modeVisibility(p.mode).satellite);
+        }
+      } catch {
+        /* style mid-rebuild — the next pump/tick re-applies */
+      }
+    };
+    const step = () => {
+      raf = requestAnimationFrame(step);
+      const cmd = propsRef.current.transportCmd?.current;
+      if (!cmd) return; // legacy prop-driven pane — no in-map pacer
+      // External index resets (steppers, dot jumps, roll remaps, playlist
+      // resets): adopt + apply immediately (≤1 frame latency), even while
+      // paused. A target SWAP also re-primes the cadence (the old scheduler
+      // restarted its effect on target change).
+      const adoptions = adoptTransportCommand(cmdSeenRef.current, cmd, idxRef.current);
+      for (const a of adoptions) {
+        applyTransportFrame(a.target);
+        if (a.kind === 'target') primed = false;
+      }
+      if (!cmd.playing || !cmd.target) {
+        primed = false;
+        lastSpeed = cmd.speed;
+        return;
+      }
+      const count = countFor(cmd.target);
+      if (count === 0) {
+        primed = false;
+        return;
+      }
+      const baseMs = LOOP_BASE_MS / cmd.speed;
+      if (cmd.speed !== lastSpeed) {
+        // Speed change mid-play restarts the cadence (old scheduler's
+        // effect restarted on its speed dep).
+        lastSpeed = cmd.speed;
+        primed = false;
+      }
+      const now = performance.now();
+      if (!primed) {
+        primed = true;
+        due = now + baseMs;
+        return;
+      }
+      if (now < due) return;
+      const cur = Math.min(Math.max(0, idxRef.current[cmd.target]), count - 1);
+      const next = nextFrameIndex(cur, count);
+      if (cmd.target === 'national') {
+        // Hold until k+1 is buffered (the A/B frame machine feeds frameGate).
+        // A hold re-anchors the clock so the cadence resumes cleanly.
+        const gate = propsRef.current.frameGate;
+        const stamp = propsRef.current.frames[next]?.stamp;
+        if (gate?.engineOn && stamp && !gate.ready.has(stamp)) {
+          due = now + LOOP_NOT_READY_RETRY_MS;
+          return;
+        }
+      }
+      idxRef.current[cmd.target] = next;
+      applyTransportFrame(cmd.target);
+      propsRef.current.transportTick?.current?.(next);
+      const dwellable = cmd.target === 'national' || cmd.target === 'site';
+      due += dwellable ? frameDwellMs(next, count, baseMs) : baseMs;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // Refs only — the pacer reads everything live, never restarts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Frame-engine recovery (v14 Wave 8): framesFailed used to be a one-way
   // latch — 4 hi-variant timeouts in 90 s permanently degraded the 1H loop
   // to the tile stack for the session. While failed, probe one frame URL
@@ -1291,7 +1462,11 @@ export default function LiveMap(props: LiveMapProps) {
   const framesKey = isLoop ? props.frames.map((f) => f.stamp).join(',') : '';
   // Site mode also re-keys on L2 engine transitions (downloading → ready →
   // volume swap) so the raster source swaps URLs exactly once per change.
-  const siteKey = `${props.siteTick}|${props.l2Tiles}|${props.l2VolumeTime ?? ''}|${props.l2Tilt}|${props.l2Frames.map((f) => f.vol).join(',')}`;
+  // T2: the ready bitmask rides the key too — the site loop's single-image
+  // frames are MapLibre IMAGE sources, which (unlike tile sources) never
+  // retry a failed load, so a frame that flips ready must remount the stack
+  // to reveal (the load-gated reveal the tile path got from tile retries).
+  const siteKey = `${props.siteTick}|${props.l2Tiles}|${props.l2VolumeTime ?? ''}|${props.l2Tilt}|${props.l2Frames.map((f) => f.vol).join(',')}|${props.l2Frames.map((f) => (f.ready ? '1' : '0')).join('')}`;
   const radarKey = `${serializeRadar(props.radar)}|${framesFailed ? 'tilefallback' : ''}|${isLoop ? framesKey : isSite ? siteKey : 0}`;
   useEffect(() => {
     const map = mapRef.current;
@@ -1316,7 +1491,7 @@ export default function LiveMap(props: LiveMapProps) {
     // PUMPS the buffer machine (sig-guarded — identical content costs zero
     // fetches) — never rebuild the sources per tick.
     if (framePath && frameEngineMounted(map)) {
-      const active = effectiveRadarFrame(radar, propsRef.current.radarActive, propsRef.current.loopEnabled, frames.length);
+      const active = effectiveRadarFrame(radar, idxRef.current.national, propsRef.current.loopEnabled, frames.length);
       pumpFrames(map);
       applyRadarVisibility(
         map,
@@ -1380,7 +1555,7 @@ export default function LiveMap(props: LiveMapProps) {
         applyRadarVisibility(
           map,
           propsRef.current.layers,
-          effectiveRadarFrame(radar, propsRef.current.radarActive, propsRef.current.loopEnabled, frames.length),
+          effectiveRadarFrame(radar, idxRef.current.national, propsRef.current.loopEnabled, frames.length),
           radar,
           frames,
           modeVisibility(propsRef.current.mode).radar,
@@ -1422,6 +1597,25 @@ export default function LiveMap(props: LiveMapProps) {
       layers.push(lyrId);
       sources.push(srcId);
     };
+    // T2: single-image L2 loop frame — mirrors addRaster's layer/paint
+    // exactly (same ids, same opacity-0 + 200 ms opacity transition, same
+    // instant-swap fade), only the SOURCE is a georeferenced image instead
+    // of a tile template. No source zoom bounds: the image transforms
+    // client-side at every zoom (that is the point — zero fetches).
+    const addDiscFrame = (lyrId: string, srcId: string, url: string, coordinates: [[number, number], [number, number], [number, number], [number, number]]) => {
+      map.addSource(srcId, { type: 'image', url, coordinates });
+      map.addLayer(
+        {
+          id: lyrId,
+          type: 'raster',
+          source: srcId,
+          paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-opacity-transition': { duration: 200 } },
+        },
+        before,
+      );
+      layers.push(lyrId);
+      sources.push(srcId);
+    };
     if (framePath) {
       // v14 Wave 6 + Wave 8: mount the regional image engine covering CONUS.
       // The initial URL points at the ACTIVE frame (usually newest).
@@ -1432,7 +1626,7 @@ export default function LiveMap(props: LiveMapProps) {
       // tearing. Low-memory/mobile devices (frameDoubleBufferOK) keep the
       // single-set updateImage path (the old image still stays on screen
       // until the new one lands — MapLibre semantics).
-      const active = effectiveRadarFrame(radar, propsRef.current.radarActive, propsRef.current.loopEnabled, frames.length);
+      const active = effectiveRadarFrame(radar, idxRef.current.national, propsRef.current.loopEnabled, frames.length);
       const fr = frames[active] ?? frames[frames.length - 1];
       const nowMs = Date.now();
       const d = desiredFrameContent(map, frames, active, nowMs);
@@ -1521,7 +1715,26 @@ export default function LiveMap(props: LiveMapProps) {
       const tilt = propsRef.current.l2Tilt;
       const siteFrames = propsRef.current.l2Frames;
       if (l2 === 'l2') {
-        if (siteFrames.length > 1) {
+        if (siteFrames.length > 1 && siteById(radar.site)) {
+          // T2 site loop: ONE MapLibre IMAGE source per frame — the server's
+          // single 2048² web-mercator disc WebP (/api/l2/.../disc.webp?vol=)
+          // over the max-range disc quad (src/lib/l2-disc.ts; derived here
+          // from the same site lat/lon the server uses, zero sidecar
+          // payload). Pan/zoom transforms the image client-side → ZERO
+          // fetches during playback. Layer ids (`ud-radar-site-{i}`) and the
+          // opacity/ghost cross-fade semantics are unchanged
+          // (applyRadarVisibility); unlike tiles, a visible opacity-0 image
+          // layer fetches NOTHING, so every frame stays mounted+visible.
+          const quad = discQuadCoordinates(discQuad(siteById(radar.site)!.lat, siteById(radar.site)!.lon));
+          siteFrames.forEach((fr, i) => {
+            addDiscFrame(
+              `ud-radar-site-${i}`,
+              `ud-radar-site-src-${i}`,
+              l2DiscUrl(radar.site, radar.product, tilt, fr.vol),
+              quad,
+            );
+          });
+        } else if (siteFrames.length > 1) {
           siteFrames.forEach((fr, i) => {
             addRaster(
               `ud-radar-site-${i}`,
@@ -1555,8 +1768,8 @@ export default function LiveMap(props: LiveMapProps) {
       map,
       propsRef.current.layers,
       radar.kind === 'site'
-        ? propsRef.current.l2FrameActive
-        : effectiveRadarFrame(radar, propsRef.current.radarActive, propsRef.current.loopEnabled, frames.length),
+        ? idxRef.current.site
+        : effectiveRadarFrame(radar, idxRef.current.national, propsRef.current.loopEnabled, frames.length),
       radar,
       frames,
       modeVisibility(propsRef.current.mode).radar,
@@ -1572,8 +1785,8 @@ export default function LiveMap(props: LiveMapProps) {
     if (!ready || !map) return;
     const active =
       props.radar.kind === 'site'
-        ? props.l2FrameActive
-        : effectiveRadarFrame(props.radar, props.radarActive, props.loopEnabled, props.frames.length);
+        ? idxRef.current.site
+        : effectiveRadarFrame(props.radar, idxRef.current.national, props.loopEnabled, props.frames.length);
     applyRadarVisibility(
       map,
       props.layers,
@@ -1656,14 +1869,14 @@ export default function LiveMap(props: LiveMapProps) {
       }
     });
     modelIdsRef.current = { layers, sources };
-    applyModelVisibility(map, propsRef.current.modelIndex, propsRef.current.modelOpacity, true);
+    applyModelVisibility(map, idxRef.current.model, propsRef.current.modelOpacity, true);
   }, [ready, modelKey]);
 
   // Model frame / opacity.
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    applyModelVisibility(map, props.modelIndex, props.modelOpacity, modelKey.length > 0);
+    applyModelVisibility(map, idxRef.current.model, props.modelOpacity, modelKey.length > 0);
   }, [ready, props.modelIndex, props.modelOpacity, modelKey]);
 
   // ---------------------------------------------------------- OBS raster
@@ -1785,7 +1998,7 @@ export default function LiveMap(props: LiveMapProps) {
     layers.push('ud-sat-glm');
     sources.push('ud-sat-glm-src');
     satIdsRef.current = { layers, sources };
-    applySatVisibility(map, propsRef.current.satActive, propsRef.current.satGlm, modeVisibility(propsRef.current.mode).satellite);
+    applySatVisibility(map, idxRef.current.satellite, propsRef.current.satGlm, modeVisibility(propsRef.current.mode).satellite);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, satKey]);
 
@@ -1793,7 +2006,7 @@ export default function LiveMap(props: LiveMapProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    applySatVisibility(map, props.satActive, props.satGlm, modeVisibility(props.mode).satellite);
+    applySatVisibility(map, idxRef.current.satellite, props.satGlm, modeVisibility(props.mode).satellite);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, props.satActive, props.satGlm, props.mode, satKey]);
 
@@ -2116,6 +2329,31 @@ export default function LiveMap(props: LiveMapProps) {
     </div>
   );
 }
+
+// ------------------------------------------------------------ T3 memo gate
+// The transport fields flow through REFS (transportCmd/transportTick), so a
+// per-frame transport tick in the owner changes NO prop the map cares about.
+// The comparator ignores exactly those two ref-channel props and Object.is-
+// compares EVERY other key — any real prop change (layers, mode, frames
+// identity, fit, selection, callbacks, ticks, …) still re-renders.
+export const LIVEMAP_TRANSPORT_REF_PROPS = ['transportCmd', 'transportTick'] as const;
+
+export function liveMapPropsEqual(prev: LiveMapProps, next: LiveMapProps): boolean {
+  const a = prev as unknown as Record<string, unknown>;
+  const b = next as unknown as Record<string, unknown>;
+  for (const key of Object.keys(a)) {
+    if ((LIVEMAP_TRANSPORT_REF_PROPS as readonly string[]).includes(key)) continue;
+    if (!Object.is(a[key], b[key])) return false;
+  }
+  for (const key of Object.keys(b)) {
+    if ((LIVEMAP_TRANSPORT_REF_PROPS as readonly string[]).includes(key)) continue;
+    if (!(key in a)) return false;
+  }
+  return true;
+}
+
+const LiveMapMemo = memo(LiveMap, liveMapPropsEqual);
+export default LiveMapMemo;
 
 // ------------------------------------------------------------ map helpers
 
